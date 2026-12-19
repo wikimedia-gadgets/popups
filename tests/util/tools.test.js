@@ -18,7 +18,7 @@ describe( 'tools.js', () => {
 	test( 'escapes and unescapes HTML', () => {
 		const text = '<b title="x">A & B</b>';
 		const html = '&lt;b title=&quot;x&quot;&gt;A &amp; B&lt;/b&gt;';
-		expect( text.entify() ).toBe( html );
+		expect( popups.entify( text ) ).toBe( html );
 		expect( popups.pg.escapeQuotesHTML( text ) ).toBe( html );
 		expect( popups.pg.unescapeQuotesHTML( html ) ).toBe( text );
 	} );
@@ -26,6 +26,14 @@ describe( 'tools.js', () => {
 	test( 'getJsObj() parses JSON and returns 1 if it is invalid', () => {
 		expect( popups.getJsObj( '{"query":{"a":1}}' ) ).toEqual( { query: { a: 1 } } );
 		expect( popups.getJsObj( '<html>' ) ).toBe( 1 );
+	} );
+
+	test( 'anyChild() returns the first child, or null if there is none', () => {
+		expect( popups.anyChild( [ 'a', 'b' ] ) ).toBe( 'a' );
+		expect( popups.anyChild( { x: 'a', y: 'b' } ) ).toBe( 'a' );
+		expect( popups.anyChild( {} ) ).toBeNull();
+		expect( popups.anyChild( null ) ).toBeNull();
+		expect( popups.anyChild( undefined ) ).toBeNull();
 	} );
 
 	test( 'zeroFill() pads numbers', () => {
