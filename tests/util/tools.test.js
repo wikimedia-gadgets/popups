@@ -28,6 +28,14 @@ describe( 'tools.js', () => {
 		expect( popups.getJsObj( '<html>' ) ).toBe( 1 );
 	} );
 
+	test( 'anyChild() returns the first child, or null if there is none', () => {
+		expect( popups.anyChild( [ 'a', 'b' ] ) ).toBe( 'a' );
+		expect( popups.anyChild( { x: 'a', y: 'b' } ) ).toBe( 'a' );
+		expect( popups.anyChild( {} ) ).toBeNull();
+		expect( popups.anyChild( null ) ).toBeNull();
+		expect( popups.anyChild( undefined ) ).toBeNull();
+	} );
+
 	test( 'zeroFill() pads numbers', () => {
 		expect( popups.zeroFill( 5 ) ).toBe( '05' );
 		expect( popups.zeroFill( 12 ) ).toBe( '12' );

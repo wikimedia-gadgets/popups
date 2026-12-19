@@ -21,9 +21,9 @@
 					m[i] = '';
 				}
 			}
-			ret.push(s.substring(0, m.index));
+			ret.push(s.slice(0, m.index));
 			ret = ret.concat(m.slice(1));
-			s = s.substring(m.index + m[0].length);
+			s = s.slice(m.index + m[0].length);
 			m = re.exec(s);
 		}
 		ret.push(s);
@@ -41,6 +41,6 @@
 				flags += s.charAt(j);
 			}
 		}
-		const t = s.substring(1, j);
+		const t = s.slice(1, j);
 		return RegExp(t, flags);
 	}

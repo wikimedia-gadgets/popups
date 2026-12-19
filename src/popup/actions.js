@@ -561,7 +561,7 @@ function footnotePreview(x, navpop) {
 		);
 		const match = d.match(anchRe);
 		if (match && match.length > 0 && match[0]) {
-			return d.substring(d.indexOf(match[0]));
+			return d.slice(d.indexOf(match[0]));
 		}
 
 		// now try to deal with == foo [[bar|baz]] boom == -> #foo_baz_boom
