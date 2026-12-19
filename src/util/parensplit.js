@@ -5,7 +5,7 @@
 	// interspersing paren matches (regex capturing groups) between the split elements.
 	// i.e. 'abc'.split(/(b)/)) should return ['a','b','c'], not ['a','c']
 
-	if (String('abc'.split(/(b)/)) != 'a,b,c') {
+	if (String('abc'.split(/(b)/)) !== 'a,b,c') {
 		// broken String.split, e.g. konq, IE < 10
 		String.prototype.parenSplit = function (re) {
 			re = nonGlobalRegex(re);
@@ -16,7 +16,7 @@
 				// without the following loop, we have
 				// 'ab'.parenSplit(/a|(b)/) != 'ab'.split(/a|(b)/)
 				for (let i = 0; i < m.length; ++i) {
-					if (typeof m[i] == 'undefined') {
+					if (typeof m[i] === 'undefined') {
 						m[i] = '';
 					}
 				}
@@ -38,8 +38,8 @@
 	function nonGlobalRegex(re) {
 		const s = re.toString();
 		let flags = '';
-		for (var j = s.length; s.charAt(j) != '/'; --j) {
-			if (s.charAt(j) != 'g') {
+		for (var j = s.length; s.charAt(j) !== '/'; --j) {
+			if (s.charAt(j) !== 'g') {
 				flags += s.charAt(j);
 			}
 		}

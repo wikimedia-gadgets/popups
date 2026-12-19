@@ -181,7 +181,7 @@
 		// pass 3: pair unique new rows and matching unique old rows
 		let i;
 		for (i in ns) {
-			if (ns[i].length == 1 && os[i] && os[i].length == 1) {
+			if (ns[i].length === 1 && os[i] && os[i].length === 1) {
 				n[ns[i][0]] = { text: n[ns[i][0]], row: os[i][0], paired: true };
 				o[os[i][0]] = { text: o[os[i][0]], row: ns[i][0], paired: true };
 			}
@@ -194,7 +194,7 @@
 				!n[i + 1].paired &&
 				n[i].row + 1 < o.length &&
 				!o[n[i].row + 1].paired &&
-				n[i + 1] == o[n[i].row + 1]
+				n[i + 1] === o[n[i].row + 1]
 			) {
 				n[i + 1] = { text: n[i + 1], row: n[i].row + 1, paired: true };
 				o[n[i].row + 1] = { text: o[n[i].row + 1], row: i + 1, paired: true };
@@ -208,7 +208,7 @@
 				!n[i - 1].paired &&
 				n[i].row > 0 &&
 				!o[n[i].row - 1].paired &&
-				n[i - 1] == o[n[i].row - 1]
+				n[i - 1] === o[n[i].row - 1]
 			) {
 				n[i - 1] = { text: n[i - 1], row: n[i].row - 1, paired: true };
 				o[n[i].row - 1] = { text: o[n[i].row - 1], row: i - 1, paired: true };

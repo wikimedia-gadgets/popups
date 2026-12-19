@@ -50,7 +50,7 @@
 		 * @type {string}
 		 */
 		this.substring = function (x, y) {
-			if (typeof y == 'undefined') {
+			if (typeof y === 'undefined') {
 				return this.toString().substring(x);
 			}
 			return this.toString().substring(x, y);
@@ -164,7 +164,7 @@
 		return new Title().fromURL(h);
 	};
 	Title.prototype.fromURL = function (h) {
-		if (typeof h != 'string') {
+		if (typeof h !== 'string') {
 			this.value = null;
 			return this;
 		}
@@ -185,7 +185,7 @@
 
 		const contribs = pg.re.contribs.exec(h);
 		if (contribs) {
-			if (contribs[1] == 'title=') {
+			if (contribs[1] === 'title=') {
 				contribs[3] = contribs[3].split('+').join(' ');
 			}
 			const u = new Title(contribs[3]);
@@ -299,7 +299,7 @@
 		return safeDecodeURI(this.value);
 	};
 	Title.prototype.toUserName = function (withNs) {
-		if (this.namespaceId() != pg.nsUserId && this.namespaceId() != pg.nsUsertalkId) {
+		if (this.namespaceId() !== pg.nsUserId && this.namespaceId() !== pg.nsUsertalkId) {
 			this.value = null;
 			return;
 		}
@@ -358,7 +358,7 @@
 			mw.config.get('wgNamespaceIds')[
 				this.value.substring(0, n).split(' ').join('_').toLowerCase()
 			];
-		if (typeof namespaceId == 'undefined') {
+		if (typeof namespaceId === 'undefined') {
 			return 0;
 		} //mainspace
 		return namespaceId;
@@ -384,7 +384,7 @@
 		}
 
 		const namespaceId = this.namespaceId();
-		if (namespaceId >= 0 && namespaceId % 2 == 1) {
+		if (namespaceId >= 0 && namespaceId % 2 === 1) {
 			//non-special and talk namespace
 			const localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId - 1];
 			if (typeof localizedNamespace !== 'undefined') {
@@ -478,15 +478,15 @@
 		const specialDiff = pg.re.specialdiff.exec(url);
 		if (specialDiff) {
 			const split = specialDiff[1].split('/');
-			if (split.length == 1) {
+			if (split.length === 1) {
 				return { oldid: split[0], diff: 'prev' };
-			} else if (split.length == 2) {
+			} else if (split.length === 2) {
 				return { oldid: split[0], diff: split[1] };
 			}
 		}
 
 		const ret = {};
-		if (url.indexOf('?') == -1) {
+		if (url.indexOf('?') === -1) {
 			return ret;
 		}
 		url = url.split('#')[0];
@@ -568,7 +568,7 @@
 
 	function isValidImageName(str) {
 		// extend as needed...
-		return str.indexOf('{') == -1;
+		return str.indexOf('{') === -1;
 	}
 
 	function isInStrippableNamespace(article) {
@@ -589,7 +589,7 @@
 		}
 		const kids = a.childNodes;
 		for (let i = 0; i < kids.length; ++i) {
-			if (kids[i].nodeName == 'IMG') {
+			if (kids[i].nodeName === 'IMG') {
 				return true;
 			}
 		}
@@ -625,7 +625,7 @@
 				pg.re.contribs.test(h) ||
 				pg.re.backlinks.test(h) ||
 				pg.re.specialdiff.test(h)) &&
-			h.indexOf('&limit=') == -1
+			h.indexOf('&limit=') === -1
 		);
 	}
 

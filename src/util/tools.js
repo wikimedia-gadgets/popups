@@ -49,7 +49,7 @@
 	}
 
 	function upcaseFirst(str) {
-		if (typeof str != typeof '' || str === '') {
+		if (typeof str !== typeof '' || str === '') {
 			return '';
 		}
 		return str.charAt(0).toUpperCase() + str.substring(1);
@@ -61,7 +61,7 @@
 		}
 		const len = arr.length;
 		for (let i = 0; i < len; ++i) {
-			if (arr[i] == foo) {
+			if (arr[i] === foo) {
 				return i;
 			}
 		}
@@ -118,7 +118,7 @@
 				break;
 			}
 			const cmd = s.shift();
-			if (cmd == '%s') {
+			if (cmd === '%s') {
 				if (i < subs.length) {
 					ret.push(subs[i]);
 				} else {

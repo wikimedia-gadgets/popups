@@ -48,7 +48,7 @@
 
 	function findInPageCache(url) {
 		for (let i = 0; i < pg.cache.pages.length; ++i) {
-			if (url == pg.cache.pages[i].url) {
+			if (url === pg.cache.pages[i].url) {
 				return i;
 			}
 		}

@@ -104,11 +104,11 @@
 
 	function findNext(str, ch) {
 		for (let i = 0; i < str.length; ++i) {
-			if (str.charAt(i) == '\\') {
+			if (str.charAt(i) === '\\') {
 				// TODO: possible bug: This skips an escaped character but doesn't check if the next character is another backslash, so two escaped characters in a row aren't handled correctly.
 				i += 2;
 			}
-			if (str.charAt(i) == ch) {
+			if (str.charAt(i) === ch) {
 				return i;
 			}
 		}
@@ -162,7 +162,7 @@
 					return;
 				}
 				// wikEd user script compatibility
-				if (typeof wikEdUseWikEd != 'undefined') {
+				if (typeof wikEdUseWikEd !== 'undefined') {
 					if (wikEdUseWikEd === true) {
 						WikEdUpdateFrame();
 					}
@@ -227,7 +227,7 @@
 	}
 
 	function autoEdit3() {
-		if (mw.util.getParamValue('actoken') != autoClickToken()) {
+		if (mw.util.getParamValue('actoken') !== autoClickToken()) {
 			return;
 		}
 
