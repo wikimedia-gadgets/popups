@@ -25,7 +25,7 @@
 		// testcase: https://en.wikipedia.org/w/index.php?title=Radial&oldid=97365633
 		const reg = /\[\[([^|]*?) *(\||\]\])/gi;
 		let ret = [];
-		const splitted = parenSplit(wikitext, reg);
+		const splitted = wikitext.split(reg);
 		// ^[a-z]+ should match interwiki links, hopefully (case-insensitive)
 		// and ^[a-z]* should match those and [[:Category...]] style links too
 		// TODO: possible bug: This also leaves out articles whose titles start with "Image" or "Category", such as "Category theory" and "Imagery".

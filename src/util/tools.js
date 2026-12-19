@@ -108,7 +108,7 @@
 			return str;
 		}
 		const ret = [];
-		const s = parenSplit(str, /(%s|\$[0-9]+)/);
+		const s = str.split(/(%s|\$[0-9]+)/);
 		let i = 0;
 		do {
 			ret.push(s.shift());

@@ -75,7 +75,7 @@
 		}
 		//(1	 if	\\(	(2	2)	\\)	  {(3	3)}  (4   else	  {(5	 5)}  4)1)
 		const conditionalSplitRegex = /(;?\s*if\s*\(\s*([\w]*)\s*\)\s*\{([^{}]*)\}(\s*else\s*\{([^{}]*?)\}|))/i;
-		const splitted = parenSplit(s, conditionalSplitRegex);
+		const splitted = s.split(conditionalSplitRegex);
 		// $1: whole conditional
 		// $2: test condition
 		// $3: true expansion
@@ -145,7 +145,7 @@
 
 	function navlinkStringToArray(s, article, params) {
 		s = expandConditionalNavlinkString(s, article, params);
-		const splitted = parenSplit(s, /<<(.*?)>>/);
+		const splitted = s.split(/<<(.*?)>>/);
 		const ret = [];
 		for (let i = 0; i < splitted.length; ++i) {
 			if (i % 2) {

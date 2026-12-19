@@ -341,14 +341,13 @@
 		const oldlines2 = lines2.a;
 		const newlines2 = lines2.b;
 
-		const simpleSplit = !parenSplit.isNative;
 		let html = '<hr />';
 		if (getValueOf('popupDiffDates')) {
 			html += diffDatesTable(navpop);
 			html += '<hr />';
 		}
 		html += shortenDiffString(
-			diffString(oldlines2.join('\n'), newlines2.join('\n'), simpleSplit),
+			diffString(oldlines2.join('\n'), newlines2.join('\n')),
 			getValueOf('popupDiffContextCharacters')
 		).join('<hr />');
 		setPopupTipsAndHTML(

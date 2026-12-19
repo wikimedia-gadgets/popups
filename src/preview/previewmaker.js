@@ -214,7 +214,7 @@
 		this.data = this.data.replace(/(^|\n) *<.*/g, '\n');
 
 		// and those pesky html tags, but not <nowiki> or <blockquote>
-		const splitted = parenSplit(this.data, /(<[\w\W]*?(?:>|$|(?=<)))/);
+		const splitted = this.data.split(/(<[\w\W]*?(?:>|$|(?=<)))/);
 		const len = splitted.length;
 		for (let i = 1; i < len; i = i + 2) {
 			switch (splitted[i]) {
@@ -284,7 +284,7 @@
 
 		// Split sentences. Superfluous sentences are RIGHT OUT.
 		// note: exactly 1 set of parens here needed to make the slice work
-		d = parenSplit(d, /([!?.]+["']*\s)/g);
+		d = d.split(/([!?.]+["']*\s)/g);
 		// leading space is bad, mmkay?
 		d[0] = d[0].replace(/^\s*/, '');
 

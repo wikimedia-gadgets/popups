@@ -127,7 +127,7 @@
 		if (!this.anchor) {
 			return '';
 		}
-		const split = parenSplit(this.anchor, /((?:[.][0-9A-F]{2})+)/);
+		const split = this.anchor.split(/((?:[.][0-9A-F]{2})+)/);
 		const len = split.length;
 		let value;
 		for (let j = 1; j < len; j += 2) {
@@ -144,7 +144,7 @@
 	};
 	Title.prototype.urlAnchor = function () {
 		// TODO: possible bug: This is a string instead of a regular expression, so it never matches and the anchor is never converted. If the anchor still has percent-encoding in it, such as "100%25_cotton", its percent signs get encoded a second time ("100%2525_cotton"), and the link doesn't jump to the section.
-		const split = parenSplit(this.anchor, '/((?:[%][0-9A-F]{2})+)/');
+		const split = this.anchor.split('/((?:[%][0-9A-F]{2})+)/');
 		const len = split.length;
 		for (let j = 1; j < len; j += 2) {
 			split[j] = split[j].split('%').join('.');
@@ -262,7 +262,7 @@
 	};
 	// Decode valid %-encodings, otherwise escape them
 	Title.prototype.decodeEscapes = function (txt) {
-		const split = parenSplit(txt, /((?:[%][0-9A-Fa-f]{2})+)/);
+		const split = txt.split(/((?:[%][0-9A-Fa-f]{2})+)/);
 		const len = split.length;
 		// No %-encoded items found, so replace the literal %
 		if (len === 1) {
@@ -554,7 +554,7 @@
 		let sectStub = 0;
 		let realStub = 0;
 		if (pg.re.stub.test(data)) {
-			const s = parenSplit(data, pg.re.stub);
+			const s = data.split(pg.re.stub);
 			for (let i = 1; i < s.length; i = i + 2) {
 				if (s[i]) {
 					++sectStub;

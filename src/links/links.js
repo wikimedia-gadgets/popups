@@ -471,7 +471,7 @@
 	}
 
 	function appendParamsToLink(linkstr, params) {
-		const sp = parenSplit(linkstr, /(href="[^"]+?)"/i);
+		const sp = linkstr.split(/(href="[^"]+?)"/i);
 		if (sp.length < 2) {
 			return null;
 		}

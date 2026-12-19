@@ -133,16 +133,16 @@
 	}
 
 	// if N = # matches, n = # brackets, then
-	// parenSplit(string, regex) intersperses the N+1 split elements
+	// String.split(regex) intersperses the N+1 split elements
 	// with Nn other elements. So total length is
 	// L= N+1 + Nn = N(n+1)+1. So N=(L-1)/(n+1).
 
 	function countImages(wikiText) {
-		return (parenSplit(wikiText, pg.re.image).length - 1) / (pg.re.imageBracketCount + 1);
+		return (wikiText.split(pg.re.image).length - 1) / (pg.re.imageBracketCount + 1);
 	}
 
 	function countCategories(wikiText) {
-		return (parenSplit(wikiText, pg.re.category).length - 1) / (pg.re.categoryBracketCount + 1);
+		return (wikiText.split(pg.re.category).length - 1) / (pg.re.categoryBracketCount + 1);
 	}
 
 	function popupFilterStubDetect(data, download, article) {
