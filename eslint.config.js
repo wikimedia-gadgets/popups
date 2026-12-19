@@ -101,8 +101,7 @@ module.exports = defineConfig( [
 			'prefer-regex-literals': 'off',
 			semi: 'off',
 			'spaced-comment': 'off',
-			'unicorn/prefer-includes': 'off',
-			'unicorn/prefer-string-slice': 'off'
+			'unicorn/prefer-includes': 'off'
 		}
 	},
 

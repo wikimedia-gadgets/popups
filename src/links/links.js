@@ -493,7 +493,7 @@
 		const cA = mw.util.escapeRegExp(x.oldTarget);
 		let chs = cA.charAt(0).toUpperCase();
 		chs = '[' + chs + chs.toLowerCase() + ']';
-		let currentArticleRegexBit = chs + cA.substring(1);
+		let currentArticleRegexBit = chs + cA.slice(1);
 		currentArticleRegexBit = currentArticleRegexBit
 			.split(/(?:[_ ]+|%20)/g)
 			.join('(?:[_ ]+|%20)')
