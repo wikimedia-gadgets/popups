@@ -1,4 +1,3 @@
-
 	// load image of type Title.
 	function loadImage(image, navpop) {
 		if (typeof image.stripNamespace !== 'function') {
@@ -146,7 +145,7 @@
 	}
 
 	function removeMatchesUnless(str, re1, parencount, re2) {
-		const split = str.parenSplit(re1);
+		const split = str.split(re1);
 		const c = parencount + 1;
 		for (let i = 0; i < split.length; ++i) {
 			if (i % c === 0 || re2.test(split[i])) {
@@ -156,4 +155,3 @@
 		}
 		return split.join('');
 	}
-
