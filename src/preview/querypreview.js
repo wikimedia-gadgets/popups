@@ -95,7 +95,7 @@
 				wikiLink({
 					article: new Title(list[i]),
 					text: list[i].split(' ').join('&nbsp;'),
-					action: 'view',
+					action: 'view'
 				})
 			);
 		}

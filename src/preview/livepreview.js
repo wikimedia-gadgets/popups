@@ -45,7 +45,7 @@
 			wiki: {
 				lang: pg.wiki.lang,
 				interwiki: pg.wiki.interwiki,
-				default_thumb_width: 180,
+				default_thumb_width: 180
 			},
 
 			paths: {
@@ -53,7 +53,7 @@
 				// Only used for Insta previews with images. (not in popups)
 				math: '/math/',
 				images: '//upload.wikimedia.org/wikipedia/en/', // FIXME getImageUrlStart(pg.wiki.hostname),
-				images_fallback: '//upload.wikimedia.org/wikipedia/commons/',
+				images_fallback: '//upload.wikimedia.org/wikipedia/commons/'
 			},
 
 			locale: {
@@ -73,9 +73,9 @@
 					'Sep',
 					'Oct',
 					'Nov',
-					'Dec',
-				],
-			},
+					'Dec'
+				]
+			}
 		};
 
 		// options with default values or backreferences

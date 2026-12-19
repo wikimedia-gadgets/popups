@@ -18,7 +18,7 @@
 			text: l.text,
 			title: l.title,
 			/* hack: no oldid here */
-			actionName: 'diff',
+			actionName: 'diff'
 		});
 	}
 
@@ -110,7 +110,7 @@
 			title: hint,
 			oldid: l.oldid,
 			noPopup: l.noPopup,
-			onclick: l.onclick,
+			onclick: l.onclick
 		});
 	}
 
@@ -164,7 +164,7 @@
 			text: typeof l.text != 'undefined' ? l.text : null,
 			className: cssClass,
 			noPopup: l.noPopup,
-			onclick: l.onclick,
+			onclick: l.onclick
 		});
 	}
 
@@ -183,7 +183,7 @@
 			alert(
 				tprintf('Only found one editor: %s made %s edits', [
 					info.edits[0].editor,
-					info.edits.length,
+					info.edits.length
 				])
 			);
 			return;
@@ -213,7 +213,7 @@
 				tprintf("Couldn't find an edit by %s\nin the last %s edits to\n%s", [
 					info.userName,
 					getValueOf('popupHistoryLimit'),
-					friendlyName,
+					friendlyName
 				])
 			);
 			return;
@@ -277,7 +277,7 @@
 		//Yuck!! Would require a thorough redesign to add this as a click event though ...
 		l.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
 			l.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-			this.id,
+			this.id
 		]);
 		return wikiLink(l);
 	}
@@ -287,7 +287,7 @@
 			action: 'watch',
 			formatversion: 2,
 			titles: title,
-			uselang: mw.config.get('wgUserLanguage'),
+			uselang: mw.config.get('wgUserLanguage')
 		};
 		if (action === 'unwatch') {
 			reqData.unwatch = true;
@@ -319,14 +319,14 @@
 			case 'lastContrib':
 				onClick = simplePrintf("pg.fn.getLastContrib('%s',%s)", [
 					l.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-					l.newWin,
+					l.newWin
 				]);
 				title = popupString('lastContribHint');
 				break;
 			case 'sinceMe':
 				onClick = simplePrintf("pg.fn.getDiffSinceMyEdit('%s',%s)", [
 					l.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-					l.newWin,
+					l.newWin
 				]);
 				title = popupString('sinceMeHint');
 				break;
@@ -340,7 +340,7 @@
 			title: title,
 			text: l.text,
 			noPopup: l.noPopup,
-			onclick: onClick,
+			onclick: onClick
 		});
 	}
 
@@ -354,7 +354,7 @@
 			title: title,
 			text: l.text,
 			noPopup: l.noPopup,
-			onclick: onClick,
+			onclick: onClick
 		});
 	}
 
@@ -372,7 +372,7 @@
 			l.sep = '&target=';
 		}
 		let article = l.article.urlString({
-			keepSpaces: l.specialpage == 'Search',
+			keepSpaces: l.specialpage == 'Search'
 		});
 		let hint = popupString(l.specialpage + 'Hint');
 		switch (l.specialpage) {
@@ -414,7 +414,7 @@
 			title: hint,
 			text: l.text,
 			newWin: l.newWin,
-			noPopup: l.noPopup,
+			noPopup: l.noPopup
 		});
 	}
 
@@ -514,7 +514,7 @@
 			action: 'edit',
 			text: x.text,
 			title: x.hint,
-			className: 'popup_change_title_link',
+			className: 'popup_change_title_link'
 		});
 		let cmd = '';
 		if (x.newTarget) {
@@ -566,12 +566,12 @@
 						hint: popupString('Fix this redirect, changing just the link target'),
 						summary: simplePrintf(getValueOf('popupFixRedirsSummary'), [
 							article.toString(),
-							redirMatch,
+							redirMatch
 						]),
 						oldTarget: article.toString(),
 						clickButton: getValueOf('popupRedirAutoClick'),
 						minor: true,
-						watch: getValueOf('popupWatchRedirredPages'),
+						watch: getValueOf('popupWatchRedirredPages')
 					}),
 					'R'
 				);
@@ -583,13 +583,13 @@
 						hint: popupString('Fix this redirect, changing the link target and label'),
 						summary: simplePrintf(getValueOf('popupFixRedirsSummary'), [
 							article.toString(),
-							redirMatch,
+							redirMatch
 						]),
 						oldTarget: article.toString(),
 						clickButton: getValueOf('popupRedirAutoClick'),
 						minor: true,
 						watch: getValueOf('popupWatchRedirredPages'),
-						alsoChangeLabel: true,
+						alsoChangeLabel: true
 					}),
 					'R'
 				);
@@ -608,7 +608,7 @@
 					article: new Title().fromWikiText(redirMatch),
 					action: 'view' /* FIXME: newWin */,
 					text: safeDecodeURI(redirMatch),
-					title: popupString('Bypass redirect'),
+					title: popupString('Bypass redirect')
 				})
 			);
 		}
@@ -629,7 +629,7 @@
 			newWin: l.newWin,
 			title: tprintf('Look up %s in ARIN whois database', [uN]),
 			text: l.text,
-			noPopup: 1,
+			noPopup: 1
 		});
 	}
 
@@ -663,7 +663,7 @@
 			case 'custom':
 				url = simplePrintf(getValueOf('popupEditCounterUrl'), [
 					encodeURIComponent(uN),
-					toolDbName(),
+					toolDbName()
 				]);
 				break;
 			case 'soxred': // no longer available
@@ -680,7 +680,7 @@
 			title: tprintf('editCounterLinkHint', [uN]),
 			newWin: l.newWin,
 			text: l.text,
-			noPopup: 1,
+			noPopup: 1
 		});
 	}
 
@@ -697,7 +697,7 @@
 			newWin: l.newWin,
 			title: tprintf('globalSearchHint', [safeDecodeURI(l.article)]),
 			text: l.text,
-			noPopup: 1,
+			noPopup: 1
 		});
 	}
 
@@ -714,7 +714,7 @@
 			newWin: l.newWin,
 			title: tprintf('googleSearchHint', [safeDecodeURI(l.article)]),
 			text: l.text,
-			noPopup: 1,
+			noPopup: 1
 		});
 	}
 
@@ -735,7 +735,7 @@
 			title: tprintf('editorListHint', [article]),
 			newWin: l.newWin,
 			text: l.text,
-			noPopup: 1,
+			noPopup: 1
 		});
 	}
 
@@ -802,14 +802,14 @@
 				histInfo.myLastEdit = {
 					index: i,
 					oldid: edits[i].oldid,
-					previd: i === 0 ? null : edits[i - 1].oldid,
+					previd: i === 0 ? null : edits[i - 1].oldid
 				};
 			}
 			if (typeof histInfo.firstNewEditor === 'undefined' && edits[i].editor != edits[0].editor) {
 				histInfo.firstNewEditor = {
 					index: i,
 					oldid: edits[i].oldid,
-					previd: i === 0 ? null : edits[i - 1].oldid,
+					previd: i === 0 ? null : edits[i - 1].oldid
 				};
 			}
 		}

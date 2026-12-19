@@ -14,7 +14,7 @@
 			const api = getMwApi();
 			const params = {
 				action: 'compare',
-				prop: 'ids|title',
+				prop: 'ids|title'
 			};
 			params.fromtitle = article.toString();
 
@@ -91,7 +91,7 @@
 			action: 'query',
 			prop: 'info|flagged',
 			revids: navpop.diffData.oldRev.revid,
-			formatversion: 2,
+			formatversion: 2
 		};
 		getMwApi()
 			.get(params)
@@ -112,8 +112,8 @@
 							revid: navpop.diffData.newRev.revid,
 							comment: tprintf('defaultpopupReviewedSummary', [
 								navpop.diffData.oldRev.revid,
-								navpop.diffData.newRev.revid,
-							]),
+								navpop.diffData.newRev.revid
+							])
 						};
 						getMwApi()
 							.postWithToken('csrf', params)
@@ -306,7 +306,7 @@
 
 		return {
 			a: a.slice(Math.max(0, i - 1 - context), Math.min(a.length + 1, j + context + 1)),
-			b: b.slice(Math.max(0, i - 1 - context), Math.min(b.length + 1, k + context + 1)),
+			b: b.slice(Math.max(0, i - 1 - context), Math.min(b.length + 1, k + context + 1))
 		};
 	}
 
@@ -377,7 +377,7 @@
 		const revlink = generalLink({
 			url: mw.config.get('wgScript') + '?oldid=' + revision.revid,
 			text: label,
-			title: label,
+			title: label
 		});
 		return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [revlink, txt]);
 	}

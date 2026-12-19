@@ -68,7 +68,6 @@ module.exports = defineConfig( [
 			'block-scoped-var': 'off',
 			'brace-style': 'off',
 			camelcase: 'off',
-			'comma-dangle': 'off',
 			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
 			'jsdoc/check-tag-names': 'off',

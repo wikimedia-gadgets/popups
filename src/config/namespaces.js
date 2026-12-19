@@ -49,7 +49,7 @@
 			uk: [R, 'ПЕРЕНАПРАВЛЕННЯ', 'ПЕРЕНАПР'],
 			vi: [r, 'đổi'],
 			yi: [R, 'ווייטערפירן'],
-			zh: [R, '重定向'], // no comma
+			zh: [R, '重定向'] // no comma
 		};
 		const redirList = redirLists[pg.wiki.lang] || [r, R];
 		// Mediawiki is very tolerant about what comes after the #redirect at the start

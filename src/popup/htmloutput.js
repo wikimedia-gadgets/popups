@@ -67,7 +67,7 @@
 			oldid: oldid,
 			rcid: rcid,
 			navpop: args.navpopup,
-			params: params,
+			params: params
 		};
 
 		const structure = pg.structures[getValueOf('popupStructure')];

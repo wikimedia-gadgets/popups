@@ -268,7 +268,7 @@
 		/////////////////////////////////////
 		'Open full-size image': 'Open full-size image',
 		zxy: 'zxy',
-		autoedit_version: 'np20140416',
+		autoedit_version: 'np20140416'
 	};
 
 	function popupString(str) {

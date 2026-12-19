@@ -83,7 +83,7 @@
 			from: from,
 			to: to,
 			flags: flags,
-			remainder: str,
+			remainder: str
 		};
 	}
 
@@ -198,7 +198,7 @@
 				summary = simplePrintf(summary, [
 					mw.util.getParamValue('autorv'),
 					'(unknown)',
-					'(unknown)',
+					'(unknown)'
 				]);
 			} else {
 				summary = s;
@@ -245,7 +245,7 @@
 			} else {
 				alert(
 					tprintf('Could not find button %s. Please check the settings in your javascript file.', [
-						btn,
+						btn
 					])
 				);
 			}
@@ -273,7 +273,7 @@
 			return simplePrintf(template, [
 				edit.revid,
 				timestamp,
-				edit.userhidden ? '(hidden)' : edit.user,
+				edit.userhidden ? '(hidden)' : edit.user
 			]);
 		} catch (badness) {
 			return false;
