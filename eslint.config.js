@@ -98,7 +98,6 @@ module.exports = defineConfig( [
 			'no-useless-call': 'off',
 			'no-var': 'off',
 			'prefer-const': 'off',
-			'prefer-regex-literals': 'off',
 			semi: 'off',
 			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off',
