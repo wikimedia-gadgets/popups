@@ -69,23 +69,17 @@ module.exports = defineConfig( [
 
 			// Fix someday
 			'block-scoped-var': 'off',
-			'brace-style': 'off',
 			'comma-dangle': 'off',
 			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
-			'jsdoc/check-tag-names': 'off',
 			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/require-param-type': 'off',
-			'jsdoc/tag-lines': 'off',
 			'new-cap': 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
-			'no-jquery/no-in-array': 'off',
-			'no-redeclare': 'off',
 			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
-			'no-useless-call': 'off',
 			'prefer-const': 'off',
 			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off'

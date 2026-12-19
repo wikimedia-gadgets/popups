@@ -220,10 +220,9 @@
 						ps('</ul>');
 					} else if (pi == '#') {
 						ps('</ol>');
-					}
-					// close a dl only if the new item is not a dl item (:, ; or empty)
-					// TODO: possible bug: $.inArray() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the $.inArray() below.
-					else if ($.inArray(listMatch[1].charAt(prevPos), ['', '*', '#'])) {
+					} else if (['', '*', '#'].indexOf(listMatch[1].charAt(prevPos))) {
+						// close a dl only if the new item is not a dl item (:, ; or empty)
+						// TODO: possible bug: indexOf() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the indexOf() below.
 						ps('</dl>');
 					}
 				}
@@ -236,9 +235,8 @@
 						ps('<ul>');
 					} else if (li == '#') {
 						ps('<ol>');
-					}
-					// open a new dl only if the prev item is not a dl item (:, ; or empty)
-					else if ($.inArray(prev.charAt(matchPos), ['', '*', '#'])) {
+					} else if (['', '*', '#'].indexOf(prev.charAt(matchPos))) {
+						// open a new dl only if the prev item is not a dl item (:, ; or empty)
 						ps('<dl>');
 					}
 				}
@@ -345,10 +343,9 @@
 				td.push(sh());
 				if (compareLineStringOrReg('|')) {
 					if (!tc) {
+						// we're at the outer-most level (no nested tables), skip to td parse
 						break;
-					}
-					// we're at the outer-most level (no nested tables), skip to td parse
-					else if (charAtPoint(1) == '}') {
+					} else if (charAtPoint(1) == '}') {
 						tc--;
 					}
 				} else if (!tc && compareLineStringOrReg('!')) {
