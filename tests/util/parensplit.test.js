@@ -3,18 +3,25 @@
 const { loadPopups } = require( '../helper.js' );
 
 describe( 'parensplit.js', () => {
-	let nonGlobalRegex;
+	let nonGlobalRegex, parenSplit;
 
 	beforeAll( async () => {
-		( { nonGlobalRegex } = await loadPopups() );
+		( { nonGlobalRegex, parenSplit } = await loadPopups() );
 	} );
 
 	test( 'includes the text matched by capturing groups', () => {
-		expect( 'abcbd'.parenSplit( /(b)/ ) ).toEqual( [ 'a', 'b', 'c', 'b', 'd' ] );
+		expect( parenSplit( 'abcbd', /(b)/ ) ).toEqual( [ 'a', 'b', 'c', 'b', 'd' ] );
 	} );
 
 	test( 'leaves out the separators if there are no capturing groups', () => {
-		expect( 'a, b, c'.parenSplit( /, / ) ).toEqual( [ 'a', 'b', 'c' ] );
+		expect( parenSplit( 'a, b, c', /, / ) ).toEqual( [ 'a', 'b', 'c' ] );
+	} );
+
+	test( 'gives the same result if the browser has a broken split()', () => {
+		parenSplit.isNative = false;
+		expect( parenSplit( 'abcbd', /(b)/ ) ).toEqual( [ 'a', 'b', 'c', 'b', 'd' ] );
+		expect( parenSplit( 'a, b, c', /, /g ) ).toEqual( [ 'a', 'b', 'c' ] );
+		parenSplit.isNative = true;
 	} );
 
 	test( 'can remove the global flag from a regular expression', () => {

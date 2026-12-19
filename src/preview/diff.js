@@ -42,7 +42,7 @@
 
 	function shortenDiffString(str, context) {
 		const re = /(<del[\s\S]*?<\/del>|<ins[\s\S]*?<\/ins>)/;
-		const splitted = str.parenSplit(re);
+		const splitted = parenSplit(str, re);
 		let ret = [''];
 		for (let i = 0; i < splitted.length; i += 2) {
 			if (splitted[i].length < 2 * context) {
@@ -76,14 +76,14 @@
 			oSplitted = o.split(/\b/);
 			nSplitted = n.split(/\b/);
 		} else {
-			oSplitted = o.parenSplit(splitRe);
-			nSplitted = n.parenSplit(splitRe);
+			oSplitted = parenSplit(o, splitRe);
+			nSplitted = parenSplit(n, splitRe);
 		}
 		for (i = 0; i < oSplitted.length; ++i) {
-			oSplitted[i] = oSplitted[i].entify();
+			oSplitted[i] = entify(oSplitted[i]);
 		}
 		for (i = 0; i < nSplitted.length; ++i) {
-			nSplitted[i] = nSplitted[i].entify();
+			nSplitted[i] = entify(nSplitted[i]);
 		}
 
 		out = diff(oSplitted, nSplitted);

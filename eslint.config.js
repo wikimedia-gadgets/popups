@@ -81,7 +81,6 @@ module.exports = defineConfig( [
 			'keyword-spacing': 'off',
 			'mediawiki/msg-doc': 'off',
 			'new-cap': 'off',
-			'no-extend-native': 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
 			'no-jquery/no-in-array': 'off',

@@ -84,9 +84,9 @@
 		return mw.util.escapeRegExp(str);
 	}
 
-	String.prototype.entify = function () {
+	function entify(str) {
 		//var shy='&shy;';
-		return this.split('&')
+		return str.split('&')
 			.join('&amp;')
 			.split('<')
 			.join('&lt;')
@@ -94,7 +94,7 @@
 			.join('&gt;' /*+shy*/)
 			.split('"')
 			.join('&quot;');
-	};
+	}
 
 	// Array filter function
 	function removeNulls(val) {
@@ -110,7 +110,7 @@
 			return str;
 		}
 		const ret = [];
-		const s = str.parenSplit(/(%s|\$[0-9]+)/);
+		const s = parenSplit(str, /(%s|\$[0-9]+)/);
 		let i = 0;
 		do {
 			ret.push(s.shift());

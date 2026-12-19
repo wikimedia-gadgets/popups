@@ -341,7 +341,7 @@
 		const oldlines2 = lines2.a;
 		const newlines2 = lines2.b;
 
-		const simpleSplit = !String.prototype.parenSplit.isNative;
+		const simpleSplit = !parenSplit.isNative;
 		let html = '<hr />';
 		if (getValueOf('popupDiffDates')) {
 			html += diffDatesTable(navpop);

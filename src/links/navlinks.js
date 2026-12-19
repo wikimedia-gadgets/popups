@@ -78,7 +78,7 @@
 			'(;?\\s*if\\s*\\(\\s*([\\w]*)\\s*\\)\\s*\\{([^{}]*)\\}(\\s*else\\s*\\{([^{}]*?)\\}|))',
 			'i'
 		);
-		const splitted = s.parenSplit(conditionalSplitRegex);
+		const splitted = parenSplit(s, conditionalSplitRegex);
 		// $1: whole conditional
 		// $2: test condition
 		// $3: true expansion
@@ -148,7 +148,7 @@
 
 	function navlinkStringToArray(s, article, params) {
 		s = expandConditionalNavlinkString(s, article, params);
-		const splitted = s.parenSplit(/<<(.*?)>>/);
+		const splitted = parenSplit(s, /<<(.*?)>>/);
 		const ret = [];
 		for (let i = 0; i < splitted.length; ++i) {
 			if (i % 2) {
@@ -467,7 +467,7 @@
 				break;
 			case 'mainlink':
 				if (typeof this.text == 'undefined') {
-					this.text = this.article.toString().entify();
+					this.text = entify(this.article.toString());
 				}
 				if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
 					// only show the /subpage part of the title text

@@ -146,7 +146,7 @@
 	}
 
 	function removeMatchesUnless(str, re1, parencount, re2) {
-		const split = str.parenSplit(re1);
+		const split = parenSplit(str, re1);
 		const c = parencount + 1;
 		for (let i = 0; i < split.length; ++i) {
 			if (i % c === 0 || re2.test(split[i])) {
