@@ -86,7 +86,7 @@
 	 * of the article URL after a # character, representing locations
 	 * within an article.
 	 *
-	 * @param {string} value The initial value to assign to the
+	 * @param {string} val The initial value to assign to the
 	 * article. This must be the canonical title (see {@link
 	 * Title#value}. Omit this in the constructor and use another function
 	 * to set the title if this is unavailable.

@@ -191,6 +191,7 @@
 	/**
 	 * Creates a HTML table that's shown in the history and user-contribs popups.
 	 *
+	 * @param {Title} article
 	 * @param {Object[]} h - a list of revisions, returned from the API
 	 * @param {boolean} reallyContribs - true only if we're displaying user contributions
 	 */
