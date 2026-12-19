@@ -138,8 +138,8 @@
 				if ((p = f.indexOf('?')) + 1) {
 					// allow character escaping
 					i -= c = f.charAt(p + 1) == '?' ? 1 : 0;
-					o += f.substring(0, p) + (c ? '?' : a[i]);
-					f = f.substr(p + 1 + c);
+					o += f.slice(0, p) + (c ? '?' : a[i]);
+					f = f.slice(p + 1 + c);
 				} else {
 					break;
 				}
@@ -184,7 +184,7 @@
 		// if passed a regexp the result is stored in r
 		function compareLineStringOrReg(c) {
 			return typeof c == 'string' ?
-				ll[0] && ll[0].substr(0, c.length) == c :
+				ll[0] && ll[0].slice(0, c.length) == c :
 				(r = ll[0] && ll[0].match(c));
 		}
 
@@ -363,7 +363,7 @@
 		function parsePre() {
 			ps('<pre>');
 			do {
-				endl(parseInlineNowiki(ll[0].substring(1)) + '\n');
+				endl(parseInlineNowiki(ll[0].slice(1)) + '\n');
 			} while (remain() && compareLineStringOrReg(' '));
 			ps('</pre>');
 		}
@@ -374,7 +374,7 @@
 
 		function parseImage(str) {
 			// get what's in between "[[Image:" and "]]"
-			let tag = str.substring(str.indexOf(':') + 1, str.length - 2);
+			let tag = str.slice(str.indexOf(':') + 1, str.length - 2);
 			let width;
 			let attr = [],
 				filename,
@@ -390,11 +390,11 @@
 				let lastAttr;
 				for (let i = tag.length - 1; i > 0; i--) {
 					if (tag.charAt(i) == '|' && !nesting) {
-						lastAttr = tag.substr(i + 1);
-						tag = tag.substring(0, i);
+						lastAttr = tag.slice(i + 1);
+						tag = tag.slice(0, i);
 						break;
 					} else {
-						switch (tag.substr(i - 1, 2)) {
+						switch (tag.slice(i - 1, i + 1)) {
 							case ']]':
 								nesting++;
 								i--;
@@ -461,7 +461,7 @@
 			let html = '';
 
 			while ((start = str.indexOf('<nowiki>', substart)) != -1) {
-				html += parseInlineWiki(str.substring(lastend, start));
+				html += parseInlineWiki(str.slice(lastend, start));
 				start += 8;
 				substart = start;
 				subloop = true;
@@ -470,14 +470,14 @@
 					close = str.indexOf('</nowiki>', substart);
 					if (close <= open || open == -1) {
 						if (close == -1) {
-							return html + htmlEntities(str.substr(start));
+							return html + htmlEntities(str.slice(start));
 						}
 						substart = close + 9;
 						if (nestlev) {
 							nestlev--;
 						} else {
 							lastend = substart;
-							html += htmlEntities(str.substring(start, lastend - 9));
+							html += htmlEntities(str.slice(start, lastend - 9));
 							subloop = false;
 						}
 					} else {
@@ -487,7 +487,7 @@
 				} while (subloop);
 			}
 
-			return html + parseInlineWiki(str.substr(lastend));
+			return html + parseInlineWiki(str.slice(lastend));
 		}
 
 		function parseInlineImages(str) {
@@ -498,7 +498,7 @@
 
 			while ((start = str.indexOf('[[', substart)) != -1) {
 				if (
-					str.substr(start + 2).match(RegExp('^(Image|File|' + Insta.conf.locale.image + '):', 'i'))
+					str.slice(start + 2).match(RegExp('^(Image|File|' + Insta.conf.locale.image + '):', 'i'))
 				) {
 					loop = true;
 					substart = start;
@@ -514,7 +514,7 @@
 							if (nestlev) {
 								nestlev--;
 							} else {
-								wiki = str.substring(start, close + 2);
+								wiki = str.slice(start, close + 2);
 								html = parseImage(wiki);
 								str = str.replace(wiki, html);
 								substart = start + html.length;
@@ -542,7 +542,7 @@
 				li,
 				o = '';
 			while ((i = str.indexOf("''", li)) + 1) {
-				o += str.substring(li, i);
+				o += str.slice(li, i);
 				li = i + 2;
 				if (str.charAt(i + 2) == "'") {
 					li++;
@@ -553,7 +553,7 @@
 					o += italic ? '<i>' : '</i>';
 				}
 			}
-			return o + str.substr(li);
+			return o + str.slice(li);
 		}
 
 		function parseInlineWiki(str) {
