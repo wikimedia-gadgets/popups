@@ -218,9 +218,9 @@
 						ps('</ul>');
 					} else if (pi == '#') {
 						ps('</ol>');
-					} else if ($.inArray(listMatch[1].charAt(prevPos), ['', '*', '#'])) {
+					} else if (['', '*', '#'].indexOf(listMatch[1].charAt(prevPos))) {
 						// close a dl only if the new item is not a dl item (:, ; or empty)
-						// TODO: possible bug: $.inArray() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the $.inArray() below.
+						// TODO: possible bug: indexOf() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the indexOf() below.
 						ps('</dl>');
 					}
 				}
@@ -233,7 +233,7 @@
 						ps('<ul>');
 					} else if (li == '#') {
 						ps('<ol>');
-					} else if ($.inArray(prev.charAt(matchPos), ['', '*', '#'])) {
+					} else if (['', '*', '#'].indexOf(prev.charAt(matchPos))) {
 						// open a new dl only if the prev item is not a dl item (:, ; or empty)
 						ps('<dl>');
 					}
