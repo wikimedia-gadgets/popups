@@ -42,7 +42,7 @@
 
 	function shortenDiffString(str, context) {
 		const re = /(<del[\s\S]*?<\/del>|<ins[\s\S]*?<\/ins>)/;
-		const splitted = str.parenSplit(re);
+		const splitted = str.split(re);
 		let ret = [''];
 		for (let i = 0; i < splitted.length; i += 2) {
 			if (splitted[i].length < 2 * context) {
@@ -66,24 +66,19 @@
 		return ret;
 	}
 
-	function diffString(o, n, simpleSplit) {
+	function diffString(o, n) {
 		const splitRe = /([[]{2}|[\]]{2}|[{]{2,3}|[}]{2,3}|[|]|=|<|>|[*:]+|\s|\b)/;
 
 		//  We need to split the strings o and n first, and entify() the parts
 		//  individually, so that the HTML entities are never cut apart. (AxelBoldt)
-		let out, i, oSplitted, nSplitted;
-		if (simpleSplit) {
-			oSplitted = o.split(/\b/);
-			nSplitted = n.split(/\b/);
-		} else {
-			oSplitted = o.parenSplit(splitRe);
-			nSplitted = n.parenSplit(splitRe);
-		}
+		let out, i;
+		const oSplitted = o.split(splitRe);
+		const nSplitted = n.split(splitRe);
 		for (i = 0; i < oSplitted.length; ++i) {
-			oSplitted[i] = oSplitted[i].entify();
+			oSplitted[i] = entify(oSplitted[i]);
 		}
 		for (i = 0; i < nSplitted.length; ++i) {
-			nSplitted[i] = nSplitted[i].entify();
+			nSplitted[i] = entify(nSplitted[i]);
 		}
 
 		out = diff(oSplitted, nSplitted);
