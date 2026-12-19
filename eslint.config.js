@@ -61,6 +61,8 @@ module.exports = defineConfig( [
 			'no-jquery/no-global-selector': 'off',
 			'no-shadow': 'off',
 
+			// The files in src/ share one big function, so they can use each other's classes.
+			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'Downloader', 'Drag', 'Navpopup', 'Title' ] } ],
 			// Only check variables that are inside of functions. The others can be used in other files, because the files in src/ share one big function.
 			'no-unused-vars': [ 'error', { vars: 'local', caughtErrors: 'none' } ],
 			// For the same reason, these functions aren't really global.
@@ -75,28 +77,20 @@ module.exports = defineConfig( [
 			// Fix someday
 			'block-scoped-var': 'off',
 			'brace-style': 'off',
-			camelcase: 'off',
 			'comma-dangle': 'off',
 			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
 			'jsdoc/check-tag-names': 'off',
 			'jsdoc/multiline-blocks': 'off',
-			'jsdoc/no-undefined-types': 'off',
 			'jsdoc/require-param-type': 'off',
-			'jsdoc/require-returns-type': 'off',
 			'jsdoc/tag-lines': 'off',
-			'mediawiki/msg-doc': 'off',
 			'new-cap': 'off',
-			'no-extend-native': 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
 			'no-jquery/no-in-array': 'off',
-			'no-jquery/no-sizzle': 'off',
-			'no-multiple-empty-lines': 'off',
 			'no-redeclare': 'off',
 			'no-tabs': 'off',
 			'no-undef': 'off',
-			'no-use-before-define': 'off',
 			'no-useless-call': 'off',
 			'no-var': 'off',
 			'prefer-const': 'off',
