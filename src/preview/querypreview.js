@@ -106,7 +106,7 @@
 		const tz = mw.user.options.get('timecorrection');
 
 		if (tz) {
-			if (tz.indexOf('|') > -1) {
+			if (tz.includes('|')) {
 				// New format
 				return parseInt(tz.split('|')[1], 10);
 			}
@@ -140,7 +140,7 @@
 			return true;
 		}
 		const tz = mw.user.options.get('timecorrection');
-		if (tz && tz.indexOf('ZoneInfo|') === -1) {
+		if (tz && !tz.includes('ZoneInfo|')) {
 			// System| Default system time, default for users who didn't configure timezone
 			// Offset| Manual defined offset by user
 			return true;
@@ -379,12 +379,12 @@
 		// fallback for IE11 and unknown timezones
 		if (useTimeOffset()) {
 			// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-			var d2 = adjustDate(date, getTimeOffset());
+			const d2 = adjustDate(date, getTimeOffset());
 			return map(zeroFill, [d2.getUTCFullYear(), d2.getUTCMonth() + 1, d2.getUTCDate()]).join('-');
 		}
 
 		if (getMWDateFormat() === 'ISO 8601') {
-			var d2 = convertTimeZone(date, getTimeZone());
+			const d2 = convertTimeZone(date, getTimeZone());
 			return map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-');
 		}
 
@@ -397,12 +397,12 @@
 		// fallback for IE11 and unknown timezones
 		if (useTimeOffset()) {
 			// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-			var d2 = adjustDate(date, getTimeOffset());
+			const d2 = adjustDate(date, getTimeOffset());
 			return map(zeroFill, [d2.getUTCHours(), d2.getUTCMinutes(), d2.getUTCSeconds()]).join(':');
 		}
 
 		if (getMWDateFormat() === 'ISO 8601') {
-			var d2 = convertTimeZone(date, getTimeZone());
+			const d2 = convertTimeZone(date, getTimeZone());
 			return map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
 		}
 
@@ -419,7 +419,7 @@
 		// TODO: possible bug: user is null for IP addresses, because that API request doesn't include list=users. This throws an error, which the try/catch in newDownload() hides, so "IP user" and information about blocks are never shown for IP addresses.
 		if (user.groups) {
 			user.groups.forEach((groupName) => {
-				if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {
+				if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 					messages.push('group-' + groupName + '-member');
 				}
 			});
@@ -494,7 +494,7 @@
 			for (let i = 0; i < list.length; i++) {
 				const t = new Title(list[i].title);
 				html.push(
-					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t.toString().entify() + '</a>'
+					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + entify(t.toString()) + '</a>'
 				);
 			}
 			html = html.join(', ');
@@ -570,7 +570,7 @@
 			if (page && page.imagerepository == 'shared') {
 				const art = new Title(article);
 				const encart = encodeURIComponent('File:' + art.stripNamespace());
-				const shared_url =
+				const sharedUrl =
 					pg.wiki.apicommonsbase +
 					'?format=json&formatversion=2' +
 					'&callback=pg.fn.APIsharedImagePagePreviewHTML' +
@@ -590,7 +590,7 @@
 					'">' +
 					popupString('Description page') +
 					'</a>';
-				mw.loader.load(shared_url);
+				mw.loader.load(sharedUrl);
 			}
 			showAPIPreview(
 				'imagelinks',
@@ -700,8 +700,12 @@
 			}
 			if (user.groups) {
 				user.groups.forEach((groupName) => {
-					if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {
+					if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 						ret.push(
+							// What to call a member of this user group, for example:
+							// * group-bot-member
+							// * group-bureaucrat-member
+							// * group-sysop-member
 							pg.escapeQuotesHTML(mw.message('group-' + groupName + '-member', user.gender).text())
 						);
 					}
@@ -712,6 +716,10 @@
 					ret.push(
 						'<i>' +
 							pg.escapeQuotesHTML(
+								// What to call a member of this global group, for example:
+								// * group-global-rollbacker-member
+								// * group-global-sysop-member
+								// * group-steward-member
 								mw.message('group-' + groupName + '-member', user.gender).text()
 							) +
 							'</i>'
@@ -750,7 +758,7 @@
 		// if any element of ret ends with ' · ', merge it with the next element to avoid
 		// the .join(', ') call inserting a comma after it
 		for (let m = 0; m < ret.length - 1; m++) {
-			if (ret[m].length > 3 && ret[m].substring(ret[m].length - 3) === ' · ') {
+			if (ret[m].length > 3 && ret[m].slice(ret[m].length - 3) === ' · ') {
 				ret[m] = ret[m] + ret[m + 1];
 				ret.splice(m + 1, 1); // delete element at index m+1
 				m--;
@@ -781,4 +789,3 @@
 			return popupString('History preview failed');
 		}
 	}
-
