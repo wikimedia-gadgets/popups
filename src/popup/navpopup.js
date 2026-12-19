@@ -196,11 +196,10 @@
 		//~ Save the current handler for mousemove events. This isn't too
 		//~ robust, of course.
 		this.savedHandler = document.onmousemove;
-		//~ Gotta save @tt{this} again for the closure, and use apply for
-		//~ the member function.
+		//~ Gotta save @tt{this} again for the closure.
 		const savedThis = this;
 		document.onmousemove = function (e) {
-			savedThis.track.apply(savedThis, [e]);
+			savedThis.track(e);
 		};
 		if (this.loopDelay) {
 			this.timer = setInterval(() => {
@@ -503,9 +502,9 @@
 			if (dx * dx <= fuzz2 && dy * dy <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
-				savedThis.reposition.apply(savedThis, [new_x + 2, new_y + 2]);
-				savedThis.show.apply(savedThis, []);
-				savedThis.limitHorizontalPosition.apply(savedThis, []);
+				savedThis.reposition(new_x + 2, new_y + 2);
+				savedThis.show();
+				savedThis.limitHorizontalPosition();
 				return;
 			}
 			savedThis.stable_x = new_x;

@@ -71,7 +71,7 @@
 		const dragObj = this;
 		this.obj = o;
 		o.onmousedown = function (e) {
-			dragObj.start.apply(dragObj, [e]);
+			dragObj.start(e);
 		};
 		o.dragging = false;
 		o.popups_draggable = true;
@@ -115,10 +115,10 @@
 		o.onmousemoveDefault = document.onmousemove;
 		o.dragging = true;
 		document.onmousemove = function (e) {
-			dragObj.drag.apply(dragObj, [e]);
+			dragObj.drag(e);
 		};
 		document.onmouseup = function (e) {
-			dragObj.end.apply(dragObj, [e]);
+			dragObj.end(e);
 		};
 		return false;
 	};
