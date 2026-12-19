@@ -96,13 +96,13 @@
 		getMwApi()
 			.get(params)
 			.then((data) => {
-				const stable_revid =
+				const stableRevid =
 					(data.query.pages[0].flagged && data.query.pages[0].flagged.stable_revid) || 0;
 				// The diff can be reviewed if the old version is the last reviewed version
 				// TODO: Other possible conditions that we may want to implement instead of this one:
 				//  * old version is patrolled and the new version is not patrolled
 				//  * old version is patrolled and the new version is more recent than the last reviewed version
-				if (stable_revid == navpop.diffData.oldRev.revid) {
+				if (stableRevid == navpop.diffData.oldRev.revid) {
 					const a = document.createElement('a');
 					a.innerHTML = popupString('mark patrolled');
 					a.title = popupString('markpatrolledHint');

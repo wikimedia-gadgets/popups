@@ -569,7 +569,7 @@
 			if (page && page.imagerepository == 'shared') {
 				const art = new Title(article);
 				const encart = encodeURIComponent('File:' + art.stripNamespace());
-				const shared_url =
+				const sharedUrl =
 					pg.wiki.apicommonsbase +
 					'?format=json&formatversion=2' +
 					'&callback=pg.fn.APIsharedImagePagePreviewHTML' +
@@ -589,7 +589,7 @@
 					'">' +
 					popupString('Description page') +
 					'</a>';
-				mw.loader.load(shared_url);
+				mw.loader.load(sharedUrl);
 			}
 			showAPIPreview(
 				'imagelinks',
