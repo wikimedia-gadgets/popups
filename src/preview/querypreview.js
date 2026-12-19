@@ -15,8 +15,8 @@
 				url += 'list=categorymembers&cmtitle=' + art;
 				htmlGenerator = APIcategoryPreviewHTML;
 				break;
-			case 'userinfo':
-				var username = new Title(article).userName();
+			case 'userinfo': {
+				const username = new Title(article).userName();
 				usernameart = encodeURIComponent(username);
 				if (pg.re.ipUser.test(username)) {
 					url += 'list=blocks&bkprop=range|restrictions&bkip=' + usernameart;
@@ -31,6 +31,7 @@
 				}
 				htmlGenerator = APIuserInfoPreviewHTML;
 				break;
+			}
 			case 'contribs':
 				usernameart = encodeURIComponent(new Title(article).userName());
 				url +=
@@ -40,14 +41,15 @@
 					getValueOf('popupContribsPreviewLimit');
 				htmlGenerator = APIcontribsPreviewHTML;
 				break;
-			case 'imagepagepreview':
-				var trail = '';
+			case 'imagepagepreview': {
+				let trail = '';
 				if (getValueOf('popupImageLinks')) {
 					trail = '&list=imageusage&iutitle=' + art;
 				}
 				url += 'titles=' + art + '&prop=revisions|imageinfo&rvslots=main&rvprop=content' + trail;
 				htmlGenerator = APIimagepagePreviewHTML;
 				break;
+			}
 			case 'backlinks':
 				url += 'list=backlinks&bltitle=' + art;
 				htmlGenerator = APIbacklinksPreviewHTML;
