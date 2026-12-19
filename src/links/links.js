@@ -3,7 +3,7 @@
 	/////////////////////
 
 	// titledDiffLink --> titledWikiLink --> generalLink
-	// wikiLink	   --> titledWikiLink --> generalLink
+	// wikiLink    --> titledWikiLink --> generalLink
 	// editCounterLink --> generalLink
 
 	// TODO Make these functions return Element objects, not just raw HTML strings.

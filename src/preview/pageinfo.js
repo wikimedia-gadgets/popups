@@ -40,8 +40,8 @@
 
 	function formatAge(age) {
 		// coerce into a number
-		let a = 0 + age,
-			aa = a;
+		let a = 0 + age;
+		const aa = a;
 
 		const seclen = 1000;
 		const minlen = 60 * seclen;
