@@ -562,8 +562,8 @@
 	 *
 	 * @param {Function} hook The hook function. Functions that return true are deleted.
 	 * @param {string} key Key name of the {@link #hooks} array - one of 'create', 'unhide', 'hide'
-	 * @param {String} when Controls exactly when the hook is run: either 'before' or 'after'
-	 * @param {String} uid A truthy string identifying the hook function; if it matches another hook
+	 * @param {string} when Controls exactly when the hook is run: either 'before' or 'after'
+	 * @param {string} uid A truthy string identifying the hook function; if it matches another hook
 	 * in this position, it won't be added again.
 	 */
 	Navpopup.prototype.addHook = function (hook, key, when, uid) {

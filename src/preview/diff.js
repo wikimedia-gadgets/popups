@@ -53,10 +53,10 @@
 				continue;
 			} else {
 				if (i > 0) {
-					ret[ret.length - 1] += splitted[i].substring(0, context);
+					ret[ret.length - 1] += splitted[i].slice(0, context);
 				}
 				if (i + 1 < splitted.length) {
-					ret.push(splitted[i].substring(splitted[i].length - context) + splitted[i + 1]);
+					ret.push(splitted[i].slice(splitted[i].length - context) + splitted[i + 1]);
 				}
 			}
 		}
