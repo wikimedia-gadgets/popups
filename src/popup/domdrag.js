@@ -74,7 +74,7 @@
 			dragObj.start(e);
 		};
 		o.dragging = false;
-		o.popups_draggable = true;
+		o.popupsDraggable = true;
 		o.hmode = true;
 		o.vmode = true;
 
