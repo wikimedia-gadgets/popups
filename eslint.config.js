@@ -73,7 +73,6 @@ module.exports = defineConfig( [
 			'jsdoc/check-param-names': 'off',
 			'jsdoc/check-tag-names': 'off',
 			'jsdoc/check-types': 'off',
-			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/no-undefined-types': 'off',
 			'jsdoc/require-param-type': 'off',
 			'jsdoc/require-returns-type': 'off',
