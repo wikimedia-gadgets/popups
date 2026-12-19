@@ -76,7 +76,6 @@ module.exports = defineConfig( [
 			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/no-undefined-types': 'off',
 			'jsdoc/require-param-type': 'off',
-			'jsdoc/require-returns-type': 'off',
 			'jsdoc/tag-lines': 'off',
 			'keyword-spacing': 'off',
 			'mediawiki/msg-doc': 'off',
