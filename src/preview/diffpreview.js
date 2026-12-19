@@ -152,7 +152,7 @@
 			}
 			busy = true;
 			log('addPatrolLink: patrolling revid=' + revid);
-			getMwApi()
+			return getMwApi()
 				.postWithToken('patrol', { action: 'patrol', revid: revid })
 				.then(() => {
 					log('addPatrolLink: revid=' + revid + ' patrolled');

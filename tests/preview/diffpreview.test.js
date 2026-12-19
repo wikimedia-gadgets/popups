@@ -46,7 +46,7 @@ describe( 'diffpreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
-	test( 'only shows a patrol link to users who can patrol', () => {
+	test( 'only shows a patrol link to users who can patrol', async () => {
 		const navpopup = { idNumber: 1, diffData: { oldRev: { revid: 123 }, newRev: { revid: 456 } } };
 		const tools = document.getElementById( 'popupMiscTools1' );
 		pg.user.canPatrol = false;
@@ -57,11 +57,7 @@ describe( 'diffpreview.js', () => {
 		pg.api.client.postWithToken = jest.fn( () => $.Deferred().resolve().promise() );
 		popups.addPatrolLink( navpopup, 'popupMiscTools' );
 		const link = tools.querySelector( 'a' );
-		// jQuery runs .then() callbacks in a timer.
-		jest.useFakeTimers();
-		link.onclick();
-		jest.runAllTimers();
-		jest.useRealTimers();
+		await link.onclick();
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'patrol', { action: 'patrol', revid: 456 } );
 		expect( link.textContent ).toBe( popups.popupString( 'patrolled' ) );
 		expect( link.onclick ).toBeNull();
