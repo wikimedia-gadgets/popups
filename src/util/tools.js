@@ -42,10 +42,8 @@
 	}
 
 	function anyChild(obj) {
-		for (const p in obj) {
-			return obj[p];
-		}
-		return null;
+		const children = Object.values(obj || {});
+		return children.length ? children[0] : null;
 	}
 
 	function upcaseFirst(str) {
