@@ -49,12 +49,15 @@ describe( 'links.js', () => {
 		expect( info.myLastEdit ).toMatchObject( { index: 3, oldid: 1 } );
 	} );
 
-	test( 'modifyWatchlist() watches a page and shows a notification', () => {
+	test( 'modifyWatchlist() watches a page and shows a notification', async () => {
 		pg.api.client.postWithToken = jest.fn( () => $.Deferred().resolve().promise() );
 		pg.api.client.loadMessagesIfMissing = jest.fn( () => $.Deferred().resolve().promise() );
 		mw.notify = jest.fn();
 		mw.messages.set( 'addedwatchtext', '$1 was added to your watchlist' );
 		pg.fn.modifyWatchlist( 'Foo', 'watch' );
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'watch', expect.objectContaining( { action: 'watch', titles: 'Foo' } ) );
 		expect( mw.notify.mock.calls[ 0 ][ 0 ].text() ).toBe( 'Foo was added to your watchlist' );
 	} );

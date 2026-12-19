@@ -117,11 +117,10 @@
 						};
 						getMwApi()
 							.postWithToken('csrf', params)
-							.done(() => {
+							.then(() => {
 								a.style.display = 'none';
 								// TODO: Update current page and other already constructed popups
-							})
-							.fail(() => {
+							}, () => {
 								alert(popupString('Could not marked this edit as patrolled'));
 							});
 					};
@@ -155,14 +154,13 @@
 			log('addPatrolLink: patrolling revid=' + revid);
 			getMwApi()
 				.postWithToken('patrol', { action: 'patrol', revid: revid })
-				.done(() => {
+				.then(() => {
 					log('addPatrolLink: revid=' + revid + ' patrolled');
 					a.textContent = popupString('patrolled');
 					a.title = '';
 					a.style.cursor = 'default';
 					a.onclick = null;
-				})
-				.fail((code) => {
+				}, (code) => {
 					log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
 					busy = false;
 					if (String(code).indexOf('alreadypatrolled') !== -1) {

@@ -31,10 +31,13 @@ describe( 'init.js', () => {
 		expect( pg.re.ipUser.test( 'Example' ) ).toBe( false );
 	} );
 
-	test( 'checks whether the user is allowed to patrol', () => {
+	test( 'checks whether the user is allowed to patrol', async () => {
 		pg.option.popupPatrol = true;
 		pg.api.client.get = () => $.Deferred().resolve( { query: { users: [ { rights: [ 'edit', 'patrol' ] } ] } } ).promise();
 		popups.setUserInfo();
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
 		expect( pg.user.canPatrol ).toBe( true );
 		expect( pg.user.canReview ).toBe( false );
 	} );

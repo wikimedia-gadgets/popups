@@ -46,7 +46,7 @@ describe( 'diffpreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
-	test( 'only shows a patrol link to users who can patrol', () => {
+	test( 'only shows a patrol link to users who can patrol', async () => {
 		const navpopup = { idNumber: 1, diffData: { oldRev: { revid: 123 }, newRev: { revid: 456 } } };
 		const tools = document.getElementById( 'popupMiscTools1' );
 		pg.user.canPatrol = false;
@@ -58,6 +58,9 @@ describe( 'diffpreview.js', () => {
 		popups.addPatrolLink( navpopup, 'popupMiscTools' );
 		const link = tools.querySelector( 'a' );
 		link.onclick();
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'patrol', { action: 'patrol', revid: 456 } );
 		expect( link.textContent ).toBe( popups.popupString( 'patrolled' ) );
 		expect( link.onclick ).toBeNull();

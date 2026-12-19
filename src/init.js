@@ -29,7 +29,7 @@
 		if (getValueOf('popupReview') || getValueOf('popupPatrol')) {
 			getMwApi()
 				.get(params)
-				.done((data) => {
+				.then((data) => {
 					const rights = data.query.users[0].rights;
 					if (getValueOf('popupReview')) {
 						pg.user.canReview = rights.indexOf('review') !== -1; // TODO: Should it be a getValueOf('ReviewRight') ?
