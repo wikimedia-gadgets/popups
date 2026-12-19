@@ -42,7 +42,8 @@ describe( 'titles.js', () => {
 		expect( popups.isValidImageName( new Title( 'File:{{{1}}}' ) ) ).toBe( false );
 		expect( popups.isValidImageName( 'Foo.jpg' ) ).toBe( true );
 		expect( popups.isValidImageName( '{{{1}}}' ) ).toBe( false );
-  } );
+	} );
+
 	test( 'copies the title and anchor of another title', () => {
 		const title = new Title( new Title( 'Foo_bar#Some_section' ) );
 		expect( title.value ).toBe( 'Foo bar' );
