@@ -493,7 +493,7 @@
 			for (let i = 0; i < list.length; i++) {
 				const t = new Title(list[i].title);
 				html.push(
-					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t.toString().entify() + '</a>'
+					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + entify(t.toString()) + '</a>'
 				);
 			}
 			html = html.join(', ');
@@ -569,7 +569,7 @@
 			if (page && page.imagerepository == 'shared') {
 				const art = new Title(article);
 				const encart = encodeURIComponent('File:' + art.stripNamespace());
-				const shared_url =
+				const sharedUrl =
 					pg.wiki.apicommonsbase +
 					'?format=json&formatversion=2' +
 					'&callback=pg.fn.APIsharedImagePagePreviewHTML' +
@@ -589,7 +589,7 @@
 					'">' +
 					popupString('Description page') +
 					'</a>';
-				mw.loader.load(shared_url);
+				mw.loader.load(sharedUrl);
 			}
 			showAPIPreview(
 				'imagelinks',
@@ -701,6 +701,10 @@
 				user.groups.forEach((groupName) => {
 					if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 						ret.push(
+							// What to call a member of this user group, for example:
+							// * group-bot-member
+							// * group-bureaucrat-member
+							// * group-sysop-member
 							pg.escapeQuotesHTML(mw.message('group-' + groupName + '-member', user.gender).text())
 						);
 					}
@@ -711,6 +715,10 @@
 					ret.push(
 						'<i>' +
 							pg.escapeQuotesHTML(
+								// What to call a member of this global group, for example:
+								// * group-global-rollbacker-member
+								// * group-global-sysop-member
+								// * group-steward-member
 								mw.message('group-' + groupName + '-member', user.gender).text()
 							) +
 							'</i>'
@@ -780,4 +788,3 @@
 			return popupString('History preview failed');
 		}
 	}
-

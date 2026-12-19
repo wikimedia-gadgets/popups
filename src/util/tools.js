@@ -22,19 +22,19 @@
 
 	function getJsObj(json) {
 		try {
-			const json_ret = JSON.parse(json);
-			if (json_ret.warnings) {
-				for (let w = 0; w < json_ret.warnings.length; w++) {
-					if (json_ret.warnings[w]['*']) {
-						log(json_ret.warnings[w]['*']);
+			const jsonRet = JSON.parse(json);
+			if (jsonRet.warnings) {
+				for (let w = 0; w < jsonRet.warnings.length; w++) {
+					if (jsonRet.warnings[w]['*']) {
+						log(jsonRet.warnings[w]['*']);
 					} else {
-						log(json_ret.warnings[w].warnings);
+						log(jsonRet.warnings[w].warnings);
 					}
 				}
-			} else if (json_ret.error) {
-				errlog(json_ret.error.code + ': ' + json_ret.error.info);
+			} else if (jsonRet.error) {
+				errlog(jsonRet.error.code + ': ' + jsonRet.error.info);
 			}
-			return json_ret;
+			return jsonRet;
 		} catch (someError) {
 			errlog('Something went wrong with getJsObj, json=' + json);
 			return 1;
@@ -82,9 +82,9 @@
 		return mw.util.escapeRegExp(str);
 	}
 
-	String.prototype.entify = function () {
+	function entify(str) {
 		// var shy='&shy;';
-		return this.split('&')
+		return str.split('&')
 			.join('&amp;')
 			.split('<')
 			.join('&lt;')
@@ -92,7 +92,7 @@
 			.join('&gt;' /* +shy */)
 			.split('"')
 			.join('&quot;');
-	};
+	}
 
 	// Array filter function
 	function removeNulls(val) {
@@ -108,7 +108,7 @@
 			return str;
 		}
 		const ret = [];
-		const s = str.parenSplit(/(%s|\$[0-9]+)/);
+		const s = str.split(/(%s|\$[0-9]+)/);
 		let i = 0;
 		do {
 			ret.push(s.shift());
@@ -177,21 +177,21 @@
 
 	function map(f, o) {
 		if (isArray(o)) {
-			return map_array(f, o);
+			return mapArray(f, o);
 		}
-		return map_object(f, o);
+		return mapObject(f, o);
 	}
-	function map_array(f, o) {
+	function mapArray(f, o) {
 		const ret = [];
 		for (let i = 0; i < o.length; ++i) {
 			ret.push(f(o[i]));
 		}
 		return ret;
 	}
-	function map_object(f, o) {
+	function mapObject(f, o) {
 		const ret = {};
 		for (const i in o) {
-			// TODO: possible bug: This should probably be ret[i]. Every result is saved under the same key, "[object Object]". This never runs, because map() is only called with arrays, so map_object() could also be removed.
+			// TODO: possible bug: This should probably be ret[i]. Every result is saved under the same key, "[object Object]". This never runs, because map() is only called with arrays, so mapObject() could also be removed.
 			ret[o] = f(o[i]);
 		}
 		return ret;
@@ -213,4 +213,3 @@
 		txt.innerHTML = html;
 		return txt.value;
 	};
-
