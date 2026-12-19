@@ -42,17 +42,15 @@
 	}
 
 	function anyChild(obj) {
-		for (const p in obj) {
-			return obj[p];
-		}
-		return null;
+		const children = Object.values(obj || {});
+		return children.length ? children[0] : null;
 	}
 
 	function upcaseFirst(str) {
 		if (typeof str !== typeof '' || str === '') {
 			return '';
 		}
-		return str.charAt(0).toUpperCase() + str.substring(1);
+		return str.charAt(0).toUpperCase() + str.slice(1);
 	}
 
 	function findInArray(arr, foo) {

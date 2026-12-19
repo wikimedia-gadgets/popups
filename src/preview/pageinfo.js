@@ -97,7 +97,7 @@
 		const ret = [];
 		for (let i = 0; i < list.length; ++i) {
 			if (list[i]) {
-				if(typeof list[i] === 'string' ) {
+				if (typeof list[i] === 'string' ) {
 					list[i] = pg.fn[list[i]];
 				}
 				if (typeof list[i] === 'function') {

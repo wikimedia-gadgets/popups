@@ -69,7 +69,7 @@
 		if (i < 0) {
 			return html;
 		}
-		return html.substring(0, i) + ' ' + property + html.substring(i);
+		return html.slice(0, i) + ' ' + property + html.slice(i);
 	}
 
 	function addPopupShortcut(html, key) {

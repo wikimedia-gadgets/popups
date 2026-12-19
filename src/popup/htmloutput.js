@@ -2,7 +2,7 @@
 	// this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
 	function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 		if (typeof popupId === 'undefined') {
-			//console.error('popupId is not defined in setPopupHTML, html='+str.substring(0,100));
+			//console.error('popupId is not defined in setPopupHTML, html='+str.slice(0,100));
 			popupId = pg.idNumber;
 		}
 
@@ -85,7 +85,7 @@
 		const redirs = pg.misc.redirSpans;
 
 		for (let i = 0; i < numspans; ++i) {
-			const found = redirs && redirs.indexOf(spans[i]) !== -1;
+			const found = redirs && redirs.includes(spans[i]);
 			//log('redir='+redir+', found='+found+', spans[i]='+spans[i]);
 			if ((found && !redir) || (!found && redir)) {
 				//log('skipping this set of the loop');
