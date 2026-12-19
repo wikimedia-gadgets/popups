@@ -25,7 +25,7 @@
 		/**
 		 * Timer for the loop.
 		 *
-		 * @type {Timer}
+		 * @type {number}
 		 */
 		this.timer = null;
 
@@ -165,16 +165,16 @@
 			this.dirty = false;
 			return;
 		}
-		if (typeof this.lastHook_x != 'number') {
-			this.lastHook_x = -100;
-			this.lastHook_y = -100;
+		if (typeof this.lastHookX != 'number') {
+			this.lastHookX = -100;
+			this.lastHookY = -100;
 		}
 		// TODO: possible bug: This is 0 if the mouse moves exactly horizontally or vertically, so the hooks don't run. The effect is small, because a timer also runs the hooks.
-		let diff = (this.lastHook_x - x) * (this.lastHook_y - y);
+		let diff = (this.lastHookX - x) * (this.lastHookY - y);
 		diff = diff >= 0 ? diff : -diff;
 		if (diff > 1) {
-			this.lastHook_x = x;
-			this.lastHook_y = y;
+			this.lastHookX = x;
+			this.lastHookY = y;
 			if (this.dirty) {
 				this.dirty = false;
 			} else {
@@ -334,7 +334,7 @@
 		this.mainDiv = null;
 		this.createMainDiv();
 
-		//  if (!init || typeof init.popups_draggable=='undefined' || init.popups_draggable) {
+		//  if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
 		//      this.makeDraggable(true);
 		//  }
 	}
@@ -489,29 +489,28 @@
 
 		//~ initialize these variables so that we never run @tt{show} after
 		//~ just half the time
-		this.stable_x = -10000;
-		this.stable_y = -10000;
+		this.stableX = -10000;
+		this.stableY = -10000;
 
+		const savedThis = this;
 		const stableShow = function () {
 			log('stableShow called');
-			let new_x = Navpopup.tracker.x,
-				new_y = Navpopup.tracker.y;
-			let dx = savedThis.stable_x - new_x,
-				dy = savedThis.stable_y - new_y;
+			let newX = Navpopup.tracker.x,
+				newY = Navpopup.tracker.y;
+			let dx = savedThis.stableX - newX,
+				dy = savedThis.stableY - newY;
 			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-			//document.title += '[' + [savedThis.stable_x,new_x, savedThis.stable_y,new_y, dx, dy, fuzz2].join(',') + '] ';
 			if (dx * dx <= fuzz2 && dy * dy <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
-				savedThis.reposition.apply(savedThis, [new_x + 2, new_y + 2]);
+				savedThis.reposition.apply(savedThis, [newX + 2, newY + 2]);
 				savedThis.show.apply(savedThis, []);
 				savedThis.limitHorizontalPosition.apply(savedThis, []);
 				return;
 			}
-			savedThis.stable_x = new_x;
-			savedThis.stable_y = new_y;
+			savedThis.stableX = newX;
+			savedThis.stableY = newY;
 		};
-		var savedThis = this;
 		this.showSoonStableTimer = setInterval(stableShow, time / 2);
 	};
 
