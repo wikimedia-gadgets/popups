@@ -26,7 +26,7 @@
 
 	Previewmaker.prototype.setData = function () {
 		const maxSize = Math.max(10000, 2 * this.maxCharacters);
-		this.data = this.originalData.substring(0, maxSize);
+		this.data = this.originalData.slice(0, maxSize);
 	};
 
 	/**
@@ -96,8 +96,8 @@
 		}
 		let ret = '';
 		const opResult = op.exec(txt);
-		ret = txt.substring(0, opResult.index);
-		txt = txt.substring(opResult.index + opResult[0].length);
+		ret = txt.slice(0, opResult.index);
+		txt = txt.slice(opResult.index + opResult[0].length);
 		let depth = 1;
 		while (txt.length > 0) {
 			let removal = 0;
@@ -114,7 +114,7 @@
 			if (!removal) {
 				removal = 1;
 			}
-			txt = txt.substring(removal);
+			txt = txt.slice(removal);
 			if (depth === 0) {
 				break;
 			}
@@ -133,12 +133,12 @@
 		if (isString(x)) {
 			reStr = prefix + literalizeRegex(x) + suffix;
 		} else if (isRegExp(x)) {
-			let s = x.toString().substring(1);
+			let s = x.toString().slice(1);
 			const sp = s.split('/');
 			flags = sp[sp.length - 1];
 			sp[sp.length - 1] = '';
 			s = sp.join('/');
-			s = s.substring(0, s.length - 1);
+			s = s.slice(0, s.length - 1);
 			reStr = prefix + s + suffix;
 		} else {
 			log('makeRegexp failed');
@@ -410,7 +410,7 @@
 			//match all wikilinks
 			//FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
 			result +=
-				pg.escapeHtmlAllowEntities(data.substring(postfixIndex, match.index)) +
+				pg.escapeHtmlAllowEntities(data.slice(postfixIndex, match.index)) +
 				'<a href="' +
 				Insta.conf.paths.articles +
 				pg.escapeHtmlAllowEntities(match[1]) +
@@ -420,7 +420,7 @@
 			postfixIndex = reLinks.lastIndex;
 		}
 		//append the rest
-		result += pg.escapeHtmlAllowEntities(data.substring(postfixIndex));
+		result += pg.escapeHtmlAllowEntities(data.slice(postfixIndex));
 
 		return result;
 	};
@@ -434,9 +434,9 @@
 		if (match) {
 			//we have a section link. Split it, process it, combine it.
 			// TODO: possible bug: This assumes that there is a space before the section marker. If there isn't, the last character of the prefix is lost.
-			const prefix = this.data.substring(0, match.index - 1);
+			const prefix = this.data.slice(0, Math.max(0, match.index - 1));
 			const section = match[1];
-			const postfix = this.data.substring(reAes.lastIndex);
+			const postfix = this.data.slice(reAes.lastIndex);
 
 			let start = "<span class='autocomment'>";
 			let end = '</span>';
@@ -475,7 +475,7 @@
 				alert('provide text or use an edit page');
 			}
 		}
-		txt = txt.substring(0, 10000);
+		txt = txt.slice(0, 10000);
 		var base = pg.wiki.articlebase + Title.fromURL(document.location.href).urlString();
 		var p = new Previewmaker(txt, base, pg.current.link.navpopup);
 		// TODO: possible bug: This isn't a method, so this.owner is undefined. It should probably be p.owner. Nothing calls previewSteps(), so it could also be removed.

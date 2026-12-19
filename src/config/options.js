@@ -173,7 +173,7 @@
 			popupFilterCountCategories,
 			popupFilterLastModified,
 			popupFilterWikibaseItem
-		]
+		];
 		newOption('popupFilters', funcs);
 		// Make settable
 		for (var x of funcs) {
