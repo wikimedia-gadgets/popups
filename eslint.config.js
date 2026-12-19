@@ -81,7 +81,6 @@ module.exports = defineConfig( [
 			'no-jquery/no-done-fail': 'off',
 			'no-jquery/no-each-util': 'off',
 			'no-jquery/no-in-array': 'off',
-			'no-redeclare': 'off',
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
 			'no-useless-call': 'off',
