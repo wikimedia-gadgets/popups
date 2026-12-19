@@ -71,7 +71,7 @@
 	/* eslint-disable no-unused-vars */
 	function nextOne(array, value) {
 		// NB if the array has two consecutive entries equal
-		//	then this will loop on successive calls
+		//  then this will loop on successive calls
 		const i = findInArray(array, value);
 		if (i < 0) {
 			return null;

@@ -74,7 +74,7 @@
 			recursionCount = 0;
 		}
 		const conditionalSplitRegex = RegExp(
-			//(1	 if	\\(	(2	2)	\\)	  {(3	3)}  (4   else	  {(5	 5)}  4)1)
+			//(1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
 			'(;?\\s*if\\s*\\(\\s*([\\w]*)\\s*\\)\\s*\\{([^{}]*)\\}(\\s*else\\s*\\{([^{}]*?)\\}|))',
 			'i'
 		);
@@ -209,9 +209,9 @@
 	}
 
 	// navlinkString: * becomes the separator
-	//				<<foo|bar=baz|fubar>> becomes a foo-link with attribute bar='baz'
-	//									  and visible text 'fubar'
-	//				if(test){...} and if(test){...}else{...} work too (nested ok)
+	//              <<foo|bar=baz|fubar>> becomes a foo-link with attribute bar='baz'
+	//                                    and visible text 'fubar'
+	//              if(test){...} and if(test){...}else{...} work too (nested ok)
 
 	function navlinkStringToHTML(s, article, params) {
 		//limitAlert(navlinkStringToHTML, 5, 'navlinkStringToHTML\n' + article + '\n' + (typeof article));
@@ -224,13 +224,13 @@
 				html += navlinkSubstituteHTML(p[i]);
 				menudepth += navlinkDepth('menu', p[i]);
 				menurowdepth += navlinkDepth('menurow', p[i]);
-				//			if (menudepth === 0) {
-				//				tagType='span';
-				//			} else if (menurowdepth === 0) {
-				//				tagType='li';
-				//			} else {
-				//				tagType = null;
-				//			}
+				//          if (menudepth === 0) {
+				//              tagType='span';
+				//          } else if (menurowdepth === 0) {
+				//              tagType='li';
+				//          } else {
+				//              tagType = null;
+				//          }
 			} else if (typeof p[i].type != 'undefined' && p[i].type == 'navlinkTag') {
 				if (menudepth > 0 && menurowdepth === 0) {
 					html += '<li class="popup_menu_item">' + p[i].html() + '</li>';

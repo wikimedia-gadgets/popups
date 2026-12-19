@@ -164,9 +164,9 @@
 
 		const im = nsReImage();
 		// note: tries to get images in infobox templates too, e.g. movie pages, album pages etc
-		//					  (^|\[\[)image: *([^|\]]*[^|\] ]) *
-		//					  (^|\[\[)image: *([^|\]]*[^|\] ])([^0-9\]]*([0-9]+) *px)?
-		//														$4 = 120 as in 120px
+		//                    (^|\[\[)image: *([^|\]]*[^|\] ]) *
+		//                    (^|\[\[)image: *([^|\]]*[^|\] ])([^0-9\]]*([0-9]+) *px)?
+		//                                                      $4 = 120 as in 120px
 		pg.re.image = RegExp(
 			'(^|\\[\\[)' +
 				im +
