@@ -72,7 +72,7 @@
 		if (!this.hooks || !this.hooks.length) {
 			return;
 		}
-		//log('Mousetracker.runHooks; we got some hooks to run');
+		// log('Mousetracker.runHooks; we got some hooks to run');
 		let remove = false;
 		const removeObj = {};
 		// this method gets called a LOT -
@@ -82,7 +82,7 @@
 			len = this.hooks.length;
 
 		for (let i = 0; i < len; ++i) {
-			//~ run the hook function, and remove it if it returns true
+			// ~ run the hook function, and remove it if it returns true
 			if (this.hooks[i](x, y) === true) {
 				remove = true;
 				removeObj[i] = true;
@@ -120,7 +120,7 @@
 	 * @param {Event} e Mousemove event
 	 */
 	Mousetracker.prototype.track = function (e) {
-		//~ Apparently this is needed in IE.
+		// ~ Apparently this is needed in IE.
 		e = e || window.event;
 		let x, y;
 		if (e) {
@@ -193,18 +193,18 @@
 			return;
 		}
 		this.active = true;
-		//~ Save the current handler for mousemove events. This isn't too
-		//~ robust, of course.
+		// ~ Save the current handler for mousemove events. This isn't too
+		// ~ robust, of course.
 		this.savedHandler = document.onmousemove;
-		//~ Gotta save @tt{this} again for the closure, and use apply for
-		//~ the member function.
+		// ~ Gotta save @tt{this} again for the closure, and use apply for
+		// ~ the member function.
 		const savedThis = this;
 		document.onmousemove = function (e) {
 			savedThis.track.apply(savedThis, [e]);
 		};
 		if (this.loopDelay) {
 			this.timer = setInterval(() => {
-				//log('loop delay in mousetracker is working');
+				// log('loop delay in mousetracker is working');
 				savedThis.runHooks();
 			}, this.loopDelay);
 		}
@@ -237,8 +237,8 @@
 	 * @constructor
 	 * @class The Navpopup class. This generates popup hints, and does some management of them.
 	 */
-	function Navpopup(/*init*/) {
-		//alert('new Navpopup(init)');
+	function Navpopup(/* init */) {
+		// alert('new Navpopup(init)');
 
 		/**
 		 * UID for each Navpopup instance.
@@ -379,8 +379,8 @@
 		if (!noLimitHor) {
 			this.limitHorizontalPosition();
 		}
-		//console.log('navpop'+this.uid+' - (left,top)=(' + this.left + ',' + this.top + '), css=('
-		//+ this.mainDiv.style.left + ',' + this.mainDiv.style.top + ')');
+		// console.log('navpop'+this.uid+' - (left,top)=(' + this.left + ',' + this.top + '), css=('
+		// + this.mainDiv.style.left + ',' + this.mainDiv.style.top + ')');
 	};
 
 	/**
@@ -463,11 +463,11 @@
 	 * Updates the position, brings the popup to the top of the z-order and unhides it.
 	 */
 	Navpopup.prototype.show = function () {
-		//document.title+='s';
+		// document.title+='s';
 		if (this.noshow) {
 			return;
 		}
-		//document.title+='t';
+		// document.title+='t';
 		this.reposition();
 		this.raise();
 		this.unhide();
@@ -487,8 +487,8 @@
 		}
 		this.noshow = false;
 
-		//~ initialize these variables so that we never run @tt{show} after
-		//~ just half the time
+		// ~ initialize these variables so that we never run @tt{show} after
+		// ~ just half the time
 		this.stable_x = -10000;
 		this.stable_y = -10000;
 
@@ -499,7 +499,7 @@
 			let dx = savedThis.stable_x - new_x,
 				dy = savedThis.stable_y - new_y;
 			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-			//document.title += '[' + [savedThis.stable_x,new_x, savedThis.stable_y,new_y, dx, dy, fuzz2].join(',') + '] ';
+			// document.title += '[' + [savedThis.stable_x,new_x, savedThis.stable_y,new_y, dx, dy, fuzz2].join(',') + '] ';
 			if (dx * dx <= fuzz2 && dy * dy <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
@@ -622,7 +622,7 @@
 	 *
 	 * @private
 	 */
-	Navpopup.prototype.onclickHandler = function (/*e*/) {
+	Navpopup.prototype.onclickHandler = function (/* e */) {
 		this.raise();
 	};
 
@@ -723,14 +723,14 @@
 	 * @type {boolean}
 	 */
 	Navpopup.prototype.isWithin = function (x, y) {
-		//~ If we're not even visible, no point should be considered as
-		//~ being within the popup.
+		// ~ If we're not even visible, no point should be considered as
+		// ~ being within the popup.
 		if (!this.visible) {
 			return false;
 		}
 		this.updateDimensions();
 		const fuzz = this.fuzz || 0;
-		//~ Use a simple box metric here.
+		// ~ Use a simple box metric here.
 		return (
 			x + fuzz >= this.left &&
 			x - fuzz <= this.left + this.width &&

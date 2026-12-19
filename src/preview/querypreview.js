@@ -1,7 +1,7 @@
 	function loadAPIPreview(queryType, article, navpop) {
 		const art = new Title(article).urlString();
 		let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
-		let htmlGenerator = function (/*a, d*/) {
+		let htmlGenerator = function (/* a, d */) {
 			alert('invalid html generator');
 		};
 		let usernameart = '';
@@ -481,7 +481,7 @@
 		}
 	}
 
-	function APIbacklinksPreviewHTML(article, download /*, navpop*/) {
+	function APIbacklinksPreviewHTML(article, download /* , navpop */) {
 		try {
 			const jsObj = getJsObj(download.data);
 			const list = jsObj.query.backlinks;
@@ -735,7 +735,7 @@
 		}
 
 		if (queryobj.blocks) {
-			ret.push(popupString('IP user')); //we only request list=blocks for IPs
+			ret.push(popupString('IP user')); // we only request list=blocks for IPs
 			for (let l = 0; l < queryobj.blocks.length; l++) {
 				let rbstr =
 					queryobj.blocks[l].rangestart === queryobj.blocks[l].rangeend ? 'BLOCK' : 'RANGEBLOCK';

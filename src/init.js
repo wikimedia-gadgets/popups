@@ -67,12 +67,12 @@
 		// default mediawiki setting is paths like http://some.thing.com/articlePath/index.php?title=foo
 
 		const titletail = pg.wiki.botInterfacePath + '?title=';
-		//var titletail2 = joinPath([pg.wiki.botInterfacePath, 'wiki.phtml?title=']);
+		// var titletail2 = joinPath([pg.wiki.botInterfacePath, 'wiki.phtml?title=']);
 
 		// other sites may need to add code here to set titletail depending on how their urls work
 
 		pg.wiki.titlebase = protocol + '//' + pg.wiki.sitebase + titletail;
-		//pg.wiki.titlebase2  = protocol + '//' + joinPath([pg.wiki.sitebase, titletail2]);
+		// pg.wiki.titlebase2  = protocol + '//' + joinPath([pg.wiki.sitebase, titletail2]);
 		pg.wiki.wikibase = protocol + '//' + pg.wiki.sitebase + pg.wiki.botInterfacePath;
 		pg.wiki.apiwikibase = protocol + '//' + pg.wiki.sitebase + pg.wiki.APIPath;
 		pg.wiki.articlebase = protocol + '//' + pg.wiki.sitebase + pg.wiki.articlePath;
@@ -81,14 +81,14 @@
 		pg.re.basenames = RegExp(
 			'^(' +
 				map(literalizeRegex, [
-					pg.wiki.titlebase, //pg.wiki.titlebase2,
+					pg.wiki.titlebase, // pg.wiki.titlebase2,
 					pg.wiki.articlebase,
 				]).join('|') +
 				')'
 		);
 	}
 
-	//////////////////////////////////////////////////
+	// ////////////////////////////////////////////////
 	// Global regexps
 
 	function setMainRegex() {
@@ -204,7 +204,7 @@
 		pg.re.diff = /[?&]diff=([^&]*)/;
 	}
 
-	//////////////////////////////////////////////////
+	// ////////////////////////////////////////////////
 	// miscellany
 
 	function setupCache() {

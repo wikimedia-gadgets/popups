@@ -1,4 +1,4 @@
-	//////////////////////////////////////////////////
+	// ////////////////////////////////////////////////
 	// options
 
 	// check for existing value, else use default
@@ -35,7 +35,7 @@
 			}
 		}
 	}
-	/*eslint-enable */
+	/* eslint-enable */
 
 	function setOptions() {
 		// user-settable parameters and defaults
@@ -65,7 +65,7 @@
 		newOption('popupAppendRedirNavLinks', true);
 		newOption('popupTocLinks', false);
 		newOption('popupSubpopups', true);
-		newOption('popupDragHandle', false /* 'popupTopLinks'*/);
+		newOption('popupDragHandle', false /* 'popupTopLinks' */);
 		newOption('popupLazyPreviews', true);
 		newOption('popupLazyDownloads', true);
 		newOption('popupAllDabsStubs', false);
@@ -102,8 +102,8 @@
 		newOption('popupImages', true);
 		newOption('imagePopupsForImages', true);
 		newOption('popupNeverGetThumbs', false);
-		//newOption('popupImagesToggleSize',       true);
-		newOption('popupThumbAction', 'imagepage'); //'sizetoggle');
+		// newOption('popupImagesToggleSize',       true);
+		newOption('popupThumbAction', 'imagepage'); // 'sizetoggle');
 		newOption('popupImageSize', 60);
 		newOption('popupImageSizeLarge', 200);
 
@@ -199,7 +199,7 @@
 			'popupDabRegexp',
 			'disambiguation\\}\\}|\\{\\{\\s*(d(ab|isamb(ig(uation)?)?)|(((geo|hn|road?|school|number)dis)|[234][lc][acw]|(road|ship)index))\\s*(\\|[^}]*)?\\}\\}|is a .*disambiguation.*page'
 		);
-		newOption('popupAnchorRegexp', 'anchors?'); //how to identify an anchors template
+		newOption('popupAnchorRegexp', 'anchors?'); // how to identify an anchors template
 		newOption('popupStubRegexp', '(sect)?stub[}][}]|This .*-related article is a .*stub');
 		newOption(
 			'popupImageVarsRegexp',

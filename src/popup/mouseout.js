@@ -1,4 +1,4 @@
-	//////////////////////////////////////////////////
+	// ////////////////////////////////////////////////
 	// fuzzy checks
 
 	function fuzzyCursorOffMenus(x, y, fuzz, parent) {
@@ -25,7 +25,7 @@
 	}
 
 	function mouseOutWikiLink() {
-		//console ('mouseOutWikiLink');
+		// console ('mouseOutWikiLink');
 		const a = this;
 
 		removeModifierKeyHandler(a);

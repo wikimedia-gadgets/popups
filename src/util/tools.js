@@ -85,13 +85,13 @@
 	}
 
 	String.prototype.entify = function () {
-		//var shy='&shy;';
+		// var shy='&shy;';
 		return this.split('&')
 			.join('&amp;')
 			.split('<')
 			.join('&lt;')
 			.split('>')
-			.join('&gt;' /*+shy*/)
+			.join('&gt;' /* +shy */)
 			.split('"')
 			.join('&quot;');
 	};

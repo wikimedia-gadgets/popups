@@ -100,7 +100,7 @@
 	function skipToEnd(str, sep) {
 		return { segment: str, remainder: '' };
 	}
-	/*eslint-enable */
+	/* eslint-enable */
 
 	function findNext(str, ch) {
 		for (let i = 0; i < str.length; ++i) {
