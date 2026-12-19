@@ -25,7 +25,7 @@
 		/**
 		 * Timer for the loop.
 		 *
-		 * @type {Timer}
+		 * @type {number}
 		 */
 		this.timer = null;
 

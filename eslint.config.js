@@ -58,6 +58,9 @@ module.exports = defineConfig( [
 			'no-jquery/no-global-selector': 'off',
 			'no-shadow': 'off',
 
+			// The files in src/ share one big function, so they can use each other's classes.
+			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'Downloader', 'Drag', 'Navpopup', 'Title' ] } ],
+
 			// Related to MediaWiki's WordPress-style spacing
 			'array-bracket-spacing': 'off',
 			'computed-property-spacing': 'off',
@@ -74,7 +77,6 @@ module.exports = defineConfig( [
 			'jsdoc/check-tag-names': 'off',
 			'jsdoc/check-types': 'off',
 			'jsdoc/multiline-blocks': 'off',
-			'jsdoc/no-undefined-types': 'off',
 			'jsdoc/require-param-type': 'off',
 			'jsdoc/require-returns-type': 'off',
 			'jsdoc/tag-lines': 'off',
