@@ -71,12 +71,9 @@ module.exports = defineConfig( [
 			'comma-dangle': 'off',
 			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
-			'jsdoc/require-param-type': 'off',
 			'no-jquery/no-done-fail': 'off',
-			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
-			'prefer-const': 'off',
 			'unicorn/prefer-includes': 'off'
 		}
 	},

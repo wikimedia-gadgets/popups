@@ -428,9 +428,7 @@
 		const reAes = /\/\* *(.*?) *\*\//g; // match the first section marker
 		reAes.lastIndex = 0; // reset regex
 
-		let match;
-
-		match = reAes.exec(this.data);
+		const match = reAes.exec(this.data);
 		if (match) {
 			// we have a section link. Split it, process it, combine it.
 			// TODO: possible bug: This assumes that there is a space before the section marker. If there isn't, the last character of the prefix is lost.
