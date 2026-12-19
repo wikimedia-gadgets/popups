@@ -34,7 +34,7 @@
 		if (getValueOf('popupOnEditSelection') == 'boxpreview') {
 			return doSeparateSelectionPopup(sel, article);
 		}
-		if (close > 0 && sel.slice(close + 2).indexOf('[[') >= 0) {
+		if (close > 0 && sel.slice(close + 2).includes('[[')) {
 			return;
 		}
 		const a = document.createElement('a');

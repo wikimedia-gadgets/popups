@@ -26,6 +26,15 @@
 			return this.toString().indexOf(x);
 		};
 		/**
+		 * Wrapper for this.toString().includes()
+		 *
+		 * @param {string} x
+		 * @return {boolean}
+		 */
+		this.includes = function (x) {
+			return this.toString().includes(x);
+		};
+		/**
 		 * Returns this.value.
 		 *
 		 * @type {string}
@@ -486,7 +495,7 @@
 		}
 
 		const ret = {};
-		if (url.indexOf('?') == -1) {
+		if (!url.includes('?')) {
 			return ret;
 		}
 		url = url.split('#')[0];
@@ -568,7 +577,7 @@
 
 	function isValidImageName(str) {
 		// extend as needed...
-		return str.indexOf('{') == -1;
+		return !str.includes('{');
 	}
 
 	function isInStrippableNamespace(article) {
@@ -625,7 +634,7 @@
 				pg.re.contribs.test(h) ||
 				pg.re.backlinks.test(h) ||
 				pg.re.specialdiff.test(h)) &&
-			h.indexOf('&limit=') == -1
+			!h.includes('&limit=')
 		);
 	}
 

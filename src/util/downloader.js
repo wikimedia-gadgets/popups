@@ -75,8 +75,6 @@
 		this.async = true;
 	}
 
-	new Downloader();
-
 	/** Submits the http request. */
 	Downloader.prototype.send = function (x) {
 		if (!this.http) {

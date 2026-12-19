@@ -73,11 +73,8 @@
 		if (typeof recursionCount != typeof 0) {
 			recursionCount = 0;
 		}
-		const conditionalSplitRegex = RegExp(
-			// (1	 if	\\(	(2	2)	\\)	  {(3	3)}  (4   else	  {(5	 5)}  4)1)
-			'(;?\\s*if\\s*\\(\\s*([\\w]*)\\s*\\)\\s*\\{([^{}]*)\\}(\\s*else\\s*\\{([^{}]*?)\\}|))',
-			'i'
-		);
+		// (1	 if	\\(	(2	2)	\\)	  {(3	3)}  (4   else	  {(5	 5)}  4)1)
+		const conditionalSplitRegex = /(;?\s*if\s*\(\s*([\w]*)\s*\)\s*\{([^{}]*)\}(\s*else\s*\{([^{}]*?)\}|))/i;
 		const splitted = s.parenSplit(conditionalSplitRegex);
 		// $1: whole conditional
 		// $2: test condition
