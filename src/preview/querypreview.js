@@ -106,7 +106,7 @@
 		const tz = mw.user.options.get('timecorrection');
 
 		if (tz) {
-			if (tz.indexOf('|') > -1) {
+			if (tz.includes('|')) {
 				// New format
 				return parseInt(tz.split('|')[1], 10);
 			}
@@ -140,7 +140,7 @@
 			return true;
 		}
 		const tz = mw.user.options.get('timecorrection');
-		if (tz && tz.indexOf('ZoneInfo|') === -1) {
+		if (tz && !tz.includes('ZoneInfo|')) {
 			// System| Default system time, default for users who didn't configure timezone
 			// Offset| Manual defined offset by user
 			return true;
@@ -418,7 +418,7 @@
 		// TODO: possible bug: user is null for IP addresses, because that API request doesn't include list=users. This throws an error, which the try/catch in newDownload() hides, so "IP user" and information about blocks are never shown for IP addresses.
 		if (user.groups) {
 			user.groups.forEach((groupName) => {
-				if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {
+				if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 					messages.push('group-' + groupName + '-member');
 				}
 			});
@@ -493,7 +493,7 @@
 			for (let i = 0; i < list.length; i++) {
 				const t = new Title(list[i].title);
 				html.push(
-					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t.toString().entify() + '</a>'
+					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + entify(t.toString()) + '</a>'
 				);
 			}
 			html = html.join(', ');
@@ -699,7 +699,7 @@
 			}
 			if (user.groups) {
 				user.groups.forEach((groupName) => {
-					if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {
+					if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 						ret.push(
 							pg.escapeQuotesHTML(mw.message('group-' + groupName + '-member', user.gender).text())
 						);
@@ -749,7 +749,7 @@
 		// if any element of ret ends with ' · ', merge it with the next element to avoid
 		// the .join(', ') call inserting a comma after it
 		for (let m = 0; m < ret.length - 1; m++) {
-			if (ret[m].length > 3 && ret[m].substring(ret[m].length - 3) === ' · ') {
+			if (ret[m].length > 3 && ret[m].slice(ret[m].length - 3) === ' · ') {
 				ret[m] = ret[m] + ret[m + 1];
 				ret.splice(m + 1, 1); // delete element at index m+1
 				m--;
@@ -780,4 +780,3 @@
 			return popupString('History preview failed');
 		}
 	}
-

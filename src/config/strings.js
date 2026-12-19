@@ -287,4 +287,3 @@
 		}
 		return simplePrintf(popupString(str), subs);
 	}
-

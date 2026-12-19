@@ -32,10 +32,10 @@
 				.then((data) => {
 					const rights = data.query.users[0].rights;
 					if (getValueOf('popupReview')) {
-						pg.user.canReview = rights.indexOf('review') !== -1; // TODO: Should it be a getValueOf('ReviewRight') ?
+						pg.user.canReview = rights.includes('review'); // TODO: Should it be a getValueOf('ReviewRight') ?
 					}
 					if (getValueOf('popupPatrol')) {
-						pg.user.canPatrol = rights.indexOf('patrol') !== -1;
+						pg.user.canPatrol = rights.includes('patrol');
 						log('setUserInfo: canPatrol=' + pg.user.canPatrol);
 					}
 				});

@@ -163,7 +163,7 @@
 				}, (code) => {
 					log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
 					busy = false;
-					if (String(code).indexOf('alreadypatrolled') !== -1) {
+					if (String(code).includes('alreadypatrolled')) {
 						// Nothing was submitted by us here: the edit was already patrolled (or autopatrolled) before
 						a.textContent = popupString('alreadyPatrolled');
 						a.title = '';
@@ -339,14 +339,13 @@
 		const oldlines2 = lines2.a;
 		const newlines2 = lines2.b;
 
-		const simpleSplit = !String.prototype.parenSplit.isNative;
 		let html = '<hr />';
 		if (getValueOf('popupDiffDates')) {
 			html += diffDatesTable(navpop);
 			html += '<hr />';
 		}
 		html += shortenDiffString(
-			diffString(oldlines2.join('\n'), newlines2.join('\n'), simpleSplit),
+			diffString(oldlines2.join('\n'), newlines2.join('\n')),
 			getValueOf('popupDiffContextCharacters')
 		).join('<hr />');
 		setPopupTipsAndHTML(
