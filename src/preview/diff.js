@@ -187,7 +187,7 @@
 			if (
 				n[i].paired &&
 				!n[i + 1].paired &&
-				n[i].row + 1 < o.length &&
+				(n[i].row + 1) < o.length &&
 				!o[n[i].row + 1].paired &&
 				n[i + 1] === o[n[i].row + 1]
 			) {
