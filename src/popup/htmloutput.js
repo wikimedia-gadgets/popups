@@ -2,7 +2,7 @@
 	// this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
 	function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 		if (typeof popupId === 'undefined') {
-			//console.error('popupId is not defined in setPopupHTML, html='+str.substring(0,100));
+			//console.error('popupId is not defined in setPopupHTML, html='+str.slice(0,100));
 			popupId = pg.idNumber;
 		}
 

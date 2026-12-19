@@ -87,9 +87,7 @@ module.exports = defineConfig( [
 			'no-jquery/no-in-array': 'off',
 			'no-jquery/no-sizzle': 'off',
 			'no-multiple-empty-lines': 'off',
-			'no-new': 'off',
 			'no-redeclare': 'off',
-			'no-script-url': 'off',
 			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unreachable-loop': 'off',
@@ -98,10 +96,9 @@ module.exports = defineConfig( [
 			'no-useless-call': 'off',
 			'no-var': 'off',
 			'prefer-const': 'off',
-			'prefer-regex-literals': 'off',
 			semi: 'off',
 			'spaced-comment': 'off',
-			'unicorn/prefer-string-slice': 'off'
+			'unicorn/prefer-includes': 'off'
 		}
 	},
 
