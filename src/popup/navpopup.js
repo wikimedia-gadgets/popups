@@ -254,7 +254,8 @@
 		 */
 		this.visible = false;
 
-		/** Flag to be set when we want to cancel a previous request to
+		/**
+		 * Flag to be set when we want to cancel a previous request to
 		 * show the popup in a little while.
 		 *
 		 * @private
@@ -262,7 +263,8 @@
 		 */
 		this.noshow = false;
 
-		/** Categorised list of hooks.
+		/**
+		 * Categorised list of hooks.
 		 *
 		 * @see #runHooks
 		 * @see #addHook
@@ -282,7 +284,8 @@
 		 */
 		this.hookIds = {};
 
-		/** List of downloads associated with the popup.
+		/**
+		 * List of downloads associated with the popup.
 		 *
 		 * @private
 		 * @type {Array}

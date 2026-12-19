@@ -171,7 +171,9 @@
 
 		// return the first non matching character position between two strings
 		function getMismatchIndex(a, b) {
-			for (var i = 0, l = Math.min(a.length, b.length); i < l; i++) {
+			const l = Math.min(a.length, b.length);
+			let i;
+			for (i = 0; i < l; i++) {
 				if (a.charAt(i) != b.charAt(i)) {
 					break;
 				}
@@ -245,10 +247,10 @@
 						ps('<li>' + parseInlineNowiki(listMatch[2]));
 						break;
 
-					case ';':
+					case ';': {
 						ps('<dt>');
 
-						var dtMatch = listMatch[2].match(/(.*?)(:.*?)$/);
+						const dtMatch = listMatch[2].match(/(.*?)(:.*?)$/);
 
 						// handle ;dt :dd format
 						if (dtMatch) {
@@ -259,6 +261,7 @@
 						}
 						break;
 
+					}
 					case ':':
 						ps('<dd>' + parseInlineNowiki(listMatch[2]));
 				}
