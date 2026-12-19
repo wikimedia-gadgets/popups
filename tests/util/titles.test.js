@@ -37,6 +37,28 @@ describe( 'titles.js', () => {
 		expect( popups.parseParams( 'https://en.wikipedia.org/wiki/Foo' ) ).toEqual( {} );
 	} );
 
+	test( 'fixVectorMenuPopups() only marks the first link in the first menu heading', () => {
+		const menus = parseHTML( '<div><nav class="vector-menu"><a></a><h3><span><a id="first"></a></span><a></a></h3><h3><a></a></h3></nav><nav class="vector-menu"><h3><a></a></h3></nav></div>' );
+		document.body.appendChild( menus );
+		popups.fixVectorMenuPopups();
+		const marked = [ ...menus.querySelectorAll( 'a' ) ].filter( ( link ) => link.inNopopupSpan );
+		menus.remove();
+		expect( marked.map( ( link ) => link.id ) ).toEqual( [ 'first' ] );
+	} );
+
+	test( 'isValidImageName() accepts titles and strings', () => {
+		expect( popups.isValidImageName( new Title( 'File:Foo.jpg' ) ) ).toBe( true );
+		expect( popups.isValidImageName( new Title( 'File:{{{1}}}' ) ) ).toBe( false );
+		expect( popups.isValidImageName( 'Foo.jpg' ) ).toBe( true );
+		expect( popups.isValidImageName( '{{{1}}}' ) ).toBe( false );
+	} );
+
+	test( 'copies the title and anchor of another title', () => {
+		const title = new Title( new Title( 'Foo_bar#Some_section' ) );
+		expect( title.value ).toBe( 'Foo bar' );
+		expect( title.anchor ).toBe( 'Some_section' );
+	} );
+
 	test( 'only gives popups to links to pages on this wiki', () => {
 		const isPopupLink = ( href ) => popups.isPopupLink( parseHTML( `<a href="${ href }">link</a>` ) );
 		expect( isPopupLink( '/wiki/Foo' ) ).toBe( true );

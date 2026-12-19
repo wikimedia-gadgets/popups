@@ -51,7 +51,7 @@
 			return false;
 		}
 		const sep = str.charAt(1);
-		str = str.substring(2);
+		str = str.slice(2);
 
 		tmp = skipOver(str, sep);
 		if (tmp) {
@@ -92,8 +92,8 @@
 		if (endSegment < 0) {
 			return false;
 		}
-		const segment = unEscape(str.substring(0, endSegment), sep);
-		return { segment: segment, remainder: str.substring(endSegment + 1) };
+		const segment = unEscape(str.slice(0, endSegment), sep);
+		return { segment: segment, remainder: str.slice(endSegment + 1) };
 	}
 
 	/*eslint-disable*/
@@ -279,4 +279,3 @@
 			return false;
 		}
 	}
-

@@ -331,6 +331,8 @@
 				title = popupString('sinceMeHint');
 				break;
 		}
+		// This link runs a function in Popups.
+		// eslint-disable-next-line no-script-url
 		jsUrl = 'javascript:' + onClick; // jshint ignore:line
 		onClick += ';return false;';
 
@@ -345,6 +347,8 @@
 	}
 
 	function popupMenuLink(l) {
+		// This link runs a function in Popups.
+		// eslint-disable-next-line no-script-url
 		const jsUrl = simplePrintf('javascript:pg.fn.%s()', [l.id]); // jshint ignore:line
 		const title = popupString(simplePrintf('%sHint', [l.id]));
 		const onClick = simplePrintf('pg.fn.%s();return false;', [l.id]);
@@ -467,7 +471,7 @@
 	}
 
 	function appendParamsToLink(linkstr, params) {
-		const sp = linkstr.parenSplit(/(href="[^"]+?)"/i);
+		const sp = linkstr.split(/(href="[^"]+?)"/i);
 		if (sp.length < 2) {
 			return null;
 		}
@@ -493,7 +497,7 @@
 		const cA = mw.util.escapeRegExp(x.oldTarget);
 		let chs = cA.charAt(0).toUpperCase();
 		chs = '[' + chs + chs.toLowerCase() + ']';
-		let currentArticleRegexBit = chs + cA.substring(1);
+		let currentArticleRegexBit = chs + cA.slice(1);
 		currentArticleRegexBit = currentArticleRegexBit
 			.split(/(?:[_ ]+|%20)/g)
 			.join('(?:[_ ]+|%20)')
