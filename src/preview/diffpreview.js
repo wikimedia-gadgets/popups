@@ -165,7 +165,7 @@
 				.fail((code) => {
 					log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
 					busy = false;
-					if (String(code).indexOf('alreadypatrolled') !== -1) {
+					if (String(code).includes('alreadypatrolled')) {
 						// Nothing was submitted by us here: the edit was already patrolled (or autopatrolled) before
 						a.textContent = popupString('alreadyPatrolled');
 						a.title = '';
