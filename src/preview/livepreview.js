@@ -171,7 +171,9 @@
 
 		// return the first non matching character position between two strings
 		function str_imatch(a, b) {
-			for (var i = 0, l = Math.min(a.length, b.length); i < l; i++) {
+			const l = Math.min(a.length, b.length);
+			let i;
+			for (i = 0; i < l; i++) {
 				if (a.charAt(i) != b.charAt(i)) {
 					break;
 				}

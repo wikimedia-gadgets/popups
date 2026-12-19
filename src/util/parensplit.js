@@ -38,7 +38,8 @@
 	function nonGlobalRegex(re) {
 		const s = re.toString();
 		let flags = '';
-		for (var j = s.length; s.charAt(j) != '/'; --j) {
+		let j;
+		for (j = s.length; s.charAt(j) != '/'; --j) {
 			if (s.charAt(j) != 'g') {
 				flags += s.charAt(j);
 			}
