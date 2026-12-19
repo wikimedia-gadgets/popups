@@ -701,6 +701,10 @@
 				user.groups.forEach((groupName) => {
 					if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {
 						ret.push(
+							// What to call a member of this user group, for example:
+							// * group-bot-member
+							// * group-bureaucrat-member
+							// * group-sysop-member
 							pg.escapeQuotesHTML(mw.message('group-' + groupName + '-member', user.gender).text())
 						);
 					}
@@ -711,6 +715,10 @@
 					ret.push(
 						'<i>' +
 							pg.escapeQuotesHTML(
+								// What to call a member of this global group, for example:
+								// * group-global-rollbacker-member
+								// * group-global-sysop-member
+								// * group-steward-member
 								mw.message('group-' + groupName + '-member', user.gender).text()
 							) +
 							'</i>'
