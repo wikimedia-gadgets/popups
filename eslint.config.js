@@ -68,18 +68,13 @@ module.exports = defineConfig( [
 			'template-curly-spacing': 'off',
 
 			// Fix someday
-			'block-scoped-var': 'off',
 			'comma-dangle': 'off',
 			eqeqeq: 'off',
-			'jsdoc/multiline-blocks': 'off',
 			'jsdoc/require-param-type': 'off',
-			'new-cap': 'off',
 			'no-jquery/no-done-fail': 'off',
-			'no-jquery/no-each-util': 'off',
 			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unused-vars': 'off',
-			'no-var': 'off',
 			'prefer-const': 'off',
 			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off'
