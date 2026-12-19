@@ -372,7 +372,7 @@
 			ps(parseImage(sh()));
 		}
 
-		// This always returns an empty string, so many of its variables are unused.
+		// TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call sh() to skip the line, and parseInlineImages() would replace the image with an empty string.
 		/* eslint-disable no-unused-vars */
 		function parseImage(str) {
 			// get what's in between "[[Image:" and "]]"
