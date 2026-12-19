@@ -40,6 +40,11 @@ describe( 'previewmaker.js', () => {
 		expect( links[ 1 ].textContent ).toBe( 'link' );
 	} );
 
+	test( 'editSummaryPreview() doesn\'t repeat the summary if it starts with a section', () => {
+		const html = create( '/* History */ fixed' ).editSummaryPreview();
+		expect( html.split( 'fixed' ) ).toHaveLength( 2 );
+	} );
+
 	test( 'editSummaryPreview() escapes HTML', () => {
 		const html = create( '<img src=x onerror=alert(1)> & [[<b>]]' ).editSummaryPreview();
 		expect( parseHTML( '<div>' + html + '</div>' ).querySelector( 'img, b' ) ).toBeNull();
