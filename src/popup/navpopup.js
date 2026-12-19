@@ -82,7 +82,7 @@
 			len = this.hooks.length;
 
 		for (let i = 0; i < len; ++i) {
-			//~ run the hook function, and remove it if it returns true
+			// run the hook function, and remove it if it returns true
 			if (this.hooks[i](x, y) === true) {
 				remove = true;
 				removeObj[i] = true;
@@ -120,7 +120,7 @@
 	 * @param {Event} e Mousemove event
 	 */
 	Mousetracker.prototype.track = function (e) {
-		//~ Apparently this is needed in IE.
+		// Apparently this is needed in IE.
 		e = e || window.event;
 		let x, y;
 		if (e) {
@@ -193,14 +193,13 @@
 			return;
 		}
 		this.active = true;
-		//~ Save the current handler for mousemove events. This isn't too
-		//~ robust, of course.
+		// Save the current handler for mousemove events. This isn't too
+		// robust, of course.
 		this.savedHandler = document.onmousemove;
-		//~ Gotta save @tt{this} again for the closure, and use apply for
-		//~ the member function.
+		// Gotta save @tt{this} again for the closure.
 		const savedThis = this;
 		document.onmousemove = function (e) {
-			savedThis.track.apply(savedThis, [e]);
+			savedThis.track(e);
 		};
 		if (this.loopDelay) {
 			this.timer = setInterval(() => {
@@ -265,6 +264,7 @@
 		this.noshow = false;
 
 		/** Categorised list of hooks.
+		 *
 		 * @see #runHooks
 		 * @see #addHook
 		 * @private
@@ -284,6 +284,7 @@
 		this.hookIds = {};
 
 		/** List of downloads associated with the popup.
+		 *
 		 * @private
 		 * @type {Array}
 		 */
@@ -404,12 +405,12 @@
 		//          ', cWidth=' + cWidth);
 
 		if (
-			x + w >= cWidth ||
+			(x + w) >= cWidth ||
 			(x > 0 &&
 				this.maxWidth &&
 				this.width < this.maxWidth &&
 				this.height > this.width &&
-				x > cWidth - this.maxWidth)
+				x > (cWidth - this.maxWidth))
 		) {
 			// This is a very nasty hack. There has to be a better way!
 			// We find the "natural" width of the div by positioning it at the far left
@@ -487,8 +488,8 @@
 		}
 		this.noshow = false;
 
-		//~ initialize these variables so that we never run @tt{show} after
-		//~ just half the time
+		// initialize these variables so that we never run @tt{show} after
+		// just half the time
 		this.stableX = -10000;
 		this.stableY = -10000;
 
@@ -500,12 +501,12 @@
 			let dx = savedThis.stableX - newX,
 				dy = savedThis.stableY - newY;
 			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-			if (dx * dx <= fuzz2 && dy * dy <= fuzz2) {
+			if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
-				savedThis.reposition.apply(savedThis, [newX + 2, newY + 2]);
-				savedThis.show.apply(savedThis, []);
-				savedThis.limitHorizontalPosition.apply(savedThis, []);
+				savedThis.reposition(newX + 2, newY + 2);
+				savedThis.show();
+				savedThis.limitHorizontalPosition();
 				return;
 			}
 			savedThis.stableX = newX;
@@ -722,19 +723,19 @@
 	 * @type {boolean}
 	 */
 	Navpopup.prototype.isWithin = function (x, y) {
-		//~ If we're not even visible, no point should be considered as
-		//~ being within the popup.
+		// If we're not even visible, no point should be considered as
+		// being within the popup.
 		if (!this.visible) {
 			return false;
 		}
 		this.updateDimensions();
 		const fuzz = this.fuzz || 0;
-		//~ Use a simple box metric here.
+		// Use a simple box metric here.
 		return (
-			x + fuzz >= this.left &&
-			x - fuzz <= this.left + this.width &&
-			y + fuzz >= this.top &&
-			y - fuzz <= this.top + this.height
+			(x + fuzz) >= this.left &&
+			(x - fuzz) <= (this.left + this.width) &&
+			(y + fuzz) >= this.top &&
+			(y - fuzz) <= (this.top + this.height)
 		);
 	};
 
