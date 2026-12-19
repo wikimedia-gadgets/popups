@@ -15,8 +15,8 @@
 				url += 'list=categorymembers&cmtitle=' + art;
 				htmlGenerator = APIcategoryPreviewHTML;
 				break;
-			case 'userinfo':
-				var username = new Title(article).userName();
+			case 'userinfo': {
+				const username = new Title(article).userName();
 				usernameart = encodeURIComponent(username);
 				if (pg.re.ipUser.test(username)) {
 					url += 'list=blocks&bkprop=range|restrictions&bkip=' + usernameart;
@@ -31,6 +31,7 @@
 				}
 				htmlGenerator = APIuserInfoPreviewHTML;
 				break;
+			}
 			case 'contribs':
 				usernameart = encodeURIComponent(new Title(article).userName());
 				url +=
@@ -40,14 +41,15 @@
 					getValueOf('popupContribsPreviewLimit');
 				htmlGenerator = APIcontribsPreviewHTML;
 				break;
-			case 'imagepagepreview':
-				var trail = '';
+			case 'imagepagepreview': {
+				let trail = '';
 				if (getValueOf('popupImageLinks')) {
 					trail = '&list=imageusage&iutitle=' + art;
 				}
 				url += 'titles=' + art + '&prop=revisions|imageinfo&rvslots=main&rvprop=content' + trail;
 				htmlGenerator = APIimagepagePreviewHTML;
 				break;
+			}
 			case 'backlinks':
 				url += 'list=backlinks&bltitle=' + art;
 				htmlGenerator = APIbacklinksPreviewHTML;
@@ -378,12 +380,12 @@
 		// fallback for IE11 and unknown timezones
 		if (useTimeOffset()) {
 			// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-			var d2 = adjustDate(date, getTimeOffset());
+			const d2 = adjustDate(date, getTimeOffset());
 			return map(zeroFill, [d2.getUTCFullYear(), d2.getUTCMonth() + 1, d2.getUTCDate()]).join('-');
 		}
 
 		if (getMWDateFormat() === 'ISO 8601') {
-			var d2 = convertTimeZone(date, getTimeZone());
+			const d2 = convertTimeZone(date, getTimeZone());
 			return map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-');
 		}
 
@@ -396,12 +398,12 @@
 		// fallback for IE11 and unknown timezones
 		if (useTimeOffset()) {
 			// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-			var d2 = adjustDate(date, getTimeOffset());
+			const d2 = adjustDate(date, getTimeOffset());
 			return map(zeroFill, [d2.getUTCHours(), d2.getUTCMinutes(), d2.getUTCSeconds()]).join(':');
 		}
 
 		if (getMWDateFormat() === 'ISO 8601') {
-			var d2 = convertTimeZone(date, getTimeZone());
+			const d2 = convertTimeZone(date, getTimeZone());
 			return map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
 		}
 
@@ -493,7 +495,7 @@
 			for (let i = 0; i < list.length; i++) {
 				const t = new Title(list[i].title);
 				html.push(
-					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + t.toString().entify() + '</a>'
+					'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + entify(t.toString()) + '</a>'
 				);
 			}
 			html = html.join(', ');
@@ -569,7 +571,7 @@
 			if (page && page.imagerepository == 'shared') {
 				const art = new Title(article);
 				const encart = encodeURIComponent('File:' + art.stripNamespace());
-				const shared_url =
+				const sharedUrl =
 					pg.wiki.apicommonsbase +
 					'?format=json&formatversion=2' +
 					'&callback=pg.fn.APIsharedImagePagePreviewHTML' +
@@ -589,7 +591,7 @@
 					'">' +
 					popupString('Description page') +
 					'</a>';
-				mw.loader.load(shared_url);
+				mw.loader.load(sharedUrl);
 			}
 			showAPIPreview(
 				'imagelinks',
@@ -701,6 +703,10 @@
 				user.groups.forEach((groupName) => {
 					if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 						ret.push(
+							// What to call a member of this user group, for example:
+							// * group-bot-member
+							// * group-bureaucrat-member
+							// * group-sysop-member
 							pg.escapeQuotesHTML(mw.message('group-' + groupName + '-member', user.gender).text())
 						);
 					}
@@ -711,6 +717,10 @@
 					ret.push(
 						'<i>' +
 							pg.escapeQuotesHTML(
+								// What to call a member of this global group, for example:
+								// * group-global-rollbacker-member
+								// * group-global-sysop-member
+								// * group-steward-member
 								mw.message('group-' + groupName + '-member', user.gender).text()
 							) +
 							'</i>'
@@ -780,4 +790,3 @@
 			return popupString('History preview failed');
 		}
 	}
-

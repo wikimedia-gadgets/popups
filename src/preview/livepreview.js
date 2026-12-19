@@ -45,7 +45,7 @@
 			wiki: {
 				lang: pg.wiki.lang,
 				interwiki: pg.wiki.interwiki,
-				default_thumb_width: 180,
+				defaultThumbWidth: 180,
 			},
 
 			paths: {
@@ -53,7 +53,7 @@
 				// Only used for Insta previews with images. (not in popups)
 				math: '/math/',
 				images: '//upload.wikimedia.org/wikipedia/en/', // FIXME getImageUrlStart(pg.wiki.hostname),
-				images_fallback: '//upload.wikimedia.org/wikipedia/commons/',
+				imagesFallback: '//upload.wikimedia.org/wikipedia/commons/',
 			},
 
 			locale: {
@@ -110,8 +110,8 @@
 	};
 
 	Insta.convert = function (wiki) {
-		let ll = typeof wiki == 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki, // lines of wikicode
-			o = '', // output
+		const ll = typeof wiki == 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki; // lines of wikicode
+		let o = '', // output
 			p = 0, // para flag
 			r; // result of passing a regexp to compareLineStringOrReg()
 
@@ -128,8 +128,8 @@
 
 		// similar to C's printf, uses ? as placeholders, ?? to escape question marks
 		function f() {
+			const a = arguments;
 			let i = 1,
-				a = arguments,
 				f = a[0],
 				o = '',
 				c,
@@ -147,7 +147,7 @@
 			return o + f;
 		}
 
-		function html_entities(s) {
+		function htmlEntities(s) {
 			return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 		}
 
@@ -157,7 +157,7 @@
 		// unescaped ampersands in wikitext will remain unescaped and can cause invalid HTML.
 		// Browsers should all be able to handle it though. We also escape significant wikimarkup
 		// characters to prevent further matching on the processed text.
-		function htmlescape_text(s) {
+		function htmlEscapeText(s) {
 			return s
 				.replace(/</g, '&lt;')
 				.replace(/>/g, '&gt;')
@@ -165,13 +165,15 @@
 				.replace(/\[/g, '&#91;')
 				.replace(/]/g, '&#93;');
 		}
-		function htmlescape_attr(s) {
-			return htmlescape_text(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+		function htmlEscapeAttr(s) {
+			return htmlEscapeText(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 		}
 
 		// return the first non matching character position between two strings
-		function str_imatch(a, b) {
-			for (var i = 0, l = Math.min(a.length, b.length); i < l; i++) {
+		function getMismatchIndex(a, b) {
+			const l = Math.min(a.length, b.length);
+			let i;
+			for (i = 0; i < l; i++) {
 				if (a.charAt(i) != b.charAt(i)) {
 					break;
 				}
@@ -200,15 +202,15 @@
 			sh();
 		}
 
-		function parse_list() {
+		function parseList() {
 			let prev = '';
 
 			while (remain() && compareLineStringOrReg(/^([*#:;]+)(.*)$/)) {
-				const l_match = r;
+				const listMatch = r;
 
 				sh();
 
-				const ipos = str_imatch(prev, l_match[1]);
+				const ipos = getMismatchIndex(prev, listMatch[1]);
 
 				// close uncontinued lists
 				for (let prevPos = prev.length - 1; prevPos >= ipos; prevPos--) {
@@ -218,54 +220,53 @@
 						ps('</ul>');
 					} else if (pi == '#') {
 						ps('</ol>');
-					}
-					// close a dl only if the new item is not a dl item (:, ; or empty)
-					// TODO: possible bug: $.inArray() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the $.inArray() below.
-					else if ($.inArray(l_match[1].charAt(prevPos), ['', '*', '#'])) {
+					} else if (['', '*', '#'].indexOf(listMatch[1].charAt(prevPos))) {
+						// close a dl only if the new item is not a dl item (:, ; or empty)
+						// TODO: possible bug: indexOf() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the indexOf() below.
 						ps('</dl>');
 					}
 				}
 
 				// open new lists
-				for (let matchPos = ipos; matchPos < l_match[1].length; matchPos++) {
-					const li = l_match[1].charAt(matchPos);
+				for (let matchPos = ipos; matchPos < listMatch[1].length; matchPos++) {
+					const li = listMatch[1].charAt(matchPos);
 
 					if (li == '*') {
 						ps('<ul>');
 					} else if (li == '#') {
 						ps('<ol>');
-					}
-					// open a new dl only if the prev item is not a dl item (:, ; or empty)
-					else if ($.inArray(prev.charAt(matchPos), ['', '*', '#'])) {
+					} else if (['', '*', '#'].indexOf(prev.charAt(matchPos))) {
+						// open a new dl only if the prev item is not a dl item (:, ; or empty)
 						ps('<dl>');
 					}
 				}
 
-				switch (l_match[1].charAt(l_match[1].length - 1)) {
+				switch (listMatch[1].charAt(listMatch[1].length - 1)) {
 					case '*':
 					case '#':
-						ps('<li>' + parse_inline_nowiki(l_match[2]));
+						ps('<li>' + parseInlineNowiki(listMatch[2]));
 						break;
 
-					case ';':
+					case ';': {
 						ps('<dt>');
 
-						var dt_match = l_match[2].match(/(.*?)(:.*?)$/);
+						const dtMatch = listMatch[2].match(/(.*?)(:.*?)$/);
 
 						// handle ;dt :dd format
-						if (dt_match) {
-							ps(parse_inline_nowiki(dt_match[1]));
-							ll.unshift(dt_match[2]);
+						if (dtMatch) {
+							ps(parseInlineNowiki(dtMatch[1]));
+							ll.unshift(dtMatch[2]);
 						} else {
-							ps(parse_inline_nowiki(l_match[2]));
+							ps(parseInlineNowiki(listMatch[2]));
 						}
 						break;
 
+					}
 					case ':':
-						ps('<dd>' + parse_inline_nowiki(l_match[2]));
+						ps('<dd>' + parseInlineNowiki(listMatch[2]));
 				}
 
-				prev = l_match[1];
+				prev = listMatch[1];
 			}
 
 			// close remaining lists
@@ -274,7 +275,7 @@
 			}
 		}
 
-		function parse_table() {
+		function parseTable() {
 			endl(f('<table>', compareLineStringOrReg(/^\{\|( .*)$/) ? r[1] : ''));
 
 			for (; remain(); ) {
@@ -287,65 +288,64 @@
 							endl(f('<tr>', compareLineStringOrReg(/\|-*(.*)/)[1]));
 							break;
 						default:
-							parse_table_data();
+							parseTableData();
 					}
 				} else if (compareLineStringOrReg('!')) {
-					parse_table_data();
+					parseTableData();
 				} else {
 					sh();
 				}
 			}
 		}
 
-		function parse_table_data() {
-			let td_line, match_i;
+		function parseTableData() {
+			let tdLine, matchI;
 
 			// 1: "|+", '|' or '+'
 			// 2: ??
 			// 3: attributes ??
 			// TODO: finish commenting this regexp
-			const td_match = sh().match(/^(\|\+|\||!)((?:([^[|]*?)\|(?!\|))?(.*))$/);
+			const tdMatch = sh().match(/^(\|\+|\||!)((?:([^[|]*?)\|(?!\|))?(.*))$/);
 
-			if (td_match[1] == '|+') {
+			if (tdMatch[1] == '|+') {
 				ps('<caption');
 			} else {
-				ps('<t' + (td_match[1] == '|' ? 'd' : 'h'));
+				ps('<t' + (tdMatch[1] == '|' ? 'd' : 'h'));
 			}
 
-			if (typeof td_match[3] != 'undefined') {
-				//ps(' ' + td_match[3])
-				match_i = 4;
+			if (typeof tdMatch[3] != 'undefined') {
+				//ps(' ' + tdMatch[3])
+				matchI = 4;
 			} else {
-				match_i = 2;
+				matchI = 2;
 			}
 
 			ps('>');
 
-			if (td_match[1] != '|+') {
+			if (tdMatch[1] != '|+') {
 				// use || or !! as a cell separator depending on context
 				// NOTE: when split() is passed a regexp make sure to use non-capturing brackets
-				td_line = td_match[match_i].split(td_match[1] == '|' ? '||' : /(?:\|\||!!)/);
+				tdLine = tdMatch[matchI].split(tdMatch[1] == '|' ? '||' : /(?:\|\||!!)/);
 
-				ps(parse_inline_nowiki(td_line.shift()));
+				ps(parseInlineNowiki(tdLine.shift()));
 
-				while (td_line.length) {
-					ll.unshift(td_match[1] + td_line.pop());
+				while (tdLine.length) {
+					ll.unshift(tdMatch[1] + tdLine.pop());
 				}
 			} else {
-				ps(parse_inline_nowiki(td_match[match_i]));
+				ps(parseInlineNowiki(tdMatch[matchI]));
 			}
 
-			let tc = 0,
-				td = [];
+			let tc = 0;
+			const td = [];
 
 			while (remain()) {
 				td.push(sh());
 				if (compareLineStringOrReg('|')) {
 					if (!tc) {
+						// we're at the outer-most level (no nested tables), skip to td parse
 						break;
-					}
-					// we're at the outer-most level (no nested tables), skip to td parse
-					else if (charAtPoint(1) == '}') {
+					} else if (charAtPoint(1) == '}') {
 						tc--;
 					}
 				} else if (!tc && compareLineStringOrReg('!')) {
@@ -360,19 +360,19 @@
 			}
 		}
 
-		function parse_pre() {
+		function parsePre() {
 			ps('<pre>');
 			do {
-				endl(parse_inline_nowiki(ll[0].slice(1)) + '\n');
+				endl(parseInlineNowiki(ll[0].slice(1)) + '\n');
 			} while (remain() && compareLineStringOrReg(' '));
 			ps('</pre>');
 		}
 
-		function parse_block_image() {
-			ps(parse_image(sh()));
+		function parseBlockImage() {
+			ps(parseImage(sh()));
 		}
 
-		function parse_image(str) {
+		function parseImage(str) {
 			// get what's in between "[[Image:" and "]]"
 			let tag = str.slice(str.indexOf(':') + 1, str.length - 2);
 			let width;
@@ -387,10 +387,10 @@
 			if (tag.match(/\|/)) {
 				// manage nested links
 				let nesting = 0;
-				let last_attr;
+				let lastAttr;
 				for (let i = tag.length - 1; i > 0; i--) {
 					if (tag.charAt(i) == '|' && !nesting) {
-						last_attr = tag.slice(i + 1);
+						lastAttr = tag.slice(i + 1);
 						tag = tag.slice(0, i);
 						break;
 					} else {
@@ -407,15 +407,15 @@
 				}
 
 				attr = tag.split(/\s*\|\s*/);
-				attr.push(last_attr);
+				attr.push(lastAttr);
 				filename = attr.shift();
 
-				let w_match;
+				let wMatch;
 
 				for (; attr.length; attr.shift()) {
-					w_match = attr[0].match(/^(\d*)(?:[px]*\d*)?px$/);
-					if (w_match) {
-						width = w_match[1];
+					wMatch = attr[0].match(/^(\d*)(?:[px]*\d*)?px$/);
+					if (wMatch) {
+						width = wMatch[1];
 					} else {
 						switch (attr[0]) {
 							case 'thumb':
@@ -450,7 +450,7 @@
 			return '';
 		}
 
-		function parse_inline_nowiki(str) {
+		function parseInlineNowiki(str) {
 			let start,
 				lastend = 0;
 			let substart = 0,
@@ -461,7 +461,7 @@
 			let html = '';
 
 			while ((start = str.indexOf('<nowiki>', substart)) != -1) {
-				html += parse_inline_wiki(str.slice(lastend, start));
+				html += parseInlineWiki(str.slice(lastend, start));
 				start += 8;
 				substart = start;
 				subloop = true;
@@ -470,14 +470,14 @@
 					close = str.indexOf('</nowiki>', substart);
 					if (close <= open || open == -1) {
 						if (close == -1) {
-							return html + html_entities(str.slice(start));
+							return html + htmlEntities(str.slice(start));
 						}
 						substart = close + 9;
 						if (nestlev) {
 							nestlev--;
 						} else {
 							lastend = substart;
-							html += html_entities(str.slice(start, lastend - 9));
+							html += htmlEntities(str.slice(start, lastend - 9));
 							subloop = false;
 						}
 					} else {
@@ -487,10 +487,10 @@
 				} while (subloop);
 			}
 
-			return html + parse_inline_wiki(str.slice(lastend));
+			return html + parseInlineWiki(str.slice(lastend));
 		}
 
-		function parse_inline_images(str) {
+		function parseInlineImages(str) {
 			let start,
 				substart = 0,
 				nestlev = 0;
@@ -515,7 +515,7 @@
 								nestlev--;
 							} else {
 								wiki = str.slice(start, close + 2);
-								html = parse_image(wiki);
+								html = parseImage(wiki);
 								str = str.replace(wiki, html);
 								substart = start + html.length;
 								loop = false;
@@ -535,7 +535,7 @@
 
 		// the output of this function doesn't respect the FILO structure of HTML
 		// but since most browsers can handle it I'll save myself the hassle
-		function parse_inline_formatting(str) {
+		function parseInlineFormatting(str) {
 			let italic,
 				bold,
 				i,
@@ -556,8 +556,8 @@
 			return o + str.slice(li);
 		}
 
-		function parse_inline_wiki(str) {
-			str = parse_inline_images(str);
+		function parseInlineWiki(str) {
+			str = parseInlineImages(str);
 
 			// math
 			str = str.replace(/<(?:)math>(.*?)<\/math>/gi, '');
@@ -598,8 +598,8 @@
 						),
 						($0, $1, $2) => f(
 								"<a href='?'>?</a>",
-								Insta.conf.paths.articles + htmlescape_attr($1),
-								htmlescape_text($1) + htmlescape_text($2)
+								Insta.conf.paths.articles + htmlEscapeAttr($1),
+								htmlEscapeText($1) + htmlEscapeText($2)
 							)
 					)
 					// remove straight category and interwiki tags
@@ -628,100 +628,100 @@
 						),
 						($0, $1, $2, $3) => f(
 								"<a href='?'>?</a>",
-								Insta.conf.paths.articles + htmlescape_attr($1),
-								htmlescape_text($2) + htmlescape_text($3)
+								Insta.conf.paths.articles + htmlEscapeAttr($1),
+								htmlEscapeText($2) + htmlEscapeText($3)
 							)
 					)
 					// [[/Relative links]]
 					.replace(/\[\[(\/[^|]*?)\]\]/g, ($0, $1) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.baseUrl + htmlescape_attr($1),
-							htmlescape_text($1)
+							Insta.conf.baseUrl + htmlEscapeAttr($1),
+							htmlEscapeText($1)
 						))
 					// [[/Replaced|Relative links]]
 					.replace(/\[\[(\/.*?)\|(.+?)\]\]/g, ($0, $1, $2) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.baseUrl + htmlescape_attr($1),
-							htmlescape_text($2)
+							Insta.conf.baseUrl + htmlEscapeAttr($1),
+							htmlEscapeText($2)
 						))
 					// [[Common links]]
 					.replace(/\[\[([^[|]*?)\]\](\w*)/g, ($0, $1, $2) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.paths.articles + htmlescape_attr($1),
-							htmlescape_text($1) + htmlescape_text($2)
+							Insta.conf.paths.articles + htmlEscapeAttr($1),
+							htmlEscapeText($1) + htmlEscapeText($2)
 						))
 					// [[Replaced|Links]]
 					.replace(/\[\[([^[]*?)\|([^\]]+?)\]\](\w*)/g, ($0, $1, $2, $3) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.paths.articles + htmlescape_attr($1),
-							htmlescape_text($2) + htmlescape_text($3)
+							Insta.conf.paths.articles + htmlEscapeAttr($1),
+							htmlEscapeText($2) + htmlEscapeText($3)
 						))
 					// [[Stripped:Namespace|Namespace]]
 					.replace(/\[\[([^\]]*?:)?(.*?)( *\(.*?\))?\|\]\]/g, ($0, $1, $2, $3) => f(
 							"<a href='?'>?</a>",
 							Insta.conf.paths.articles +
-								htmlescape_attr($1) +
-								htmlescape_attr($2) +
-								htmlescape_attr($3),
-							htmlescape_text($2)
+								htmlEscapeAttr($1) +
+								htmlEscapeAttr($2) +
+								htmlEscapeAttr($3),
+							htmlEscapeText($2)
 						))
 					// External links
 					.replace(
 						/\[(https?|news|ftp|mailto|gopher|irc):(\/*)([^\]]*?) (.*?)\]/g,
 						($0, $1, $2, $3, $4) => f(
 								"<a class='external' href='?:?'>?</a>",
-								htmlescape_attr($1),
-								htmlescape_attr($2) + htmlescape_attr($3),
-								htmlescape_text($4)
+								htmlEscapeAttr($1),
+								htmlEscapeAttr($2) + htmlEscapeAttr($3),
+								htmlEscapeText($4)
 							)
 					)
 					// TODO: possible bug: This only handles http, so links without a label like [https://example.org] aren't converted.
-					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => f("<a class='external' href='http://?'>[#]</a>", htmlescape_attr($1)))
+					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => f("<a class='external' href='http://?'>[#]</a>", htmlEscapeAttr($1)))
 					.replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, ($0, $1, $2, $3) => f(
 							"<a class='external' href='?:?'>?:?</a>",
-							htmlescape_attr($1),
-							htmlescape_attr($2) + htmlescape_attr($3),
-							htmlescape_text($1),
-							htmlescape_text($2) + htmlescape_text($3)
+							htmlEscapeAttr($1),
+							htmlEscapeAttr($2) + htmlEscapeAttr($3),
+							htmlEscapeText($1),
+							htmlEscapeText($2) + htmlEscapeText($3)
 						))
 					.replace(
 						/(^| )(https?|news|ftp|mailto|gopher|irc):(\/*)([^ $]*[^.,!?;: $])/g,
 						($0, $1, $2, $3, $4) => f(
 								"?<a class='external' href='?:?'>?:?</a>",
-								htmlescape_text($1),
-								htmlescape_attr($2),
-								htmlescape_attr($3) + htmlescape_attr($4),
-								htmlescape_text($2),
-								htmlescape_text($3) + htmlescape_text($4)
+								htmlEscapeText($1),
+								htmlEscapeAttr($2),
+								htmlEscapeAttr($3) + htmlEscapeAttr($4),
+								htmlEscapeText($2),
+								htmlEscapeText($3) + htmlEscapeText($4)
 							)
 					)
 					.replace('__NOTOC__', '')
 					.replace('__NOINDEX__', '')
 					.replace('__INDEX__', '')
 					.replace('__NOEDITSECTION__', '');
-			return parse_inline_formatting(str);
+			return parseInlineFormatting(str);
 		}
 
 		// begin parsing
 		for (; remain(); ) {
 			if (compareLineStringOrReg(/^(={1,6})(.*)\1(.*)$/)) {
 				p = 0;
-				endl(f('<h?>?</h?>?', r[1].length, parse_inline_nowiki(r[2]), r[1].length, r[3]));
+				endl(f('<h?>?</h?>?', r[1].length, parseInlineNowiki(r[2]), r[1].length, r[3]));
 			} else if (compareLineStringOrReg(/^[*#:;]/)) {
 				p = 0;
-				parse_list();
+				parseList();
 			} else if (compareLineStringOrReg(' ')) {
 				p = 0;
-				parse_pre();
+				parsePre();
 			} else if (compareLineStringOrReg('{|')) {
 				p = 0;
-				parse_table();
+				parseTable();
 			} else if (compareLineStringOrReg(/^----+$/)) {
 				p = 0;
 				endl('<hr />');
 			} else if (compareLineStringOrReg(Insta.BLOCK_IMAGE)) {
 				p = 0;
-				parse_block_image();
+				parseBlockImage();
 			} else {
 				// handle paragraphs
 				if (compareLineString('')) {
@@ -734,7 +734,7 @@
 						ps('<p>');
 						p = 1;
 					}
-					ps(parse_inline_nowiki(ll[0]) + ' ');
+					ps(parseInlineNowiki(ll[0]) + ' ');
 				}
 
 				sh();

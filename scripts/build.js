@@ -19,7 +19,6 @@ const FILES = [
 	'preview/pageinfo.js',
 	'util/titles.js',
 	'util/getpage.js',
-	'util/parensplit.js',
 	'util/tools.js',
 	'links/dab.js',
 	'popup/htmloutput.js',

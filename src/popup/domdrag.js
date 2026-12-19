@@ -71,10 +71,10 @@
 		const dragObj = this;
 		this.obj = o;
 		o.onmousedown = function (e) {
-			dragObj.start.apply(dragObj, [e]);
+			dragObj.start(e);
 		};
 		o.dragging = false;
-		o.popups_draggable = true;
+		o.popupsDraggable = true;
 		o.hmode = true;
 		o.vmode = true;
 
@@ -115,10 +115,10 @@
 		o.onmousemoveDefault = document.onmousemove;
 		o.dragging = true;
 		document.onmousemove = function (e) {
-			dragObj.drag.apply(dragObj, [e]);
+			dragObj.drag(e);
 		};
 		document.onmouseup = function (e) {
-			dragObj.end.apply(dragObj, [e]);
+			dragObj.end(e);
 		};
 		return false;
 	};
@@ -137,10 +137,9 @@
 		const ex = e.clientX;
 		const y = parseInt(o.vmode ? o.root.style.top : o.root.style.bottom, 10);
 		const x = parseInt(o.hmode ? o.root.style.left : o.root.style.right, 10);
-		let nx, ny;
 
-		nx = x + (ex - o.lastMouseX) * (o.hmode ? 1 : -1);
-		ny = y + (ey - o.lastMouseY) * (o.vmode ? 1 : -1);
+		const nx = x + (ex - o.lastMouseX) * (o.hmode ? 1 : -1);
+		const ny = y + (ey - o.lastMouseY) * (o.vmode ? 1 : -1);
 
 		this.obj.root.style[o.hmode ? 'left' : 'right'] = nx + 'px';
 		this.obj.root.style[o.vmode ? 'top' : 'bottom'] = ny + 'px';

@@ -73,9 +73,9 @@
 		if (typeof recursionCount != typeof 0) {
 			recursionCount = 0;
 		}
-		//(1	 if	\\(	(2	2)	\\)	  {(3	3)}  (4   else	  {(5	 5)}  4)1)
+		//(1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
 		const conditionalSplitRegex = /(;?\s*if\s*\(\s*([\w]*)\s*\)\s*\{([^{}]*)\}(\s*else\s*\{([^{}]*?)\}|))/i;
-		const splitted = s.parenSplit(conditionalSplitRegex);
+		const splitted = s.split(conditionalSplitRegex);
 		// $1: whole conditional
 		// $2: test condition
 		// $3: true expansion
@@ -145,12 +145,12 @@
 
 	function navlinkStringToArray(s, article, params) {
 		s = expandConditionalNavlinkString(s, article, params);
-		const splitted = s.parenSplit(/<<(.*?)>>/);
+		const splitted = s.split(/<<(.*?)>>/);
 		const ret = [];
 		for (let i = 0; i < splitted.length; ++i) {
 			if (i % 2) {
 				// i odd, so s is a tag
-				const t = new navlinkTag();
+				const t = new NavlinkTag();
 				const ss = splitted[i].split('|');
 				t.id = ss[0];
 				for (let j = 1; j < ss.length; ++j) {
@@ -206,9 +206,9 @@
 	}
 
 	// navlinkString: * becomes the separator
-	//				<<foo|bar=baz|fubar>> becomes a foo-link with attribute bar='baz'
-	//									  and visible text 'fubar'
-	//				if(test){...} and if(test){...}else{...} work too (nested ok)
+	//              <<foo|bar=baz|fubar>> becomes a foo-link with attribute bar='baz'
+	//                                    and visible text 'fubar'
+	//              if(test){...} and if(test){...}else{...} work too (nested ok)
 
 	function navlinkStringToHTML(s, article, params) {
 		//limitAlert(navlinkStringToHTML, 5, 'navlinkStringToHTML\n' + article + '\n' + (typeof article));
@@ -221,13 +221,13 @@
 				html += navlinkSubstituteHTML(p[i]);
 				menudepth += navlinkDepth('menu', p[i]);
 				menurowdepth += navlinkDepth('menurow', p[i]);
-				//			if (menudepth === 0) {
-				//				tagType='span';
-				//			} else if (menurowdepth === 0) {
-				//				tagType='li';
-				//			} else {
-				//				tagType = null;
-				//			}
+				//          if (menudepth === 0) {
+				//              tagType='span';
+				//          } else if (menurowdepth === 0) {
+				//              tagType='li';
+				//          } else {
+				//              tagType = null;
+				//          }
 			} else if (typeof p[i].type != 'undefined' && p[i].type == 'navlinkTag') {
 				if (menudepth > 0 && menurowdepth === 0) {
 					html += '<li class="popup_menu_item">' + p[i].html() + '</li>';
@@ -239,11 +239,11 @@
 		return html;
 	}
 
-	function navlinkTag() {
+	function NavlinkTag() {
 		this.type = 'navlinkTag';
 	}
 
-	navlinkTag.prototype.html = function () {
+	NavlinkTag.prototype.html = function () {
 		this.getNewWin();
 		this.getPrintFunction();
 		let html = '';
@@ -269,7 +269,7 @@
 		return opening + html + closing;
 	};
 
-	navlinkTag.prototype.getNewWin = function () {
+	NavlinkTag.prototype.getNewWin = function () {
 		getValueOf('popupLinksNewWindow');
 		if (typeof pg.option.popupLinksNewWindow[this.id] === 'undefined') {
 			this.newWin = null;
@@ -278,7 +278,7 @@
 		this.newWin = pg.option.popupLinksNewWindow[this.id];
 	};
 
-	navlinkTag.prototype.getPrintFunction = function () {
+	NavlinkTag.prototype.getPrintFunction = function () {
 		//think about this some more
 		// this.id and this.article should already be defined
 		if (typeof this.id != typeof '' || typeof this.article != typeof {}) {
@@ -464,7 +464,7 @@
 				break;
 			case 'mainlink':
 				if (typeof this.text == 'undefined') {
-					this.text = this.article.toString().entify();
+					this.text = entify(this.article.toString());
 				}
 				if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
 					// only show the /subpage part of the title text

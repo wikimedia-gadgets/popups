@@ -186,7 +186,7 @@
 	 */
 	Previewmaker.prototype.killImages = function () {
 		const forbiddenNamespaceAliases = [];
-		$.each(mw.config.get('wgNamespaceIds'), (_localizedNamespaceLc, _namespaceId) => {
+		Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
 			if (_namespaceId != pg.nsImageId && _namespaceId != pg.nsCategoryId) {
 				return;
 			}
@@ -214,7 +214,7 @@
 		this.data = this.data.replace(/(^|\n) *<.*/g, '\n');
 
 		// and those pesky html tags, but not <nowiki> or <blockquote>
-		const splitted = this.data.parenSplit(/(<[\w\W]*?(?:>|$|(?=<)))/);
+		const splitted = this.data.split(/(<[\w\W]*?(?:>|$|(?=<)))/);
 		const len = splitted.length;
 		for (let i = 1; i < len; i = i + 2) {
 			switch (splitted[i]) {
@@ -284,7 +284,7 @@
 
 		// Split sentences. Superfluous sentences are RIGHT OUT.
 		// note: exactly 1 set of parens here needed to make the slice work
-		d = d.parenSplit(/([!?.]+["']*\s)/g);
+		d = d.split(/([!?.]+["']*\s)/g);
 		// leading space is bad, mmkay?
 		d[0] = d[0].replace(/^\s*/, '');
 
@@ -428,9 +428,7 @@
 		const reAes = /\/\* *(.*?) *\*\//g; //match the first section marker
 		reAes.lastIndex = 0; //reset regex
 
-		let match;
-
-		match = reAes.exec(this.data);
+		const match = reAes.exec(this.data);
 		if (match) {
 			//we have a section link. Split it, process it, combine it.
 			// TODO: possible bug: This assumes that there is a space before the section marker. If there isn't, the last character of the prefix is lost.
