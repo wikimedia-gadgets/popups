@@ -233,7 +233,7 @@
 	 * Creates a new Navpopup.
 	 * Gets a UID for the popup and
 	 *
-	 * @param init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
+	 * @param {Object} init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
 	 * @constructor
 	 * @class The Navpopup class. This generates popup hints, and does some management of them.
 	 */
