@@ -99,9 +99,8 @@ module.exports = defineConfig( [
 			'no-var': 'off',
 			'prefer-const': 'off',
 			'prefer-regex-literals': 'off',
-			semi: 'off',
-			'unicorn/prefer-includes': 'off',
-			'unicorn/prefer-string-slice': 'off'
+			'semi': 'off',
+			'unicorn/prefer-includes': 'off'
 		}
 	},
 

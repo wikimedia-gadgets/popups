@@ -13,7 +13,7 @@
 		// Mozilla
 		const selStart = editbox.selectionStart;
 		const selEnd = editbox.selectionEnd;
-		return editbox.value.substring(selStart, selEnd);
+		return editbox.value.slice(selStart, selEnd);
 	}
 
 	function doSelectionPopup() {
@@ -30,11 +30,11 @@
 		if ((pipe != -1 && open > pipe) || (close != -1 && open > close)) {
 			return;
 		}
-		const article = new Title(sel.substring(open + 2, pipe < 0 ? close : pipe));
+		const article = new Title(sel.slice(open + 2, pipe < 0 ? close : pipe));
 		if (getValueOf('popupOnEditSelection') == 'boxpreview') {
 			return doSeparateSelectionPopup(sel, article);
 		}
-		if (close > 0 && sel.substring(close + 2).indexOf('[[') >= 0) {
+		if (close > 0 && sel.slice(close + 2).indexOf('[[') >= 0) {
 			return;
 		}
 		const a = document.createElement('a');

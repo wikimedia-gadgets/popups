@@ -52,7 +52,7 @@
 		if (typeof str != typeof '' || str === '') {
 			return '';
 		}
-		return str.charAt(0).toUpperCase() + str.substring(1);
+		return str.charAt(0).toUpperCase() + str.slice(1);
 	}
 
 	function findInArray(arr, foo) {

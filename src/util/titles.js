@@ -43,17 +43,17 @@
 			return this.toString().parenSplit(x);
 		};
 		/**
-		 * Wrapper for this.toString().substring()
+		 * Wrapper for this.toString().slice()
 		 *
 		 * @param {string} x
 		 * @param {string} y (optional)
 		 * @type {string}
 		 */
-		this.substring = function (x, y) {
+		this.slice = function (x, y) {
 			if (typeof y == 'undefined') {
-				return this.toString().substring(x);
+				return this.toString().slice(x);
 			}
-			return this.toString().substring(x, y);
+			return this.toString().slice(x, y);
 		};
 		/**
 		 * Wrapper for this.toString().split()
@@ -356,7 +356,7 @@
 		} // mainspace
 		const namespaceId =
 			mw.config.get('wgNamespaceIds')[
-				this.value.substring(0, n).split(' ').join('_').toLowerCase()
+				this.value.slice(0, n).split(' ').join('_').toLowerCase()
 			];
 		if (typeof namespaceId == 'undefined') {
 			return 0;
@@ -428,7 +428,7 @@
 		if (namespaceId === pg.nsMainspaceId) {
 			return this.value;
 		}
-		return this.value.substring(n + 1);
+		return this.value.slice(n + 1);
 	};
 	Title.prototype.setUtf = function (value) {
 		if (!value) {
@@ -441,15 +441,15 @@
 			this.anchor = '';
 			return;
 		}
-		this.value = value.substring(0, anch).split('_').join(' ');
-		this.anchor = value.substring(anch + 1);
+		this.value = value.slice(0, anch).split('_').join(' ');
+		this.anchor = value.slice(anch + 1);
 		this.ns = null; // wait until namespace() is called
 	};
 	Title.prototype.setUrl = function (urlfrag) {
 		const anch = urlfrag.indexOf('#');
 		// TODO: possible bug: The value is empty if there is no anchor, and the next line always loses the anchor because it has already been cut off from this.value. Nothing calls setUrl(), so it could also be removed.
-		this.value = safeDecodeURI(urlfrag.substring(0, anch));
-		this.anchor = this.value.substring(anch + 1);
+		this.value = safeDecodeURI(urlfrag.slice(0, Math.max(0, anch)));
+		this.anchor = this.value.slice(anch + 1);
 	};
 	Title.prototype.append = function (x) {
 		this.setUtf(this.value + x);

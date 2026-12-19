@@ -749,7 +749,7 @@
 		// if any element of ret ends with ' · ', merge it with the next element to avoid
 		// the .join(', ') call inserting a comma after it
 		for (let m = 0; m < ret.length - 1; m++) {
-			if (ret[m].length > 3 && ret[m].substring(ret[m].length - 3) === ' · ') {
+			if (ret[m].length > 3 && ret[m].slice(ret[m].length - 3) === ' · ') {
 				ret[m] = ret[m] + ret[m + 1];
 				ret.splice(m + 1, 1); // delete element at index m+1
 				m--;
