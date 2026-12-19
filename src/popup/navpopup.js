@@ -499,7 +499,6 @@
 			let dx = savedThis.stableX - newX,
 				dy = savedThis.stableY - newY;
 			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-			//document.title += '[' + [savedThis.stableX,newX, savedThis.stableY,newY, dx, dy, fuzz2].join(',') + '] ';
 			if (dx * dx <= fuzz2 && dy * dy <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);

@@ -157,7 +157,7 @@
 		// unescaped ampersands in wikitext will remain unescaped and can cause invalid HTML.
 		// Browsers should all be able to handle it though. We also escape significant wikimarkup
 		// characters to prevent further matching on the processed text.
-		function htmlescapeText(s) {
+		function htmlEscapeText(s) {
 			return s
 				.replace(/</g, '&lt;')
 				.replace(/>/g, '&gt;')
@@ -165,12 +165,12 @@
 				.replace(/\[/g, '&#91;')
 				.replace(/]/g, '&#93;');
 		}
-		function htmlescapeAttr(s) {
-			return htmlescapeText(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+		function htmlEscapeAttr(s) {
+			return htmlEscapeText(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 		}
 
 		// return the first non matching character position between two strings
-		function strImatch(a, b) {
+		function getMismatchIndex(a, b) {
 			for (var i = 0, l = Math.min(a.length, b.length); i < l; i++) {
 				if (a.charAt(i) != b.charAt(i)) {
 					break;
@@ -204,11 +204,11 @@
 			let prev = '';
 
 			while (remain() && compareLineStringOrReg(/^([*#:;]+)(.*)$/)) {
-				const lMatch = r;
+				const listMatch = r;
 
 				sh();
 
-				const ipos = strImatch(prev, lMatch[1]);
+				const ipos = getMismatchIndex(prev, listMatch[1]);
 
 				// close uncontinued lists
 				for (let prevPos = prev.length - 1; prevPos >= ipos; prevPos--) {
@@ -221,14 +221,14 @@
 					}
 					// close a dl only if the new item is not a dl item (:, ; or empty)
 					// TODO: possible bug: $.inArray() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the $.inArray() below.
-					else if ($.inArray(lMatch[1].charAt(prevPos), ['', '*', '#'])) {
+					else if ($.inArray(listMatch[1].charAt(prevPos), ['', '*', '#'])) {
 						ps('</dl>');
 					}
 				}
 
 				// open new lists
-				for (let matchPos = ipos; matchPos < lMatch[1].length; matchPos++) {
-					const li = lMatch[1].charAt(matchPos);
+				for (let matchPos = ipos; matchPos < listMatch[1].length; matchPos++) {
+					const li = listMatch[1].charAt(matchPos);
 
 					if (li == '*') {
 						ps('<ul>');
@@ -241,31 +241,31 @@
 					}
 				}
 
-				switch (lMatch[1].charAt(lMatch[1].length - 1)) {
+				switch (listMatch[1].charAt(listMatch[1].length - 1)) {
 					case '*':
 					case '#':
-						ps('<li>' + parseInlineNowiki(lMatch[2]));
+						ps('<li>' + parseInlineNowiki(listMatch[2]));
 						break;
 
 					case ';':
 						ps('<dt>');
 
-						var dtMatch = lMatch[2].match(/(.*?)(:.*?)$/);
+						var dtMatch = listMatch[2].match(/(.*?)(:.*?)$/);
 
 						// handle ;dt :dd format
 						if (dtMatch) {
 							ps(parseInlineNowiki(dtMatch[1]));
 							ll.unshift(dtMatch[2]);
 						} else {
-							ps(parseInlineNowiki(lMatch[2]));
+							ps(parseInlineNowiki(listMatch[2]));
 						}
 						break;
 
 					case ':':
-						ps('<dd>' + parseInlineNowiki(lMatch[2]));
+						ps('<dd>' + parseInlineNowiki(listMatch[2]));
 				}
 
-				prev = lMatch[1];
+				prev = listMatch[1];
 			}
 
 			// close remaining lists
@@ -598,8 +598,8 @@
 						),
 						($0, $1, $2) => f(
 								"<a href='?'>?</a>",
-								Insta.conf.paths.articles + htmlescapeAttr($1),
-								htmlescapeText($1) + htmlescapeText($2)
+								Insta.conf.paths.articles + htmlEscapeAttr($1),
+								htmlEscapeText($1) + htmlEscapeText($2)
 							)
 					)
 					// remove straight category and interwiki tags
@@ -628,71 +628,71 @@
 						),
 						($0, $1, $2, $3) => f(
 								"<a href='?'>?</a>",
-								Insta.conf.paths.articles + htmlescapeAttr($1),
-								htmlescapeText($2) + htmlescapeText($3)
+								Insta.conf.paths.articles + htmlEscapeAttr($1),
+								htmlEscapeText($2) + htmlEscapeText($3)
 							)
 					)
 					// [[/Relative links]]
 					.replace(/\[\[(\/[^|]*?)\]\]/g, ($0, $1) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.baseUrl + htmlescapeAttr($1),
-							htmlescapeText($1)
+							Insta.conf.baseUrl + htmlEscapeAttr($1),
+							htmlEscapeText($1)
 						))
 					// [[/Replaced|Relative links]]
 					.replace(/\[\[(\/.*?)\|(.+?)\]\]/g, ($0, $1, $2) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.baseUrl + htmlescapeAttr($1),
-							htmlescapeText($2)
+							Insta.conf.baseUrl + htmlEscapeAttr($1),
+							htmlEscapeText($2)
 						))
 					// [[Common links]]
 					.replace(/\[\[([^[|]*?)\]\](\w*)/g, ($0, $1, $2) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.paths.articles + htmlescapeAttr($1),
-							htmlescapeText($1) + htmlescapeText($2)
+							Insta.conf.paths.articles + htmlEscapeAttr($1),
+							htmlEscapeText($1) + htmlEscapeText($2)
 						))
 					// [[Replaced|Links]]
 					.replace(/\[\[([^[]*?)\|([^\]]+?)\]\](\w*)/g, ($0, $1, $2, $3) => f(
 							"<a href='?'>?</a>",
-							Insta.conf.paths.articles + htmlescapeAttr($1),
-							htmlescapeText($2) + htmlescapeText($3)
+							Insta.conf.paths.articles + htmlEscapeAttr($1),
+							htmlEscapeText($2) + htmlEscapeText($3)
 						))
 					// [[Stripped:Namespace|Namespace]]
 					.replace(/\[\[([^\]]*?:)?(.*?)( *\(.*?\))?\|\]\]/g, ($0, $1, $2, $3) => f(
 							"<a href='?'>?</a>",
 							Insta.conf.paths.articles +
-								htmlescapeAttr($1) +
-								htmlescapeAttr($2) +
-								htmlescapeAttr($3),
-							htmlescapeText($2)
+								htmlEscapeAttr($1) +
+								htmlEscapeAttr($2) +
+								htmlEscapeAttr($3),
+							htmlEscapeText($2)
 						))
 					// External links
 					.replace(
 						/\[(https?|news|ftp|mailto|gopher|irc):(\/*)([^\]]*?) (.*?)\]/g,
 						($0, $1, $2, $3, $4) => f(
 								"<a class='external' href='?:?'>?</a>",
-								htmlescapeAttr($1),
-								htmlescapeAttr($2) + htmlescapeAttr($3),
-								htmlescapeText($4)
+								htmlEscapeAttr($1),
+								htmlEscapeAttr($2) + htmlEscapeAttr($3),
+								htmlEscapeText($4)
 							)
 					)
 					// TODO: possible bug: This only handles http, so links without a label like [https://example.org] aren't converted.
-					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => f("<a class='external' href='http://?'>[#]</a>", htmlescapeAttr($1)))
+					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => f("<a class='external' href='http://?'>[#]</a>", htmlEscapeAttr($1)))
 					.replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, ($0, $1, $2, $3) => f(
 							"<a class='external' href='?:?'>?:?</a>",
-							htmlescapeAttr($1),
-							htmlescapeAttr($2) + htmlescapeAttr($3),
-							htmlescapeText($1),
-							htmlescapeText($2) + htmlescapeText($3)
+							htmlEscapeAttr($1),
+							htmlEscapeAttr($2) + htmlEscapeAttr($3),
+							htmlEscapeText($1),
+							htmlEscapeText($2) + htmlEscapeText($3)
 						))
 					.replace(
 						/(^| )(https?|news|ftp|mailto|gopher|irc):(\/*)([^ $]*[^.,!?;: $])/g,
 						($0, $1, $2, $3, $4) => f(
 								"?<a class='external' href='?:?'>?:?</a>",
-								htmlescapeText($1),
-								htmlescapeAttr($2),
-								htmlescapeAttr($3) + htmlescapeAttr($4),
-								htmlescapeText($2),
-								htmlescapeText($3) + htmlescapeText($4)
+								htmlEscapeText($1),
+								htmlEscapeAttr($2),
+								htmlEscapeAttr($3) + htmlEscapeAttr($4),
+								htmlEscapeText($2),
+								htmlEscapeText($3) + htmlEscapeText($4)
 							)
 					)
 					.replace('__NOTOC__', '')
