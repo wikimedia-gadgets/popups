@@ -204,7 +204,6 @@
 		return false;
 	}
 
-
 function footnotePreview(x, navpop) {
     let content = x.innerHTML;
     const ol = x.closest('ol.mw-subreference-list');
@@ -526,7 +525,7 @@ function footnotePreview(x, navpop) {
 				const h =
 					'<hr /><span style="font-family: monospace;">' +
 					// TODO: possible bug: '\\n' is a backslash followed by an n, not a line break, so the line breaks in templates aren't shown. The '\\n' in the join() has the same problem, so if only the split() is fixed, a literal \n will be shown at the start of each line.
-					download.data.entify().split('\\n').join('<br />\\n') +
+					entify(download.data).split('\\n').join('<br />\\n') +
 					'</span>';
 				setPopupHTML(h, 'popupPreview', navpop.idNumber);
 			} else {

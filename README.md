@@ -34,4 +34,4 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 | `src/preview/` (7) | `previewmaker`, `livepreview`, `querypreview`, `pageinfo`, `images`, `diff`, `diffpreview` | What's shown inside the popup |
 | `src/links/` (4) | `links`, `navlinks`, `dab`, `autoedit` | Action links and the automatic edits they trigger |
 | `src/config/` (3) | `options`, `strings`, `namespaces` | Settings, interface text and namespace data |
-| `src/util/` (6) | `tools`, `parensplit`, `debug`, `titles`, `downloader`, `getpage` | Shared helpers, title parsing and page fetching |
+| `src/util/` (5) | `tools`, `debug`, `titles`, `downloader`, `getpage` | Shared helpers, title parsing and page fetching |

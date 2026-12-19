@@ -18,7 +18,7 @@ describe( 'tools.js', () => {
 	test( 'escapes and unescapes HTML', () => {
 		const text = '<b title="x">A & B</b>';
 		const html = '&lt;b title=&quot;x&quot;&gt;A &amp; B&lt;/b&gt;';
-		expect( text.entify() ).toBe( html );
+		expect( popups.entify( text ) ).toBe( html );
 		expect( popups.pg.escapeQuotesHTML( text ) ).toBe( html );
 		expect( popups.pg.unescapeQuotesHTML( html ) ).toBe( text );
 	} );
