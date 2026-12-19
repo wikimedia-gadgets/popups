@@ -25,18 +25,6 @@
 		return pg.option[varName];
 	}
 
-	/*eslint-disable */
-	function useDefaultOptions() {
-		// for testing
-		for (var p in pg.optionDefault) {
-			pg.option[p] = pg.optionDefault[p];
-			if (typeof window[p] != 'undefined') {
-				delete window[p];
-			}
-		}
-	}
-	/*eslint-enable */
-
 	function setOptions() {
 		// user-settable parameters and defaults
 		let userIsSysop = false;

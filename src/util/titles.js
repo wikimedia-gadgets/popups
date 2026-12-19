@@ -536,9 +536,9 @@
 		return ret || str;
 	}
 
-	///////////
-	// TESTS //
-	///////////
+	////////////
+	// CHECKS //
+	////////////
 
 	function isDisambig(data, article) {
 		if (!getValueOf('popupAllDabsStubs') && article.namespace()) {
