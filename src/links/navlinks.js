@@ -150,7 +150,7 @@
 		for (let i = 0; i < splitted.length; ++i) {
 			if (i % 2) {
 				// i odd, so s is a tag
-				const t = new navlinkTag();
+				const t = new NavlinkTag();
 				const ss = splitted[i].split('|');
 				t.id = ss[0];
 				for (let j = 1; j < ss.length; ++j) {
@@ -239,11 +239,11 @@
 		return html;
 	}
 
-	function navlinkTag() {
+	function NavlinkTag() {
 		this.type = 'navlinkTag';
 	}
 
-	navlinkTag.prototype.html = function () {
+	NavlinkTag.prototype.html = function () {
 		this.getNewWin();
 		this.getPrintFunction();
 		let html = '';
@@ -269,7 +269,7 @@
 		return opening + html + closing;
 	};
 
-	navlinkTag.prototype.getNewWin = function () {
+	NavlinkTag.prototype.getNewWin = function () {
 		getValueOf('popupLinksNewWindow');
 		if (typeof pg.option.popupLinksNewWindow[this.id] === 'undefined') {
 			this.newWin = null;
@@ -278,7 +278,7 @@
 		this.newWin = pg.option.popupLinksNewWindow[this.id];
 	};
 
-	navlinkTag.prototype.getPrintFunction = function () {
+	NavlinkTag.prototype.getPrintFunction = function () {
 		// think about this some more
 		// this.id and this.article should already be defined
 		if (typeof this.id != typeof '' || typeof this.article != typeof {}) {
