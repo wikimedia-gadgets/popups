@@ -270,7 +270,7 @@
 			if (bb[i] > 0) {
 				// it's a row we need
 				if (b[i].paired) {
-					// joined; partner should be in aa
+					// in both versions; its partner should be in aa
 					bbb.push(b[i].text);
 				} else {
 					bbb.push(b[i]);
@@ -281,7 +281,7 @@
 			if (aa[i] > 0) {
 				// it's a row we need
 				if (a[i].paired) {
-					// joined; partner should be in aa
+					// in both versions; its partner should be in bb
 					aaa.push(a[i].text);
 				} else {
 					aaa.push(a[i]);
