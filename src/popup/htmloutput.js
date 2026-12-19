@@ -1,4 +1,3 @@
-
 	// this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
 	function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 		if (typeof popupId === 'undefined') {

@@ -1,4 +1,3 @@
-
 	// load image of type Title.
 	function loadImage(image, navpop) {
 		if (typeof image.stripNamespace != 'function') {
@@ -156,4 +155,3 @@
 		}
 		return split.join('');
 	}
-

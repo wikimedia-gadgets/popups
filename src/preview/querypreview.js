@@ -780,4 +780,3 @@
 			return popupString('History preview failed');
 		}
 	}
-

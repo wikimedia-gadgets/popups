@@ -205,7 +205,6 @@
 		return false;
 	}
 
-
 function footnotePreview(x, navpop) {
     let content = x.innerHTML;
     const ol = x.closest('ol.mw-subreference-list');
