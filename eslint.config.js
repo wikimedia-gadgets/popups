@@ -45,6 +45,9 @@ module.exports = defineConfig( [
 	{
 		files: rootDirs.src,
 		extends: [ wikimedia( 'client', 'jquery', 'mediawiki' ) ],
+		languageOptions: {
+			sourceType: 'script'
+		},
 		linterOptions: {
 			// Some eslint-disable comments are unused while the rules below are off.
 			reportUnusedDisableDirectives: 'off'
@@ -57,6 +60,11 @@ module.exports = defineConfig( [
 			'no-alert': 'off',
 			'no-jquery/no-global-selector': 'off',
 			'no-shadow': 'off',
+
+			// Only check variables that are inside of functions. The others can be used in other files, because the files in src/ share one big function.
+			'no-unused-vars': [ 'error', { vars: 'local', caughtErrors: 'none' } ],
+			// For the same reason, these functions aren't really global.
+			'no-implicit-globals': 'off',
 
 			// Related to MediaWiki's WordPress-style spacing
 			'array-bracket-spacing': 'off',
@@ -93,7 +101,6 @@ module.exports = defineConfig( [
 			'no-tabs': 'off',
 			'no-undef': 'off',
 			'no-unreachable-loop': 'off',
-			'no-unused-vars': 'off',
 			'no-use-before-define': 'off',
 			'no-useless-call': 'off',
 			'no-var': 'off',

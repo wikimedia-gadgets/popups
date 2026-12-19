@@ -372,6 +372,8 @@
 			ps(parse_image(sh()));
 		}
 
+		// This always returns an empty string, so many of its variables are unused.
+		/* eslint-disable no-unused-vars */
 		function parse_image(str) {
 			// get what's in between "[[Image:" and "]]"
 			let tag = str.substring(str.indexOf(':') + 1, str.length - 2);
@@ -449,6 +451,7 @@
 
 			return '';
 		}
+		/* eslint-enable no-unused-vars */
 
 		function parse_inline_nowiki(str) {
 			let start,
