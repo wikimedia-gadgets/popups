@@ -655,5 +655,5 @@
 	}
 
 	function fixVectorMenuPopups() {
-		$('nav.vector-menu h3:first a:first').prop('inNopopupSpan', true);
+		$('nav.vector-menu h3').first().find('a').first().prop('inNopopupSpan', true);
 	}
