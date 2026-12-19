@@ -115,10 +115,10 @@
 	Title.prototype = new Stringwrapper();
 	/**
 	 * Returns the canonical representation of the article title, optionally without anchor.
+	 * FIXME: Decide specs for anchor
 	 *
 	 * @param {boolean} omitAnchor
-	 * @fixme Decide specs for anchor
-	 * @return String The article title and the anchor.
+	 * @return {string} The article title and the anchor.
 	 */
 	Title.prototype.toString = function (omitAnchor) {
 		return this.value + (!omitAnchor && this.anchor ? '#' + this.anchorString() : '');

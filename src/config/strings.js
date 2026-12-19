@@ -268,6 +268,8 @@
 		/////////////////////////////////////
 		'Open full-size image': 'Open full-size image',
 		zxy: 'zxy',
+		// Wikis can override this in their translations, so it can't be renamed.
+		// eslint-disable-next-line camelcase
 		autoedit_version: 'np20140416',
 	};
 

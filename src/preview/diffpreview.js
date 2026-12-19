@@ -96,13 +96,13 @@
 		getMwApi()
 			.get(params)
 			.then((data) => {
-				const stable_revid =
+				const stableRevId =
 					(data.query.pages[0].flagged && data.query.pages[0].flagged.stable_revid) || 0;
 				// The diff can be reviewed if the old version is the last reviewed version
 				// TODO: Other possible conditions that we may want to implement instead of this one:
 				//  * old version is patrolled and the new version is not patrolled
 				//  * old version is patrolled and the new version is more recent than the last reviewed version
-				if (stable_revid == navpop.diffData.oldRev.revid) {
+				if (stableRevId == navpop.diffData.oldRev.revid) {
 					const a = document.createElement('a');
 					a.innerHTML = popupString('mark patrolled');
 					a.title = popupString('markpatrolledHint');
@@ -189,10 +189,10 @@
 		try {
 			// Process the downloads
 			pages = getJsObj(download.data).query.pages;
-			for (var i = 0; i < pages.length; i++) {
+			for (let i = 0; i < pages.length; i++) {
 				revisions = revisions.concat(pages[i].revisions);
 			}
-			for (i = 0; i < revisions.length; i++) {
+			for (let i = 0; i < revisions.length; i++) {
 				if (revisions[i].revid == navpop.diffData.oldRev.revid) {
 					navpop.diffData.oldRev.revision = revisions[i];
 				} else if (revisions[i].revid == navpop.diffData.newRev.revid) {
@@ -268,9 +268,9 @@
 			if (bb[i] > 0) {
 				// it's a row we need
 				if (b[i].paired) {
+					// in both versions; its partner should be in aa
 					bbb.push(b[i].text);
-				} // joined; partner should be in aa
-				else {
+				} else {
 					bbb.push(b[i]);
 				}
 			}
@@ -279,9 +279,9 @@
 			if (aa[i] > 0) {
 				// it's a row we need
 				if (a[i].paired) {
+					// in both versions; its partner should be in bb
 					aaa.push(a[i].text);
-				} // joined; partner should be in aa
-				else {
+				} else {
 					aaa.push(a[i]);
 				}
 			}
