@@ -110,8 +110,8 @@
 	};
 
 	Insta.convert = function (wiki) {
-		let ll = typeof wiki == 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki, // lines of wikicode
-			o = '', // output
+		const ll = typeof wiki == 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki; // lines of wikicode
+		let o = '', // output
 			p = 0, // para flag
 			r; // result of passing a regexp to compareLineStringOrReg()
 
@@ -128,8 +128,8 @@
 
 		// similar to C's printf, uses ? as placeholders, ?? to escape question marks
 		function f() {
+			const a = arguments;
 			let i = 1,
-				a = arguments,
 				f = a[0],
 				o = '',
 				c,
@@ -335,8 +335,8 @@
 				ps(parse_inline_nowiki(td_match[match_i]));
 			}
 
-			let tc = 0,
-				td = [];
+			let tc = 0;
+			const td = [];
 
 			while (remain()) {
 				td.push(sh());

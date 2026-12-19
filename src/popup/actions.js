@@ -19,8 +19,7 @@
 		}
 		container.ranSetupTooltipsAlready = !remove;
 
-		let anchors;
-		anchors = container.getElementsByTagName('A');
+		const anchors = container.getElementsByTagName('A');
 		setupTooltipsLoop(anchors, 0, 250, 100, remove, popData);
 	}
 

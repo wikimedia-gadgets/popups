@@ -71,7 +71,7 @@
 
 		//  We need to split the strings o and n first, and entify() the parts
 		//  individually, so that the HTML entities are never cut apart. (AxelBoldt)
-		let out, i, oSplitted, nSplitted;
+		let i, oSplitted, nSplitted;
 		if (simpleSplit) {
 			oSplitted = o.split(/\b/);
 			nSplitted = n.split(/\b/);
@@ -86,7 +86,7 @@
 			nSplitted[i] = nSplitted[i].entify();
 		}
 
-		out = diff(oSplitted, nSplitted);
+		const out = diff(oSplitted, nSplitted);
 		let str = '';
 		let acc = []; // accumulator for prettier output
 

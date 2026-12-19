@@ -128,9 +128,8 @@
 				x = e.pageX;
 				y = e.pageY;
 			} else if (typeof e.clientX != 'undefined') {
-				let left,
-					top,
-					docElt = document.documentElement;
+				let left, top;
+				const docElt = document.documentElement;
 
 				if (docElt) {
 					left = docElt.scrollLeft;
@@ -494,11 +493,11 @@
 
 		const stableShow = function () {
 			log('stableShow called');
-			let new_x = Navpopup.tracker.x,
+			const new_x = Navpopup.tracker.x,
 				new_y = Navpopup.tracker.y;
-			let dx = savedThis.stable_x - new_x,
+			const dx = savedThis.stable_x - new_x,
 				dy = savedThis.stable_y - new_y;
-			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
+			const fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
 			//document.title += '[' + [savedThis.stable_x,new_x, savedThis.stable_y,new_y, dx, dy, fuzz2].join(',') + '] ';
 			if (dx * dx <= fuzz2 && dy * dy <= fuzz2) {
 				log('mouse is stable');
