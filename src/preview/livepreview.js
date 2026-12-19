@@ -110,8 +110,8 @@
 	};
 
 	Insta.convert = function (wiki) {
-		let ll = typeof wiki == 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki, // lines of wikicode
-			o = '', // output
+		const ll = typeof wiki == 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki; // lines of wikicode
+		let o = '', // output
 			p = 0, // para flag
 			r; // result of passing a regexp to compareLineStringOrReg()
 
@@ -128,8 +128,8 @@
 
 		// similar to C's printf, uses ? as placeholders, ?? to escape question marks
 		function f() {
+			const a = arguments;
 			let i = 1,
-				a = arguments,
 				f = a[0],
 				o = '',
 				c,
@@ -171,7 +171,9 @@
 
 		// return the first non matching character position between two strings
 		function getMismatchIndex(a, b) {
-			for (var i = 0, l = Math.min(a.length, b.length); i < l; i++) {
+			const l = Math.min(a.length, b.length);
+			let i;
+			for (i = 0; i < l; i++) {
 				if (a.charAt(i) != b.charAt(i)) {
 					break;
 				}
@@ -245,10 +247,10 @@
 						ps('<li>' + parseInlineNowiki(listMatch[2]));
 						break;
 
-					case ';':
+					case ';': {
 						ps('<dt>');
 
-						var dtMatch = listMatch[2].match(/(.*?)(:.*?)$/);
+						const dtMatch = listMatch[2].match(/(.*?)(:.*?)$/);
 
 						// handle ;dt :dd format
 						if (dtMatch) {
@@ -259,6 +261,7 @@
 						}
 						break;
 
+					}
 					case ':':
 						ps('<dd>' + parseInlineNowiki(listMatch[2]));
 				}
@@ -333,8 +336,8 @@
 				ps(parseInlineNowiki(tdMatch[matchI]));
 			}
 
-			let tc = 0,
-				td = [];
+			let tc = 0;
+			const td = [];
 
 			while (remain()) {
 				td.push(sh());

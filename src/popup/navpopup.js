@@ -128,9 +128,8 @@
 				x = e.pageX;
 				y = e.pageY;
 			} else if (typeof e.clientX != 'undefined') {
-				let left,
-					top,
-					docElt = document.documentElement;
+				let left, top;
+				const docElt = document.documentElement;
 
 				if (docElt) {
 					left = docElt.scrollLeft;
@@ -232,7 +231,7 @@
 	 * Creates a new Navpopup.
 	 * Gets a UID for the popup and
 	 *
-	 * @param init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
+	 * @param {Object} init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
 	 * @constructor
 	 * @class The Navpopup class. This generates popup hints, and does some management of them.
 	 */
@@ -255,7 +254,8 @@
 		 */
 		this.visible = false;
 
-		/** Flag to be set when we want to cancel a previous request to
+		/**
+		 * Flag to be set when we want to cancel a previous request to
 		 * show the popup in a little while.
 		 *
 		 * @private
@@ -263,7 +263,8 @@
 		 */
 		this.noshow = false;
 
-		/** Categorised list of hooks.
+		/**
+		 * Categorised list of hooks.
 		 *
 		 * @see #runHooks
 		 * @see #addHook
@@ -283,7 +284,8 @@
 		 */
 		this.hookIds = {};
 
-		/** List of downloads associated with the popup.
+		/**
+		 * List of downloads associated with the popup.
 		 *
 		 * @private
 		 * @type {Array}
@@ -335,9 +337,9 @@
 		this.mainDiv = null;
 		this.createMainDiv();
 
-		//	if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
-		//		this.makeDraggable(true);
-		//	}
+		//  if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
+		//      this.makeDraggable(true);
+		//  }
 	}
 
 	/**
@@ -399,10 +401,10 @@
 		const w = this.width;
 		const cWidth = document.body.clientWidth;
 
-		//	log('limitHorizontalPosition: x='+x+
-		//			', this.left=' + this.left +
-		//			', this.width=' + this.width +
-		//			', cWidth=' + cWidth);
+		//  log('limitHorizontalPosition: x='+x+
+		//          ', this.left=' + this.left +
+		//          ', this.width=' + this.width +
+		//          ', cWidth=' + cWidth);
 
 		if (
 			(x + w) >= cWidth ||
@@ -496,11 +498,11 @@
 		const savedThis = this;
 		const stableShow = function () {
 			log('stableShow called');
-			let newX = Navpopup.tracker.x,
+			const newX = Navpopup.tracker.x,
 				newY = Navpopup.tracker.y;
-			let dx = savedThis.stableX - newX,
+			const dx = savedThis.stableX - newX,
 				dy = savedThis.stableY - newY;
-			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
+			const fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
 			if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
