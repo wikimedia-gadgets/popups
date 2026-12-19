@@ -85,7 +85,7 @@
 		const redirs = pg.misc.redirSpans;
 
 		for (let i = 0; i < numspans; ++i) {
-			const found = redirs && redirs.indexOf(spans[i]) !== -1;
+			const found = redirs && redirs.includes(spans[i]);
 			//log('redir='+redir+', found='+found+', spans[i]='+spans[i]);
 			if ((found && !redir) || (!found && redir)) {
 				//log('skipping this set of the loop');

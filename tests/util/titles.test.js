@@ -37,6 +37,13 @@ describe( 'titles.js', () => {
 		expect( popups.parseParams( 'https://en.wikipedia.org/wiki/Foo' ) ).toEqual( {} );
 	} );
 
+	test( 'isValidImageName() accepts titles and strings', () => {
+		expect( popups.isValidImageName( new Title( 'File:Foo.jpg' ) ) ).toBe( true );
+		expect( popups.isValidImageName( new Title( 'File:{{{1}}}' ) ) ).toBe( false );
+		expect( popups.isValidImageName( 'Foo.jpg' ) ).toBe( true );
+		expect( popups.isValidImageName( '{{{1}}}' ) ).toBe( false );
+	} );
+
 	test( 'only gives popups to links to pages on this wiki', () => {
 		const isPopupLink = ( href ) => popups.isPopupLink( parseHTML( `<a href="${ href }">link</a>` ) );
 		expect( isPopupLink( '/wiki/Foo' ) ).toBe( true );

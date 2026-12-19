@@ -106,7 +106,7 @@
 		const tz = mw.user.options.get('timecorrection');
 
 		if (tz) {
-			if (tz.indexOf('|') > -1) {
+			if (tz.includes('|')) {
 				// New format
 				return parseInt(tz.split('|')[1], 10);
 			}
@@ -140,7 +140,7 @@
 			return true;
 		}
 		const tz = mw.user.options.get('timecorrection');
-		if (tz && tz.indexOf('ZoneInfo|') === -1) {
+		if (tz && !tz.includes('ZoneInfo|')) {
 			// System| Default system time, default for users who didn't configure timezone
 			// Offset| Manual defined offset by user
 			return true;
@@ -418,7 +418,7 @@
 		// TODO: possible bug: user is null for IP addresses, because that API request doesn't include list=users. This throws an error, which the try/catch in newDownload() hides, so "IP user" and information about blocks are never shown for IP addresses.
 		if (user.groups) {
 			user.groups.forEach((groupName) => {
-				if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {
+				if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 					messages.push('group-' + groupName + '-member');
 				}
 			});
@@ -699,7 +699,7 @@
 			}
 			if (user.groups) {
 				user.groups.forEach((groupName) => {
-					if (['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].indexOf(groupName) === -1) {
+					if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 						ret.push(
 							pg.escapeQuotesHTML(mw.message('group-' + groupName + '-member', user.gender).text())
 						);
