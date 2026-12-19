@@ -75,7 +75,7 @@
 	// return a regexp pattern matching all variants to write the given namespace
 	function nsRe(namespaceId) {
 		const imageNamespaceVariants = [];
-		$.each(mw.config.get('wgNamespaceIds'), (_localizedNamespaceLc, _namespaceId) => {
+		Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
 			if (_namespaceId !== namespaceId) {
 				return;
 			}

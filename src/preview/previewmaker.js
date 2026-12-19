@@ -186,7 +186,7 @@
 	 */
 	Previewmaker.prototype.killImages = function () {
 		const forbiddenNamespaceAliases = [];
-		$.each(mw.config.get('wgNamespaceIds'), (_localizedNamespaceLc, _namespaceId) => {
+		Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
 			if (_namespaceId !== pg.nsImageId && _namespaceId !== pg.nsCategoryId) {
 				return;
 			}

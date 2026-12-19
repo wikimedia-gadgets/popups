@@ -191,10 +191,10 @@
 		try {
 			// Process the downloads
 			pages = getJsObj(download.data).query.pages;
-			for (var i = 0; i < pages.length; i++) {
+			for (let i = 0; i < pages.length; i++) {
 				revisions = revisions.concat(pages[i].revisions);
 			}
-			for (i = 0; i < revisions.length; i++) {
+			for (let i = 0; i < revisions.length; i++) {
 				if (revisions[i].revid === navpop.diffData.oldRev.revid) {
 					navpop.diffData.oldRev.revision = revisions[i];
 				} else if (revisions[i].revid === navpop.diffData.newRev.revid) {
