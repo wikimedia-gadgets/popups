@@ -54,10 +54,7 @@ describe( 'links.js', () => {
 		pg.api.client.loadMessagesIfMissing = jest.fn( () => $.Deferred().resolve().promise() );
 		mw.notify = jest.fn();
 		mw.messages.set( 'addedwatchtext', '$1 was added to your watchlist' );
-		pg.fn.modifyWatchlist( 'Foo', 'watch' );
-		await new Promise( ( resolve ) => {
-			setTimeout( resolve, 20 );
-		} );
+		await pg.fn.modifyWatchlist( 'Foo', 'watch' );
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'watch', expect.objectContaining( { action: 'watch', titles: 'Foo' } ) );
 		expect( mw.notify.mock.calls[ 0 ][ 0 ].text() ).toBe( 'Foo was added to your watchlist' );
 	} );
