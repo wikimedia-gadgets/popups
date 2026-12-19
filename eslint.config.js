@@ -1,5 +1,7 @@
 'use strict';
 
+const fs = require( 'fs' );
+const path = require( 'path' );
 const { defineConfig, globalIgnores } = require( 'eslint/config' );
 const wikimedia = require( 'eslint-config-wikimedia/flat' );
 
@@ -8,6 +10,30 @@ const rootDirs = {
 	src: [ 'src/**' ],
 	tests: [ 'tests/**' ]
 };
+
+// All of the files in src/ share one big function, so they can use each other's functions and variables. This creates a config for each file, which tells ESLint about the names that the other files declare.
+function getSharedNameConfigs() {
+	const src = path.join( __dirname, 'src' );
+	const files = fs.readdirSync( src, { recursive: true } )
+		.filter( ( file ) => file.endsWith( '.js' ) )
+		.map( ( file ) => {
+			// The file names only come from the src/ folder.
+			// eslint-disable-next-line security/detect-non-literal-fs-filename
+			const code = fs.readFileSync( path.join( src, file ), 'utf8' );
+			// Code that's directly inside of the big function is indented by one tab.
+			const names = [ ...code.matchAll( /^\t(?:class|const|function|let|var) (\w+)/gm ) ].map( ( match ) => match[ 1 ] );
+			return { pattern: 'src/' + file.replaceAll( '\\', '/' ), names };
+		} );
+	return files.map( ( { pattern } ) => {
+		const otherNames = files.filter( ( file ) => file.pattern !== pattern ).flatMap( ( file ) => file.names );
+		return {
+			files: [ pattern ],
+			languageOptions: {
+				globals: Object.fromEntries( otherNames.map( ( name ) => [ name, 'readonly' ] ) )
+			}
+		};
+	} );
+}
 
 module.exports = defineConfig( [
 	globalIgnores( [
@@ -45,6 +71,18 @@ module.exports = defineConfig( [
 	{
 		files: rootDirs.src,
 		extends: [ wikimedia( 'client', 'jquery', 'mediawiki' ) ],
+		languageOptions: {
+			globals: {
+				// Set on window by setupDebugging()
+				errlog: 'readonly',
+				log: 'readonly',
+				// Translations, which each wiki can set
+				popupStrings: 'readonly',
+				// From the wikEd gadget
+				wikEdUseWikEd: 'readonly',
+				WikEdUpdateFrame: 'readonly'
+			}
+		},
 		linterOptions: {
 			// Some eslint-disable comments are unused while the rules below are off.
 			reportUnusedDisableDirectives: 'off'
@@ -91,7 +129,6 @@ module.exports = defineConfig( [
 			'no-redeclare': 'off',
 			'no-script-url': 'off',
 			'no-tabs': 'off',
-			'no-undef': 'off',
 			'no-unreachable-loop': 'off',
 			'no-unused-vars': 'off',
 			'no-use-before-define': 'off',
@@ -105,6 +142,8 @@ module.exports = defineConfig( [
 			'unicorn/prefer-string-slice': 'off'
 		}
 	},
+
+	getSharedNameConfigs(),
 
 	// Rules we don't want anywhere
 	{
