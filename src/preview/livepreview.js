@@ -220,8 +220,8 @@
 						ps('</ol>');
 					}
 					// close a dl only if the new item is not a dl item (:, ; or empty)
-					// TODO: possible bug: $.inArray() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the $.inArray() below.
-					else if ($.inArray(l_match[1].charAt(prevPos), ['', '*', '#'])) {
+					// TODO: possible bug: indexOf() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the indexOf() below.
+					else if (['', '*', '#'].indexOf(l_match[1].charAt(prevPos))) {
 						ps('</dl>');
 					}
 				}
@@ -236,7 +236,7 @@
 						ps('<ol>');
 					}
 					// open a new dl only if the prev item is not a dl item (:, ; or empty)
-					else if ($.inArray(prev.charAt(matchPos), ['', '*', '#'])) {
+					else if (['', '*', '#'].indexOf(prev.charAt(matchPos))) {
 						ps('<dl>');
 					}
 				}
