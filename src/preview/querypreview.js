@@ -15,8 +15,8 @@
 				url += 'list=categorymembers&cmtitle=' + art;
 				htmlGenerator = APIcategoryPreviewHTML;
 				break;
-			case 'userinfo':
-				var username = new Title(article).userName();
+			case 'userinfo': {
+				const username = new Title(article).userName();
 				usernameart = encodeURIComponent(username);
 				if (pg.re.ipUser.test(username)) {
 					url += 'list=blocks&bkprop=range|restrictions&bkip=' + usernameart;
@@ -31,6 +31,7 @@
 				}
 				htmlGenerator = APIuserInfoPreviewHTML;
 				break;
+			}
 			case 'contribs':
 				usernameart = encodeURIComponent(new Title(article).userName());
 				url +=
@@ -40,14 +41,15 @@
 					getValueOf('popupContribsPreviewLimit');
 				htmlGenerator = APIcontribsPreviewHTML;
 				break;
-			case 'imagepagepreview':
-				var trail = '';
+			case 'imagepagepreview': {
+				let trail = '';
 				if (getValueOf('popupImageLinks')) {
 					trail = '&list=imageusage&iutitle=' + art;
 				}
 				url += 'titles=' + art + '&prop=revisions|imageinfo&rvslots=main&rvprop=content' + trail;
 				htmlGenerator = APIimagepagePreviewHTML;
 				break;
+			}
 			case 'backlinks':
 				url += 'list=backlinks&bltitle=' + art;
 				htmlGenerator = APIbacklinksPreviewHTML;
@@ -378,12 +380,12 @@
 		// fallback for IE11 and unknown timezones
 		if (useTimeOffset()) {
 			// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-			var d2 = adjustDate(date, getTimeOffset());
+			const d2 = adjustDate(date, getTimeOffset());
 			return map(zeroFill, [d2.getUTCFullYear(), d2.getUTCMonth() + 1, d2.getUTCDate()]).join('-');
 		}
 
 		if (getMWDateFormat() === 'ISO 8601') {
-			var d2 = convertTimeZone(date, getTimeZone());
+			const d2 = convertTimeZone(date, getTimeZone());
 			return map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-');
 		}
 
@@ -396,12 +398,12 @@
 		// fallback for IE11 and unknown timezones
 		if (useTimeOffset()) {
 			// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-			var d2 = adjustDate(date, getTimeOffset());
+			const d2 = adjustDate(date, getTimeOffset());
 			return map(zeroFill, [d2.getUTCHours(), d2.getUTCMinutes(), d2.getUTCSeconds()]).join(':');
 		}
 
 		if (getMWDateFormat() === 'ISO 8601') {
-			var d2 = convertTimeZone(date, getTimeZone());
+			const d2 = convertTimeZone(date, getTimeZone());
 			return map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
 		}
 

@@ -511,7 +511,7 @@
 			savedThis.stable_x = new_x;
 			savedThis.stable_y = new_y;
 		};
-		var savedThis = this;
+		const savedThis = this;
 		this.showSoonStableTimer = setInterval(stableShow, time / 2);
 	};
 

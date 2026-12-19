@@ -171,7 +171,9 @@
 
 		// return the first non matching character position between two strings
 		function str_imatch(a, b) {
-			for (var i = 0, l = Math.min(a.length, b.length); i < l; i++) {
+			const l = Math.min(a.length, b.length);
+			let i;
+			for (i = 0; i < l; i++) {
 				if (a.charAt(i) != b.charAt(i)) {
 					break;
 				}
@@ -247,10 +249,10 @@
 						ps('<li>' + parse_inline_nowiki(l_match[2]));
 						break;
 
-					case ';':
+					case ';': {
 						ps('<dt>');
 
-						var dt_match = l_match[2].match(/(.*?)(:.*?)$/);
+						const dt_match = l_match[2].match(/(.*?)(:.*?)$/);
 
 						// handle ;dt :dd format
 						if (dt_match) {
@@ -261,6 +263,7 @@
 						}
 						break;
 
+					}
 					case ':':
 						ps('<dd>' + parse_inline_nowiki(l_match[2]));
 				}

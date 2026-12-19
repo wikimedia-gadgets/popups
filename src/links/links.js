@@ -55,8 +55,8 @@
 			case 'raw&ctype=text/css':
 				hint = popupString('rawHint');
 				break;
-			case 'revert':
-				var p = parseParams(pg.current.link.href);
+			case 'revert': {
+				const p = parseParams(pg.current.link.href);
 				l.action =
 					'edit&autoclick=wpSave&actoken=' +
 					autoClickToken() +
@@ -76,6 +76,7 @@
 				}
 				log('revisionString is now ' + revisionString);
 				break;
+			}
 			case 'nullEdit':
 				l.action =
 					'edit&autoclick=wpSave&actoken=' +
@@ -671,9 +672,10 @@
 			case 'interiot': // no longer available
 			/* fall through */
 			case 'supercount':
-			default:
-				var theWiki = pg.wiki.hostname.split('.');
+			default: {
+				const theWiki = pg.wiki.hostname.split('.');
 				url = simplePrintf(defaultToolUrl, [encodeURIComponent(uN), theWiki[0], theWiki[1]]);
+			}
 		}
 		return generalNavLink({
 			url: url,

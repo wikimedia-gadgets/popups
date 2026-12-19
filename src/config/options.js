@@ -164,7 +164,7 @@
 		newOption('popupRmDabLinkSummary', popupString('defaultpopupRmDabLinkSummary'));
 		// misc
 		newOption('popupHistoryLimit', 50);
-		var funcs = [
+		const funcs = [
 			popupFilterStubDetect,
 			popupFilterDisambigDetect,
 			popupFilterPageSize,
@@ -176,7 +176,7 @@
 		]
 		newOption('popupFilters', funcs);
 		// Make settable
-		for (var x of funcs) {
+		for (const x of funcs) {
 			pg.fn[x.name] = x;
 		}
 		newOption('extraPopupFilters', []);
