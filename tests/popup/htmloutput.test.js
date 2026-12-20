@@ -41,4 +41,15 @@ describe( 'htmloutput.js', () => {
 		expect( element.innerHTML ).toBe( 'text' );
 		jest.useRealTimers();
 	} );
+
+	test( 'setPopupHTML() still adds to the content if the element did not exist at first', () => {
+		jest.useFakeTimers();
+		popups.setPopupHTML( 'new', 'popupPreview', 11, null, true );
+		const element = parseHTML( '<div id="popupPreview11">old </div>' );
+		document.body.appendChild( element );
+		jest.advanceTimersByTime( 600 );
+		jest.useRealTimers();
+		element.remove();
+		expect( element.innerHTML ).toBe( 'old new' );
+	} );
 } );

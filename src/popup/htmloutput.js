@@ -23,8 +23,7 @@
 		} else {
 			// call this function again in a little while...
 			setTimeout(() => {
-				// TODO: possible bug: The append argument isn't passed on, so this replaces the content of the element instead of adding to it. This only matters if the element doesn't exist yet on the first try, which is rare.
-				setPopupHTML(str, elementId, popupId, onSuccess);
+				setPopupHTML(str, elementId, popupId, onSuccess, append);
 			}, 600);
 		}
 		return null;
