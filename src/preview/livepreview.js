@@ -675,8 +675,7 @@
 								htmlEscapeText($4)
 							)
 					)
-					// TODO: possible bug: This only handles http, so links without a label like [https://example.org] aren't converted.
-					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => f("<a class='external' href='http://?'>[#]</a>", htmlEscapeAttr($1)))
+					.replace(/\[(https?):\/\/(.*?)\]/g, ($0, $1, $2) => f("<a class='external' href='?://?'>[#]</a>", $1, htmlEscapeAttr($2)))
 					.replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, ($0, $1, $2, $3) => f(
 							"<a class='external' href='?:?'>?:?</a>",
 							htmlEscapeAttr($1),

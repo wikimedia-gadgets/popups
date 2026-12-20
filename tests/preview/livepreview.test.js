@@ -21,6 +21,10 @@ describe( 'livepreview.js', () => {
 		expect( convert( 'Text[[Category:Foo]]' ) ).toBe( '<p>Text' );
 	} );
 
+	test.each( [ 'http', 'https' ] )( 'converts %s links without a label', ( protocol ) => {
+		expect( convert( `[${ protocol }://example.org]` ) ).toBe( `<p><a class='external' href='${ protocol }://example.org'>[#]</a>` );
+	} );
+
 	test( 'converts headings and lists', () => {
 		expect( convert( '== Heading ==' ) ).toBe( '<h2> Heading </h2>' );
 		expect( convert( '* a\n* b\n*# c' ) ).toBe( '<ul><li> a<li> b<ol><li> c</ol></ul>' );
