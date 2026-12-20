@@ -279,7 +279,7 @@
 	};
 
 	function popupString(str) {
-		if (typeof popupStrings != 'undefined' && popupStrings && popupStrings[str]) {
+		if (typeof popupStrings !== 'undefined' && popupStrings && popupStrings[str]) {
 			return popupStrings[str];
 		}
 		if (pg.string[str]) {
@@ -289,7 +289,7 @@
 	}
 
 	function tprintf(str, subs) {
-		if (typeof subs != typeof []) {
+		if (typeof subs !== typeof []) {
 			subs = [subs];
 		}
 		return simplePrintf(popupString(str), subs);

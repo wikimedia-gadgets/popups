@@ -11,6 +11,10 @@
 		"test": "jest",
 		"lint": "eslint . --max-warnings=0"
 	},
+	"overrides": {
+		"glob@<=14.0.5": "^14.0.6",
+		"minimatch@7.0.0 - 11.0.7": "^11.0.8"
+	},
 	"devDependencies": {
 		"eslint-config-wikimedia": "^0.33.1",
 		"jest": "^30.5.2",
