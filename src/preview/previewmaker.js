@@ -434,8 +434,7 @@
 		const match = reAes.exec(this.data);
 		if (match) {
 			//we have a section link. Split it, process it, combine it.
-			// TODO: possible bug: This assumes that there is a space before the section marker. If there isn't, the last character of the prefix is lost.
-			const prefix = this.data.slice(0, Math.max(0, match.index - 1));
+			const prefix = this.data.slice(0, match.index).trimEnd();
 			const section = match[1];
 			const postfix = this.data.slice(reAes.lastIndex);
 

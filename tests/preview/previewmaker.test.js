@@ -80,4 +80,9 @@ describe( 'previewmaker.js', () => {
 		expect( parseHTML( '<div>' + html + '</div>' ).querySelector( 'img, b' ) ).toBeNull();
 		expect( html ).toContain( '&lt;img src=x onerror=alert(1)&gt; &amp; ' );
 	} );
+
+	test.each( [ 'Undo /* History */ fixed', 'Undo/* History */ fixed' ] )( 'editSummaryPreview() keeps the text before the section in %j', ( summary ) => {
+		const html = create( summary ).editSummaryPreview();
+		expect( parseHTML( '<div>' + html + '</div>' ).textContent ).toBe( 'Undo - → History:  fixed' );
+	} );
 } );
