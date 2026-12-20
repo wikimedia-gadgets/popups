@@ -31,6 +31,20 @@ describe( 'init.js', () => {
 		expect( pg.re.ipUser.test( 'Example' ) ).toBe( false );
 	} );
 
+	test.each( [
+		[ '::1', true ],
+		[ '2001:db8::', true ],
+		[ '2001:db8::1', true ],
+		[ '2001:DB8:0:0:0:0:0:1', true ],
+		[ '2001::db8::1', false ],
+		[ '2001:db8:0:0:0:0:0:1:2', false ],
+		[ 'Example 192.0.2.1', false ],
+		[ '192.0.2.1 example', false ],
+		[ 'Cafe::Example', false ]
+	] )( 'the regular expression for IP addresses checks the whole username: %s', ( username, expected ) => {
+		expect( pg.re.ipUser.test( username ) ).toBe( expected );
+	} );
+
 	test( 'checks whether the user is allowed to patrol', () => {
 		pg.option.popupPatrol = true;
 		pg.api.client.get = () => $.Deferred().resolve( { query: { users: [ { rights: [ 'edit', 'patrol' ] } ] } } ).promise();
