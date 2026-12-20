@@ -86,7 +86,7 @@
 			return;
 		}
 		thank.outerHTML = navlinkStringToHTML('<<thank|send thanks>>', article, {
-			diff: String(navpop.diffData.newRev.revid),
+			diff: String(navpop.diffData.newRev.revid)
 		});
 	}
 
