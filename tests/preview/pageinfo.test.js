@@ -34,6 +34,54 @@ describe( 'pageinfo.js', () => {
 		expect( popups.getPageInfo( '', download ) ).toBe( 'Empty page' );
 	} );
 
+	describe( 'popupFilters', () => {
+		// Users put these names in their common.js, so renaming one of these functions breaks their settings.
+		const names = [
+			'popupFilterStubDetect',
+			'popupFilterDisambigDetect',
+			'popupFilterPageSize',
+			'popupFilterCountLinks',
+			'popupFilterCountImages',
+			'popupFilterCountCategories',
+			'popupFilterLastModified',
+			'popupFilterWikibaseItem'
+		];
+		let download;
+
+		beforeEach( () => {
+			download = { owner: { article: new popups.Title( 'Foo' ) } };
+		} );
+
+		afterEach( () => {
+			delete popups.pg.option.popupFilters;
+		} );
+
+		test( 'every default filter can be set by name', () => {
+			expect( popups.pg.optionDefault.popupFilters ).toEqual( names.map( ( name ) => popups.pg.fn[ name ] ) );
+			expect( popups.pg.optionDefault.popupFilters ).toHaveLength( names.length );
+			names.forEach( ( name ) => expect( popups.pg.fn[ name ] ).toBeInstanceOf( Function ) );
+		} );
+
+		test( 'only shows the chosen filters, in the chosen order', () => {
+			popups.pg.option.popupFilters = [ 'popupFilterCountImages', 'popupFilterCountLinks' ];
+			expect( popups.getPageInfo( 'Text about [[Foo]].', download ) ).toBe( '0&nbsp;images, 1&nbsp;wikiLink' );
+		} );
+
+		test( "runPopupFilters() accepts names and functions, and doesn't change the list", () => {
+			const custom = () => 'custom';
+			const list = [ 'popupFilterCountLinks', custom ];
+			expect( popups.runPopupFilters( list, '[[Foo]]', download ) ).toEqual( [ '1&nbsp;wikiLink', 'custom' ] );
+			expect( list ).toEqual( [ 'popupFilterCountLinks', custom ] );
+		} );
+
+		test( 'warns about unknown names and skips them', () => {
+			const warn = jest.spyOn( mw.log, 'warn' ).mockImplementation( () => {} );
+			expect( popups.runPopupFilters( [ 'popupFilterPagesize', 'popupFilterCountLinks' ], '[[Foo]]', download ) ).toEqual( [ '1&nbsp;wikiLink' ] );
+			expect( warn ).toHaveBeenCalledTimes( 1 );
+			expect( warn.mock.calls[ 0 ][ 0 ] ).toContain( 'popupFilterPagesize' );
+		} );
+	} );
+
 	test( 'formatBytes() switches to kilobytes for larger pages', () => {
 		expect( popups.formatBytes( 949 ) ).toBe( '949&nbsp;bytes' );
 		expect( popups.formatBytes( 12345 ) ).toBe( '12.3kB' );

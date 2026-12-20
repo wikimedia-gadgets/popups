@@ -24,14 +24,14 @@
 		const open = sel.indexOf('[[');
 		const pipe = sel.indexOf('|');
 		const close = sel.indexOf(']]');
-		if (open == -1 || (pipe == -1 && close == -1)) {
+		if (open === -1 || (pipe === -1 && close === -1)) {
 			return;
 		}
-		if ((pipe != -1 && open > pipe) || (close != -1 && open > close)) {
+		if ((pipe !== -1 && open > pipe) || (close !== -1 && open > close)) {
 			return;
 		}
 		const article = new Title(sel.slice(open + 2, pipe < 0 ? close : pipe));
-		if (getValueOf('popupOnEditSelection') == 'boxpreview') {
+		if (getValueOf('popupOnEditSelection') === 'boxpreview') {
 			return doSeparateSelectionPopup(sel, article);
 		}
 		if (close > 0 && sel.slice(close + 2).includes('[[')) {

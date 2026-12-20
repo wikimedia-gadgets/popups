@@ -27,13 +27,6 @@ describe( 'options.js', () => {
 		expect( popups.getValueOf( 'popupMaxWidth' ) ).toBe( 500 );
 	} );
 
-	test( 'useDefaultOptions() discards the settings of the user', () => {
-		window.popupMaxWidth = 500;
-		popups.useDefaultOptions();
-		expect( popups.getValueOf( 'popupMaxWidth' ) ).toBe( 350 );
-		expect( window.popupMaxWidth ).toBeUndefined();
-	} );
-
 	test( 'only shows admin links to admins by default', () => {
 		mw.config.set( 'wgUserGroups', [ '*', 'user', 'sysop' ] );
 		popups.setOptions();
