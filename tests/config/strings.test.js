@@ -31,6 +31,11 @@ describe( 'strings.js', () => {
 
 	// Other wikis load this gadget from enwiki and set window.popupStrings to their translations.
 	describe( 'window.popupStrings', () => {
+		test.each( [ 'BLOCKED', 'RANGEBLOCKED', 'Has blocks', 'Has rangeblocks' ] )( 'block status %j has English text', ( key ) => {
+			// The user info preview builds these keys.
+			expect( key in popups.pg.string ).toBe( true );
+		} );
+
 		test( 'uses the English text for strings with a missing or empty translation', () => {
 			window.popupStrings = { 'talk page': 'Diskussion', history: '' };
 			expect( popups.popupString( 'talk page' ) ).toBe( 'Diskussion' );
