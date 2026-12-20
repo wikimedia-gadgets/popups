@@ -482,7 +482,7 @@
 										jsObj.query.wikibase.repo.url.articlepath;
 			}
 		} catch (someError) {
-			return 'Revision preview failed :(';
+			return popupString('Revision preview failed');
 		}
 	}
 
@@ -604,7 +604,7 @@
 			);
 			return ret;
 		} catch (someError) {
-			return 'API imagepage preview failed :(';
+			return popupString('API imagepage preview failed');
 		}
 	}
 
@@ -625,7 +625,7 @@
 				return popupString('No image links found');
 			}
 		} catch (someError) {
-			return 'Image links preview generation failed :(';
+			return popupString('Image links preview generation failed');
 		}
 	}
 
@@ -646,7 +646,7 @@
 			}
 			return ret;
 		} catch (someError) {
-			return 'Category preview failed :(';
+			return popupString('Category preview failed');
 		}
 	}
 
@@ -656,7 +656,7 @@
 		try {
 			queryobj = getJsObj(download.data).query;
 		} catch (someError) {
-			return 'Userinfo preview failed :(';
+			return popupString('Userinfo preview failed');
 		}
 
 		const user = anyChild(queryobj.users);
