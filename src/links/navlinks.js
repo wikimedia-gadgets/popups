@@ -270,12 +270,8 @@
 	};
 
 	NavlinkTag.prototype.getNewWin = function () {
-		getValueOf('popupLinksNewWindow');
-		if (typeof pg.option.popupLinksNewWindow[this.id] === 'undefined') {
-			this.newWin = null;
-		} else {
-			this.newWin = pg.option.popupLinksNewWindow[this.id];
-		}
+		// This is undefined if there is no setting for the link. generalLink() then uses popupNewWindows.
+		this.newWin = getValueOf('popupLinksNewWindow')[this.id];
 	};
 
 	NavlinkTag.prototype.getPrintFunction = function () {

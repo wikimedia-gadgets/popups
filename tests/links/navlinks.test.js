@@ -26,7 +26,7 @@ describe( 'navlinks.js', () => {
 		expect( after ).toBe( '</b>' );
 	} );
 
-	test( 'getNewWin() uses null if there is no setting for the link', () => {
+	test( 'getNewWin() uses the setting for the link, if there is one', () => {
 		const getNewWin = ( id ) => {
 			const tag = new popups.NavlinkTag();
 			tag.id = id;
@@ -34,7 +34,7 @@ describe( 'navlinks.js', () => {
 			return tag.newWin;
 		};
 		expect( getNewWin( 'lastContrib' ) ).toBe( true );
-		expect( getNewWin( 'edit' ) ).toBeNull();
+		expect( getNewWin( 'edit' ) ).toBeUndefined();
 	} );
 
 	test( 'creates the right link for each tag', () => {
