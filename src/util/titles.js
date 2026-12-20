@@ -438,12 +438,6 @@
 		this.anchor = value.slice(anch + 1);
 		this.ns = null; // wait until namespace() is called
 	};
-	Title.prototype.setUrl = function (urlfrag) {
-		const anch = urlfrag.indexOf('#');
-		// TODO: possible bug: The value is empty if there is no anchor, and the next line always loses the anchor because it has already been cut off from this.value. Nothing calls setUrl(), so it could also be removed.
-		this.value = safeDecodeURI(urlfrag.slice(0, Math.max(0, anch)));
-		this.anchor = this.value.slice(anch + 1);
-	};
 	Title.prototype.append = function (x) {
 		this.setUtf(this.value + x);
 	};
