@@ -26,6 +26,12 @@ describe( 'livepreview.js', () => {
 		expect( convert( '* a\n* b\n*# c' ) ).toBe( '<ul><li> a<li> b<ol><li> c</ol></ul>' );
 	} );
 
+	test( 'converts definition lists and indented lines', () => {
+		expect( convert( '; a\n: b' ) ).toBe( '<dl><dt> a<dd> b</dl>' );
+		expect( convert( ': a\n:: b\n: c\n* d' ) ).toBe( '<dl><dd> a<dl><dd> b</dl><dd> c</dl><ul><li> d</ul>' );
+		expect( convert( '*: a\n#: b' ) ).toBe( '<ul><dl><dd> a</dl></ul><ol><dl><dd> b</dl></ol>' );
+	} );
+
 	test( 'does not convert wikitext inside of nowiki tags', () => {
 		expect( convert( "<nowiki>'''[[Foo]]''' <b></nowiki>" ) ).toBe( "<p>'''[[Foo]]''' &lt;b&gt;" );
 	} );
