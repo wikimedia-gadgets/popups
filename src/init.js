@@ -27,9 +27,9 @@
 		pg.user.canReview = false;
 		pg.user.canPatrol = false;
 		if (getValueOf('popupReview') || getValueOf('popupPatrol')) {
-			getMwApi()
+			return getMwApi()
 				.get(params)
-				.done((data) => {
+				.then((data) => {
 					const rights = data.query.users[0].rights;
 					if (getValueOf('popupReview')) {
 						pg.user.canReview = rights.includes('review'); // TODO: Should it be a getValueOf('ReviewRight') ?

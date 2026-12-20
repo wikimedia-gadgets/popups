@@ -302,10 +302,10 @@
 		} else {
 			messageName = action === 'watch' ? 'addedwatchtext' : 'removedwatchtext';
 		}
-		$.when(
+		return $.when(
 			getMwApi().postWithToken('watch', reqData),
 			getMwApi().loadMessagesIfMissing([messageName])
-		).done(() => {
+		).then(() => {
 			mw.notify(mw.message(messageName, title).parseDom());
 		});
 	};
