@@ -13,15 +13,14 @@ describe( 'htmloutput.js', () => {
 		expect( popups.flatten( [ 'a', [ 'b', [ 'c' ] ], 'd' ] ) ).toEqual( [ 'a', 'b', 'c', 'd' ] );
 	} );
 
-	test( 'fillEmptySpans() shows an error if the popup structure does not exist', () => {
-		const element = parseHTML( '<div id="popupError12"></div>' );
-		document.body.appendChild( element );
+	test( 'popupHTML() uses the default popup structure if the chosen one does not exist', () => {
 		const originalStructure = popups.getValueOf( 'popupStructure' );
 		popups.pg.option.popupStructure = 'missing';
-		popups.fillEmptySpans( { navpopup: { idNumber: 12, parentAnchor: parseHTML( '<a href="/wiki/Foo">Foo</a>' ) } } );
+		const element = parseHTML( '<div>' + popups.popupHTML( { navpopup: { idNumber: 12 } } ) + '</div>' );
+		const structure = popups.pg.option.popupStructure;
 		popups.pg.option.popupStructure = originalStructure;
-		element.remove();
-		expect( element.textContent ).toBe( 'Unknown structure (this should never happen): missing' );
+		expect( structure ).toBe( popups.pg.optionDefault.popupStructure );
+		expect( element.querySelector( '#popupTopLinks12' ) ).not.toBeNull();
 	} );
 
 	test( 'makeEmptySpans() nests elements like the layout is nested', () => {

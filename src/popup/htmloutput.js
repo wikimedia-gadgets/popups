@@ -70,14 +70,6 @@
 		};
 
 		const structure = pg.structures[getValueOf('popupStructure')];
-		if (typeof structure !== 'object') {
-			setPopupHTML(
-				'Unknown structure (this should never happen): ' + pg.option.popupStructure,
-				'popupError',
-				args.navpopup.idNumber
-			);
-			return;
-		}
 		const spans = flatten(pg.misc.layout);
 		const numspans = spans.length;
 		const redirs = pg.misc.redirSpans;
