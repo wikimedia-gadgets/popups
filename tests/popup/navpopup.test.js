@@ -48,6 +48,18 @@ describe( 'navpopup.js', () => {
 		expect( navpopup.isWithin( 94, 100 ) ).toBe( false );
 	} );
 
+	test( 'Mousetracker removes its event handler when it is disabled', () => {
+		const originalHandler = document.onmousemove;
+		document.onmousemove = null;
+		const tracker = new Mousetracker();
+		tracker.enable();
+		expect( document.onmousemove ).not.toBeNull();
+		tracker.disable();
+		const handler = document.onmousemove;
+		document.onmousemove = originalHandler;
+		expect( handler ).toBeNull();
+	} );
+
 	test( 'aborts its downloads when it is hidden', () => {
 		const navpopup = new Navpopup();
 		const download = { abort: jest.fn() };

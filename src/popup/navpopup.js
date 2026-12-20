@@ -218,8 +218,7 @@
 		if (typeof this.savedHandler === 'function') {
 			document.onmousemove = this.savedHandler;
 		} else {
-			// TODO: possible bug: This doesn't remove the event handler, because onmousemove is inherited from the prototype. Setting it to null would. Nothing calls disable() at the moment.
-			delete document.onmousemove;
+			document.onmousemove = null;
 		}
 		if (this.timer) {
 			clearInterval(this.timer);
