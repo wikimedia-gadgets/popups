@@ -23,6 +23,17 @@ describe( 'downloader.js', () => {
 		expect( download.data ).toBe( 'some data' );
 	} );
 
+	test( 'keeps track of the downloads that are in progress', () => {
+		const first = popups.startDownload( 'https://en.wikipedia.org/example1', 4, jest.fn() );
+		expect( popups.pg.misc.downloadsInProgress[ 4 ] ).toBe( first );
+		// Downloads for the same popup have the same ID.
+		const second = popups.startDownload( 'https://en.wikipedia.org/example2', 4, jest.fn() );
+		FakeXHR.requests[ 0 ].respond( '' );
+		expect( popups.pg.misc.downloadsInProgress[ 4 ] ).toBe( second );
+		FakeXHR.requests[ 1 ].respond( '' );
+		expect( popups.pg.misc.downloadsInProgress[ 4 ] ).toBeUndefined();
+	} );
+
 	test( 'calls the failure function when the download fails', () => {
 		const callback = jest.fn();
 		const onFailure = jest.fn();
