@@ -45,6 +45,19 @@ describe( 'previewmaker.js', () => {
 		expect( html.split( 'fixed' ) ).toHaveLength( 2 );
 	} );
 
+	test.each( [
+		'This is the first. ',
+		'They make music. ',
+		'This is a piano. ',
+		'This is St. Example. ',
+		'Dr. Example is here. '
+	] )( 'recognizes the end of the sentence in %j', ( sentence ) => {
+		pg.option.popupMaxPreviewSentences = 1;
+		const previewmaker = create( sentence + 'Another sentence. A third sentence.' );
+		previewmaker.firstBit();
+		expect( previewmaker.data ).toBe( sentence );
+	} );
+
 	test( 'editSummaryPreview() escapes HTML', () => {
 		const html = create( '<img src=x onerror=alert(1)> & [[<b>]]' ).editSummaryPreview();
 		expect( parseHTML( '<div>' + html + '</div>' ).querySelector( 'img, b' ) ).toBeNull();

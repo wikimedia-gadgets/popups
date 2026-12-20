@@ -288,8 +288,7 @@
 		// leading space is bad, mmkay?
 		d[0] = d[0].replace(/^\s*/, '');
 
-		// TODO: possible bug: There is no word boundary before the abbreviations, so any word that ends with one of them counts, such as "first" (St), "music" (sic) and "piano" (no).
-		const notSentenceEnds = /([^.][a-z][.] *[a-z]|etc|sic|Dr|Mr|Mrs|Ms|St|no|op|cit|\[[^\]]*|\s[A-Zvclm])$/i;
+		const notSentenceEnds = /([^.][a-z][.] *[a-z]|\b(?:etc|sic|Dr|Mr|Mrs|Ms|St|no|op|cit)|\[[^\]]*|\s[A-Zvclm])$/i;
 		d = this.fixSentenceEnds(d, notSentenceEnds);
 
 		this.fullLength = d.join('').length;
