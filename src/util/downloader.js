@@ -230,10 +230,8 @@
 	 * @param {Date} lastModified The (cached) last modified date.
 	 */
 	function fakeDownload(url, id, callback, data, lastModified, owner) {
-		// TODO: possible bug: The id argument is missing, so callback is passed as the ID. This is harmless, because d.id is set to the correct value below.
-		const d = newDownload(url, callback);
+		const d = newDownload(url, id, callback);
 		d.owner = owner;
-		d.id = id;
 		d.data = data;
 		d.lastModified = lastModified;
 		return callback(d);

@@ -40,4 +40,14 @@ describe( 'downloader.js', () => {
 		expect( FakeXHR.requests[ 0 ].wasAborted ).toBe( true );
 		expect( popups.pg.misc.downloadsInProgress ).toEqual( {} );
 	} );
+
+	test( 'fakeDownload() passes cached data to the callback without downloading anything', () => {
+		const owner = {};
+		const lastModified = new Date();
+		const callback = jest.fn();
+		popups.fakeDownload( 'https://en.wikipedia.org/example', 9, callback, 'some data', lastModified, owner );
+		expect( callback ).toHaveBeenCalledTimes( 1 );
+		expect( callback.mock.calls[ 0 ][ 0 ] ).toMatchObject( { id: 9, data: 'some data', lastModified, owner } );
+		expect( FakeXHR.requests ).toHaveLength( 0 );
+	} );
 } );
