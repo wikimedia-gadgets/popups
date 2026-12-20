@@ -35,7 +35,7 @@
 
 		for (let i = 1; i < splitted.length; i = i + 3) {
 			if (
-				typeof splitted[i] == typeof 'string' &&
+				typeof splitted[i] === typeof 'string' &&
 				splitted[i].length > 0 &&
 				!omitRegex.test(splitted[i])
 			) {
@@ -51,7 +51,7 @@
 				friendlyCurrentArticleName.replace(/^(.+)\s+[(][^)]+[)]\s*$/, '$1');
 
 			let meth;
-			if (wikPos.toLowerCase() == 'first') {
+			if (wikPos.toLowerCase() === 'first') {
 				meth = 'unshift';
 			} else {
 				meth = 'push';
@@ -78,7 +78,7 @@
 	function rmDupesFromSortedList(list) {
 		const ret = [];
 		for (let i = 0; i < list.length; ++i) {
-			if (ret.length === 0 || list[i] != ret[ret.length - 1]) {
+			if (ret.length === 0 || list[i] !== ret[ret.length - 1]) {
 				ret.push(list[i]);
 			}
 		}
@@ -102,7 +102,7 @@
 		if (
 			getValueOf('popupFixDabs') &&
 			isDisambig(wikiText, navpop.article) &&
-			Title.fromURL(location.href).namespaceId() != pg.nsSpecialId &&
+			Title.fromURL(location.href).namespaceId() !== pg.nsSpecialId &&
 			navpop.article.talkPage()
 		) {
 			setPopupHTML(makeFixDab(wikiText, navpop), 'popupFixDab', navpop.idNumber);

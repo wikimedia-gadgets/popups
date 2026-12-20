@@ -34,4 +34,41 @@ describe( 'images.js', () => {
 		expect( image.style.display ).toBe( 'inline' );
 		expect( element.querySelector( 'a' ).href ).toBe( 'https://example.org/File:Example.png' );
 	} );
+
+	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Feature_request:_Show_larger_version_of_image_on_click_with_"sizetoggle"
+	test( 'downloads a larger thumbnail when the image is enlarged', () => {
+		FakeXHR.requests = [];
+		const respond = ( request, thumburl ) => request.respond( { query: { pages: [ { title: 'File:A & B.png', imageinfo: [ { thumburl } ] } ] } } );
+		const element = parseHTML( '<div>' + popups.imageHTML( null, 2 ) + '</div>' );
+		document.body.appendChild( element );
+		const article = new popups.Title( 'File:A & B.png' );
+		// Clicking on the image always toggles its size in the popup of a file page.
+		pg.current.article = article;
+		popups.loadImage( article, { idNumber: 2, visible: true, pending: 0 } );
+		respond( FakeXHR.requests[ 0 ], 'https://example.org/small.png' );
+		const link = element.querySelector( 'a' );
+		const image = element.querySelector( 'img' );
+		// jsdom doesn't have a layout, so pretend that the enlarged image is 350 pixels wide, on a high-DPI screen.
+		Object.defineProperty( image, 'offsetWidth', { get: () => image.style.width === '100%' ? 350 : 60 } );
+		window.devicePixelRatio = 2;
+
+		link.click();
+		expect( image.style.width ).toBe( '100%' );
+		expect( image.style.paddingBottom ).toBe( '0.5em' );
+		// The small image stays until the larger one is available.
+		expect( image.src ).toBe( 'https://example.org/small.png' );
+		expect( FakeXHR.requests ).toHaveLength( 2 );
+		expect( FakeXHR.requests[ 1 ].url ).toContain( 'iiurlwidth=700&titles=File:A_%26_B.png' );
+		respond( FakeXHR.requests[ 1 ], 'https://example.org/large.png' );
+		expect( image.src ).toBe( 'https://example.org/large.png' );
+
+		// Shrinking the image, and enlarging it again, doesn't need another download.
+		link.click();
+		expect( image.style.width ).toBe( '' );
+		expect( image.style.paddingBottom ).toBe( '' );
+		link.click();
+		expect( image.style.width ).toBe( '100%' );
+		expect( FakeXHR.requests ).toHaveLength( 2 );
+		window.devicePixelRatio = 1;
+	} );
 } );

@@ -50,7 +50,7 @@
 		 * @type {string}
 		 */
 		this.slice = function (x, y) {
-			if (typeof y == 'undefined') {
+			if (typeof y === 'undefined') {
 				return this.toString().slice(x);
 			}
 			return this.toString().slice(x, y);
@@ -86,7 +86,7 @@
 	 * of the article URL after a # character, representing locations
 	 * within an article.
 	 *
-	 * @param {string} value The initial value to assign to the
+	 * @param {string} val The initial value to assign to the
 	 * article. This must be the canonical title (see {@link
 	 * Title#value}. Omit this in the constructor and use another function
 	 * to set the title if this is unavailable.
@@ -164,7 +164,7 @@
 		return new Title().fromURL(h);
 	};
 	Title.prototype.fromURL = function (h) {
-		if (typeof h != 'string') {
+		if (typeof h !== 'string') {
 			this.value = null;
 			return this;
 		}
@@ -185,7 +185,7 @@
 
 		const contribs = pg.re.contribs.exec(h);
 		if (contribs) {
-			if (contribs[1] == 'title=') {
+			if (contribs[1] === 'title=') {
 				contribs[3] = contribs[3].split('+').join(' ');
 			}
 			const u = new Title(contribs[3]);
@@ -252,23 +252,16 @@
 		// myDecodeURI uses decodeExtras, which removes _,
 		// thus ruining citations previews, which are formated as "cite_note-1"
 		try {
-			// TODO: possible bug: decodeEscapes() has already decoded the text, so this decodes it twice. Titles that contain a percent sign, such as "100% Wolf", throw an error here and stay encoded ("100%25 Wolf"). The popup then shows the wrong title, links to a bad title, and has no article preview. Fixing this will probably expose the decodeURIComponent() bug in changeLinkTargetLink(), so fix both together.
-			let ret = decodeURI(this.decodeEscapes(txt));
-			ret = ret.replace(/[_ ]*$/, '');
-			return ret;
+			// Don't decode the result again, because titles can contain a percent sign, such as "100% Wolf".
+			return this.decodeEscapes(txt).replace(/[_ ]*$/, '');
 		} catch (e) {
 			return txt; // cannot decode
 		}
 	};
-	// Decode valid %-encodings, otherwise escape them
+	// Decode valid %-encodings, and leave any other percent signs as they are
 	Title.prototype.decodeEscapes = function (txt) {
 		const split = txt.split(/((?:[%][0-9A-Fa-f]{2})+)/);
-		const len = split.length;
-		// No %-encoded items found, so replace the literal %
-		if (len === 1) {
-			return split[0].replace(/%(?![0-9a-fA-F][0-9a-fA-F])/g, '%25');
-		}
-		for (let i = 1; i < len; i = i + 2) {
+		for (let i = 1; i < split.length; i = i + 2) {
 			split[i] = decodeURIComponent(split[i]);
 		}
 		return split.join('');
@@ -299,7 +292,7 @@
 		return safeDecodeURI(this.value);
 	};
 	Title.prototype.toUserName = function (withNs) {
-		if (this.namespaceId() != pg.nsUserId && this.namespaceId() != pg.nsUsertalkId) {
+		if (this.namespaceId() !== pg.nsUserId && this.namespaceId() !== pg.nsUsertalkId) {
 			this.value = null;
 			return;
 		}
@@ -358,7 +351,7 @@
 			mw.config.get('wgNamespaceIds')[
 				this.value.slice(0, n).split(' ').join('_').toLowerCase()
 			];
-		if (typeof namespaceId == 'undefined') {
+		if (typeof namespaceId === 'undefined') {
 			return 0;
 		} // mainspace
 		return namespaceId;
@@ -384,7 +377,7 @@
 		}
 
 		const namespaceId = this.namespaceId();
-		if (namespaceId >= 0 && namespaceId % 2 == 1) {
+		if (namespaceId >= 0 && namespaceId % 2 === 1) {
 			// non-special and talk namespace
 			const localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId - 1];
 			if (typeof localizedNamespace !== 'undefined') {
@@ -478,9 +471,9 @@
 		const specialDiff = pg.re.specialdiff.exec(url);
 		if (specialDiff) {
 			const split = specialDiff[1].split('/');
-			if (split.length == 1) {
+			if (split.length === 1) {
 				return { oldid: split[0], diff: 'prev' };
-			} else if (split.length == 2) {
+			} else if (split.length === 2) {
 				return { oldid: split[0], diff: split[1] };
 			}
 		}
@@ -536,9 +529,9 @@
 		return ret || str;
 	}
 
-	// /////////
-	// TESTS //
-	// /////////
+	// //////////
+	// CHECKS //
+	// //////////
 
 	function isDisambig(data, article) {
 		if (!getValueOf('popupAllDabsStubs') && article.namespace()) {
@@ -581,6 +574,16 @@
 		return article.namespaceId() === 0;
 	}
 
+	// Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+	function splitTemplateTitle(article) {
+		const title = article.toString(true);
+		const match = /^(.+)\/(sandbox|testcases|doc)$/.exec(title);
+		if (article.namespaceId() !== pg.nsTemplateId || (!match && title.includes('/'))) {
+			return { base: null, subpage: null };
+		}
+		return match ? { base: match[1], subpage: match[2] } : { base: title, subpage: null };
+	}
+
 	function anchorContainsImage(a) {
 		// iterate over children of anchor a
 		// see if any are images
@@ -589,7 +592,7 @@
 		}
 		const kids = a.childNodes;
 		for (let i = 0; i < kids.length; ++i) {
-			if (kids[i].nodeName == 'IMG') {
+			if (kids[i].nodeName === 'IMG') {
 				return true;
 			}
 		}

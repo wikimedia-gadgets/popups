@@ -8,7 +8,7 @@
 		pg.wiki.wikia = /[.]wikia[.]com$/i.test(pg.wiki.hostname);
 		pg.wiki.isLocal = /^localhost/.test(pg.wiki.hostname);
 		pg.wiki.commons =
-			pg.wiki.wikimedia && pg.wiki.hostname != 'commons.wikimedia.org' ?
+			pg.wiki.wikimedia && pg.wiki.hostname !== 'commons.wikimedia.org' ?
 				'commons.wikimedia.org' :
 				null;
 		pg.wiki.lang = mw.config.get('wgContentLanguage');
@@ -27,9 +27,9 @@
 		pg.user.canReview = false;
 		pg.user.canPatrol = false;
 		if (getValueOf('popupReview') || getValueOf('popupPatrol')) {
-			getMwApi()
+			return getMwApi()
 				.get(params)
-				.done((data) => {
+				.then((data) => {
 					const rights = data.query.users[0].rights;
 					if (getValueOf('popupReview')) {
 						pg.user.canReview = rights.includes('review'); // TODO: Should it be a getValueOf('ReviewRight') ?
