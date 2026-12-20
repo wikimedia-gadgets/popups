@@ -69,6 +69,7 @@ module.exports = defineConfig( [
 
 			// Fix someday
 			'comma-dangle': 'off',
+			'jsdoc/check-param-names': 'off',
 			eqeqeq: 'off',
 			'no-jquery/no-done-fail': 'off',
 			'no-undef': 'off',

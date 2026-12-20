@@ -3,8 +3,8 @@
 
 	// check for existing value, else use default
 	function defaultize(x) {
-		if (pg.option[x] === null || typeof pg.option[x] == 'undefined') {
-			if (typeof window[x] != 'undefined') {
+		if (pg.option[x] === null || typeof pg.option[x] === 'undefined') {
+			if (typeof window[x] !== 'undefined') {
 				pg.option[x] = window[x];
 			} else {
 				pg.option[x] = pg.optionDefault[x];
@@ -30,7 +30,7 @@
 		let userIsSysop = false;
 		if (mw.config.get('wgUserGroups')) {
 			for (let g = 0; g < mw.config.get('wgUserGroups').length; ++g) {
-				if (mw.config.get('wgUserGroups')[g] == 'sysop') {
+				if (mw.config.get('wgUserGroups')[g] === 'sysop') {
 					userIsSysop = true;
 				}
 			}

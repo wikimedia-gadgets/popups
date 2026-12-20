@@ -101,7 +101,7 @@
 		let depth = 1;
 		while (txt.length > 0) {
 			let removal = 0;
-			if (depth == 1 && cl.test(txt)) {
+			if (depth === 1 && cl.test(txt)) {
 				depth--;
 				removal = cl.exec(txt)[0].length;
 			} else if (depth > 1 && sc.test(txt)) {
@@ -187,7 +187,7 @@
 	Previewmaker.prototype.killImages = function () {
 		const forbiddenNamespaceAliases = [];
 		Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
-			if (_namespaceId != pg.nsImageId && _namespaceId != pg.nsCategoryId) {
+			if (_namespaceId !== pg.nsImageId && _namespaceId !== pg.nsCategoryId) {
 				return;
 			}
 			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); //todo: escape regexp fragments!
@@ -318,7 +318,7 @@
 					if (j < i) {
 						a[j] = strs[j];
 					}
-					if (j == i) {
+					if (j === i) {
 						a[i] = strs[i] + strs[i + 1] + strs[i + 2];
 					}
 					if (j > i + 2) {
@@ -355,8 +355,8 @@
 	 */
 	Previewmaker.prototype.makePreview = function () {
 		if (
-			this.owner.article.namespaceId() != pg.nsTemplateId &&
-			this.owner.article.namespaceId() != pg.nsImageId
+			this.owner.article.namespaceId() !== pg.nsTemplateId &&
+			this.owner.article.namespaceId() !== pg.nsImageId
 		) {
 			this.killComments();
 			this.killDivs();
@@ -496,7 +496,7 @@
 	 */
 	Previewmaker.prototype.showPreview = function () {
 		this.makePreview();
-		if (typeof this.html != typeof '') {
+		if (typeof this.html !== typeof '') {
 			return;
 		}
 		if (/^\s*$/.test(this.html)) {

@@ -8,7 +8,7 @@
 		pg.wiki.wikia = /[.]wikia[.]com$/i.test(pg.wiki.hostname);
 		pg.wiki.isLocal = /^localhost/.test(pg.wiki.hostname);
 		pg.wiki.commons =
-			pg.wiki.wikimedia && pg.wiki.hostname != 'commons.wikimedia.org' ?
+			pg.wiki.wikimedia && pg.wiki.hostname !== 'commons.wikimedia.org' ?
 				'commons.wikimedia.org' :
 				null;
 		pg.wiki.lang = mw.config.get('wgContentLanguage');
