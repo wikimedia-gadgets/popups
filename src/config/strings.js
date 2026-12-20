@@ -94,6 +94,7 @@
 		'null edit': 'null edit',
 		nullEditHint: 'Submit an edit to %s, making no changes ',
 		hist: 'hist', ///// history, diffs, editors, related
+		diff: 'diff',
 		history: 'history',
 		historyHint: 'List the changes made to %s',
 		'History preview failed': 'History preview failed :-(',
