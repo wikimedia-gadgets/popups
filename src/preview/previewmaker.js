@@ -207,8 +207,8 @@
 	 */
 	Previewmaker.prototype.killHTML = function () {
 		// kill <ref ...>...</ref>
-		// TODO: possible bug: This doesn't match tags with a slash in an attribute, such as <ref name="a/b">, so the text of those references is left behind.
-		this.kill(/<ref\b[^/>]*?>/i, /<\/ref>/i);
+		// The slash can be part of an attribute, such as <ref name="a/b">, but <ref name="a" /> has no closing tag.
+		this.kill(/<ref\b(?:[^>]*[^>\s/])?\s*>/i, /<\/ref>/i);
 
 		// let's also delete entire lines starting with <. it's worth a try.
 		this.data = this.data.replace(/(^|\n) *<.*/g, '\n');
