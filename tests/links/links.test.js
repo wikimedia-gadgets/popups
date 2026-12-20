@@ -41,6 +41,17 @@ describe( 'links.js', () => {
 		expect( popups.execCmds( 'See [[50% foo]].', popups.parseCmd( command ) ) ).toBe( 'See [[50% bar|50% foo]].' );
 	} );
 
+	test( 'changeLinkTargetLink() only adds the minor edit and watch parameters if they are set', () => {
+		const options = { oldTarget: 'Foo', newTarget: 'Bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' };
+		const getParams = ( link ) => new URL( parseHTML( link ).href ).searchParams;
+		const withoutValues = getParams( popups.changeLinkTargetLink( options ) );
+		expect( withoutValues.has( 'autominor' ) ).toBe( false );
+		expect( withoutValues.has( 'autowatch' ) ).toBe( false );
+		const withValues = getParams( popups.changeLinkTargetLink( { ...options, minor: true, watch: false } ) );
+		expect( withValues.get( 'autominor' ) ).toBe( 'true' );
+		expect( withValues.get( 'autowatch' ) ).toBe( 'false' );
+	} );
+
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
 		mw.config.set( 'wgUserName', 'Me' );
 		FakeXHR.requests = [];

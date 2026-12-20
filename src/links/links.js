@@ -541,9 +541,8 @@
 			encodeURIComponent(x.clickButton) +
 			'&actoken=' +
 			encodeURIComponent(autoClickToken());
-		// TODO: possible bug: x.minor and x.watch can also be undefined, which adds "autominor=undefined" and "autowatch=undefined" to the URL. This is harmless, because setCheckbox() ignores values it doesn't know.
-		cmd += x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
-		cmd += x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
+		cmd += x.minor === undefined || x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
+		cmd += x.watch === undefined || x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
 		cmd += '&autosummary=' + encodeURIComponent(x.summary);
 		cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
 		return appendParamsToLink(lk, cmd);
