@@ -104,10 +104,10 @@
 
 	function findNext(str, ch) {
 		for (let i = 0; i < str.length; ++i) {
-			if (str.charAt(i) == '\\') {
+			if (str.charAt(i) === '\\') {
 				// Skip the escaped character.
 				++i;
-			} else if (str.charAt(i) == ch) {
+			} else if (str.charAt(i) === ch) {
 				return i;
 			}
 		}
@@ -161,7 +161,7 @@
 					return;
 				}
 				// wikEd user script compatibility
-				if (typeof wikEdUseWikEd != 'undefined') {
+				if (typeof wikEdUseWikEd !== 'undefined') {
 					if (wikEdUseWikEd === true) {
 						WikEdUpdateFrame();
 					}
@@ -226,7 +226,7 @@
 	}
 
 	function autoEdit3() {
-		if (mw.util.getParamValue('actoken') != autoClickToken()) {
+		if (mw.util.getParamValue('actoken') !== autoClickToken()) {
 			return;
 		}
 
