@@ -13,6 +13,17 @@ describe( 'htmloutput.js', () => {
 		expect( popups.flatten( [ 'a', [ 'b', [ 'c' ] ], 'd' ] ) ).toEqual( [ 'a', 'b', 'c', 'd' ] );
 	} );
 
+	test( 'fillEmptySpans() shows an error if the popup structure does not exist', () => {
+		const element = parseHTML( '<div id="popupError12"></div>' );
+		document.body.appendChild( element );
+		const originalStructure = popups.getValueOf( 'popupStructure' );
+		popups.pg.option.popupStructure = 'missing';
+		popups.fillEmptySpans( { navpopup: { idNumber: 12, parentAnchor: parseHTML( '<a href="/wiki/Foo">Foo</a>' ) } } );
+		popups.pg.option.popupStructure = originalStructure;
+		element.remove();
+		expect( element.textContent ).toBe( 'Unknown structure (this should never happen): missing' );
+	} );
+
 	test( 'makeEmptySpans() nests elements like the layout is nested', () => {
 		const element = parseHTML( '<div>' + popups.makeEmptySpans( [ 'popupRedir', [ 'popupWarnRedir' ], 'popupSecondPreview' ], { idNumber: 7 } ) + '</div>' );
 		expect( element.firstElementChild.id ).toBe( 'popupRedir7' );
