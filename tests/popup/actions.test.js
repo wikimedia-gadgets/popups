@@ -58,4 +58,28 @@ describe( 'actions.js', () => {
 		expect( popups.isCorrectModifier( link, { ctrlKey: true } ) ).toBe( false );
 		expect( popups.isCorrectModifier( link, { ctrlKey: false } ) ).toBe( true );
 	} );
+
+	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Fix_NPE_in_Title_class
+	test( 'ignores links that lost their href after the popup was attached', () => {
+		const link = parseHTML( '<a href="/wiki/Foo" title="Subscribe">Subscribe</a>' );
+		document.body.appendChild( link );
+		popups.addTooltip( link );
+		expect( link.hasPopup ).toBe( true );
+		popups.pg.current.link = null;
+
+		// OOUI does this when a button is disabled.
+		link.removeAttribute( 'href' );
+		expect( () => link.onmouseover( {} ) ).not.toThrow();
+		expect( link.navpopup ).toBeUndefined();
+		expect( link.title ).toBe( 'Subscribe' );
+		expect( popups.pg.current.link ).toBeNull();
+
+		// The popup works again when the button is enabled.
+		link.setAttribute( 'href', '/wiki/Foo' );
+		link.onmouseover( {} );
+		expect( link.navpopup.article.toString() ).toBe( 'Foo' );
+		link.onmousedown();
+		link.navpopup.mainDiv.remove();
+		link.remove();
+	} );
 } );

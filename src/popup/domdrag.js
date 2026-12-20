@@ -48,13 +48,13 @@
 	 * @private
 	 */
 	Drag.prototype.fixE = function (e) {
-		if (typeof e == 'undefined') {
+		if (typeof e === 'undefined') {
 			e = window.event;
 		}
-		if (typeof e.layerX == 'undefined') {
+		if (typeof e.layerX === 'undefined') {
 			e.layerX = e.offsetX;
 		}
-		if (typeof e.layerY == 'undefined') {
+		if (typeof e.layerY === 'undefined') {
 			e.layerY = e.offsetY;
 		}
 		return e;
