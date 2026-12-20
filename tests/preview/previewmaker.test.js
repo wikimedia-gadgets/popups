@@ -25,6 +25,17 @@ describe( 'previewmaker.js', () => {
 		expect( parseHTML( '<div>' + previewmaker.html + '</div>' ).textContent.trim() ).toBe( 'Example is a word. More text.' );
 	} );
 
+	test.each( [
+		[ 'a<!-- $5 <b>bold</b>\ntext -->b', 'ab' ],
+		[ '<!-- 1 -->\na\n<!-- 2 -->\nb', 'a\nb' ],
+		// The text between two comments must stay.
+		[ '<!-- 1 -->a<!-- 2 -->\nb', 'a\nb' ]
+	] )( 'killComments() removes comments from %j', ( wikitext, expected ) => {
+		const previewmaker = create( wikitext );
+		previewmaker.killComments();
+		expect( previewmaker.data ).toBe( expected );
+	} );
+
 	test( 'limits the number of sentences, without splitting at abbreviations', () => {
 		pg.option.popupMaxPreviewSentences = 2;
 		const previewmaker = create( 'Dr. Example is here. This is second. This is third.' );
