@@ -187,13 +187,15 @@
 		pg.re.categoryBracketCount = 1;
 
 		pg.re.ipUser = RegExp(
-			'^' +
-				// TODO: possible bug: The ^ only applies to IPv6 and the $ only applies to IPv4, so usernames like "Foo1.2.3.4" are treated as IP addresses.
-				// IPv6
+			'^(?:' +
+				// IPv6 that starts with ::, ends with ::, or has no ::
 				'(?::(?::|(?::[0-9A-Fa-f]{1,4}){1,7})|[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){0,6}::|[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4}){7})' +
+				// IPv6 with one :: in the middle
+				'|(?=.*::)(?!.*::.*::)[0-9A-Fa-f]{1,4}(?:::?[0-9A-Fa-f]{1,4}){1,6}' +
 				// IPv4
 				'|(((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9])\\.){3}' +
-				'(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9]))$'
+				'(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9][0-9]|[0-9]))' +
+				')$'
 		);
 
 		pg.re.stub = RegExp(getValueOf('popupStubRegexp'), 'im');
