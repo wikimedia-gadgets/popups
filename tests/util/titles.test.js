@@ -38,6 +38,18 @@ describe( 'titles.js', () => {
 		expect( Title.fromURL( 'https://en.wikipedia.org/wiki/Foo%FF' ).toString() ).toBe( 'Foo%FF' );
 	} );
 
+	test.each( [
+		[ 'Foo bar#Some_section', 'Foo bar#Some section', 'Foo_bar#Some_section' ],
+		[ 'Foo#Why%3F', 'Foo#Why?', 'Foo#Why%3F' ],
+		[ 'Why%3F', 'Why?', 'Why%3F' ],
+		[ 'Foo#100%25_cotton', 'Foo#100% cotton', 'Foo#100%25_cotton' ],
+		[ '100% Wolf', '100% Wolf', '100%25_Wolf' ]
+	] )( 'decodes percent-encoding in the wikilink %j', ( wikitext, expectedTitle, expectedUrl ) => {
+		const title = Title.fromWikiText( wikitext );
+		expect( title.toString() ).toBe( expectedTitle );
+		expect( title.urlString() ).toBe( expectedUrl );
+	} );
+
 	test( 'converts between articles and talk pages', () => {
 		expect( new Title( 'Foo' ).talkPage().toString() ).toBe( 'Talk:Foo' );
 		expect( new Title( 'User:Foo' ).talkPage().urlString() ).toBe( 'User_talk:Foo' );
