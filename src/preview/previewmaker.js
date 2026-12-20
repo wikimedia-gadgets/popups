@@ -47,9 +47,13 @@
 	 * @private
 	 */
 	Previewmaker.prototype.killDivs = function () {
-		// say goodbye, divs (can be nested, so use * not *?)
-		// TODO: possible bug: This uses *? even though the comment above says not to, so part of the text of nested divs is left behind.
-		this.data = this.data.replace(/< *div[^>]* *>[\s\S]*?< *\/ *div *>/gi, '');
+		// say goodbye, divs. They can be nested, so remove the ones that don't contain another div until there are none left.
+		const innermostDiv = /< *div[^>]*>(?:(?!< *div[^>]*>)[\s\S])*?< *\/ *div *>/gi;
+		let previousData;
+		do {
+			previousData = this.data;
+			this.data = this.data.replace(innermostDiv, '');
+		} while (this.data !== previousData);
 	};
 
 	/**

@@ -33,6 +33,17 @@ describe( 'previewmaker.js', () => {
 		expect( previewmaker.fullLength ).toBeGreaterThan( previewmaker.data.length );
 	} );
 
+	test.each( [
+		[ 'a<div>b</div>c<DIV class="x">d\n</DIV>e', 'ace' ],
+		[ '<div>a<div>b</div>c<div>d<div>e</div></div>f</div>g', 'g' ],
+		// The outer div is never closed.
+		[ '<div>a<div>b</div>c', '<div>ac' ]
+	] )( 'killDivs() removes divs from %j', ( wikitext, expected ) => {
+		const previewmaker = create( wikitext );
+		previewmaker.killDivs();
+		expect( previewmaker.data ).toBe( expected );
+	} );
+
 	test( 'editSummaryPreview() links to the section and to pages', () => {
 		const html = create( '/* History */ fixed [[Foo|link]]' ).editSummaryPreview();
 		const links = parseHTML( '<div>' + html + '</div>' ).querySelectorAll( 'a' );
