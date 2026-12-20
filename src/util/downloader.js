@@ -11,7 +11,7 @@
 	 * @param {string} url The url to download. This can be omitted and supplied later.
 	 */
 	function Downloader(url) {
-		if (typeof XMLHttpRequest != 'undefined') {
+		if (typeof XMLHttpRequest !== 'undefined') {
 			this.http = new XMLHttpRequest();
 		}
 
@@ -193,17 +193,17 @@
 			onfailure = 2;
 		}
 		const f = function () {
-			if (d.getReadyState() == 4) {
+			if (d.getReadyState() === 4) {
 				// A popup can have several downloads with the same ID, so make sure that this is the right one.
 				if (pg.misc.downloadsInProgress[d.id] === d) {
 					delete pg.misc.downloadsInProgress[d.id];
 				}
 				try {
-					if (d.getStatus() == 200) {
+					if (d.getStatus() === 200) {
 						d.data = d.getData();
 						d.lastModified = d.getLastModifiedDate();
 						callback(d);
-					} else if (typeof onfailure == typeof 1) {
+					} else if (typeof onfailure === typeof 1) {
 						if (onfailure > 0) {
 							// retry
 							// TODO: possible bug: start() is never called on the new download, so failed downloads aren't actually retried.
@@ -251,7 +251,7 @@
 	 */
 	function startDownload(url, id, callback) {
 		const d = newDownload(url, id, callback);
-		if (typeof d == typeof '') {
+		if (typeof d === typeof '') {
 			return d;
 		}
 		d.start();
