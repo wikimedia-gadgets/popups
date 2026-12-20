@@ -168,9 +168,7 @@
 			this.lastHookX = -100;
 			this.lastHookY = -100;
 		}
-		// TODO: possible bug: This is 0 if the mouse moves exactly horizontally or vertically, so the hooks don't run. The effect is small, because a timer also runs the hooks.
-		let diff = (this.lastHookX - x) * (this.lastHookY - y);
-		diff = diff >= 0 ? diff : -diff;
+		const diff = Math.max(Math.abs(this.lastHookX - x), Math.abs(this.lastHookY - y));
 		if (diff > 1) {
 			this.lastHookX = x;
 			this.lastHookY = y;
