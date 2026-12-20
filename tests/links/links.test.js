@@ -60,6 +60,31 @@ describe( 'links.js', () => {
 		expect( withValues.get( 'autowatch' ) ).toBe( 'false' );
 	} );
 
+	describe( 'redirLink() with popupFixRedirs', () => {
+		beforeEach( () => {
+			pg.option.popupFixRedirs = true;
+		} );
+
+		afterEach( () => {
+			pg.option.popupFixRedirs = false;
+			delete window.popupStrings;
+		} );
+
+		test( 'shows two links that fix the redirect', () => {
+			const html = parseHTML( '<div>' + popups.redirLink( 'New page', new Title( 'Old page' ) ) + '</div>' );
+			expect( html.textContent ).toBe( 'Redirects to: (Fix target or target & label)' );
+			const [ fixTarget, fixTargetAndLabel ] = html.querySelectorAll( 'a' );
+			expect( fixTarget.title ).toBe( 'Fix this redirect, changing just the link target' );
+			expect( fixTargetAndLabel.title ).toBe( 'Fix this redirect, changing the link target and label' );
+		} );
+
+		test( 'translations can change the order of the links', () => {
+			window.popupStrings = { 'Redirects to: (Fix %s or %s)': 'Weiterleitung: $2 oder $1 korrigieren' };
+			const html = parseHTML( '<div>' + popups.redirLink( 'New page', new Title( 'Old page' ) ) + '</div>' );
+			expect( html.textContent ).toBe( 'Weiterleitung: target & label oder target korrigieren' );
+		} );
+	} );
+
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
 		mw.config.set( 'wgUserName', 'Me' );
 		FakeXHR.requests = [];

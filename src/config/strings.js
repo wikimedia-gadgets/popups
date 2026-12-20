@@ -94,6 +94,7 @@
 		'null edit': 'null edit',
 		nullEditHint: 'Submit an edit to %s, making no changes ',
 		hist: 'hist', ///// history, diffs, editors, related
+		diff: 'diff',
 		history: 'history',
 		historyHint: 'List the changes made to %s',
 		'History preview failed': 'History preview failed :-(',
@@ -163,7 +164,13 @@
 		Redirects: 'Redirects', // as in Redirects to ...
 		' to ': ' to ', // as in Redirects to ...
 		'Bypass redirect': 'Bypass redirect',
-		'Fix this redirect': 'Fix this redirect',
+		// %s and %s are the links "target" and "target & label"
+		'Redirects to: (Fix %s or %s)': 'Redirects to: (Fix %s or %s)',
+		target: 'target', // as in Redirects to: (Fix target or target & label)
+		'Fix this redirect, changing just the link target': 'Fix this redirect, changing just the link target',
+		'target & label': 'target & label', // as in Redirects to: (Fix target or target & label)
+		'Fix this redirect, changing the link target and label':
+			'Fix this redirect, changing the link target and label',
 		disambig: 'disambig', ///// add or remove dab etc.
 		disambigHint: 'Disambiguate this link to [[%s]]',
 		'Click to disambiguate this link to:': 'Click to disambiguate this link to:',
@@ -252,8 +259,13 @@
 		'Download preview data': 'Download preview data',
 		'Invalid or IP user': 'Invalid or IP user',
 		'Not a registered username': 'Not a registered username',
+		'IP user': 'IP user',
 		BLOCKED: 'BLOCKED',
+		RANGEBLOCKED: 'RANGEBLOCKED',
 		'Has blocks': 'Partially blocked',
+		'Has rangeblocks': 'Partially rangeblocked',
+		LOCKED: 'LOCKED',
+		HIDDEN: 'HIDDEN',
 		' (multiple blocks)': ' (multiple blocks)',
 		' edits since: ': ' edits since: ',
 		'last edit on ': 'last edit on ',

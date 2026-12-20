@@ -86,7 +86,7 @@ describe( 'querypreview.js', () => {
 	} );
 
 	test.each( [
-		[ { invalid: true }, 'Invalid user' ],
+		[ { invalid: true }, 'Invalid or IP user' ],
 		[ { missing: true }, 'Not a registered username' ],
 		[ {}, '' ]
 	] )( 'shows whether the user exists: %j', ( properties, expected ) => {

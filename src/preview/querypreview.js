@@ -663,7 +663,7 @@
 		if (user) {
 			const globaluserinfo = queryobj.globaluserinfo;
 			if (user.invalid) {
-				ret.push(popupString('Invalid user'));
+				ret.push(popupString('Invalid or IP user'));
 			} else if (user.missing) {
 				ret.push(popupString('Not a registered username'));
 			}

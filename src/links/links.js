@@ -553,9 +553,8 @@
 			ret += '<hr />';
 
 			if (getValueOf('popupFixRedirs') && typeof autoEdit !== 'undefined' && autoEdit) {
-				ret += popupString('Redirects to: (Fix ');
 				log('redirLink: newTarget=' + redirMatch);
-				ret += addPopupShortcut(
+				const fixTargetLink = addPopupShortcut(
 					changeLinkTargetLink({
 						newTarget: redirMatch,
 						text: popupString('target'),
@@ -571,8 +570,7 @@
 					}),
 					'R'
 				);
-				ret += popupString(' or ');
-				ret += addPopupShortcut(
+				const fixTargetAndLabelLink = addPopupShortcut(
 					changeLinkTargetLink({
 						newTarget: redirMatch,
 						text: popupString('target & label'),
@@ -589,7 +587,7 @@
 					}),
 					'R'
 				);
-				ret += popupString(')');
+				ret += tprintf('Redirects to: (Fix %s or %s)', [fixTargetLink, fixTargetAndLabelLink]);
 			} else {
 				ret += popupString('Redirects') + popupString(' to ');
 			}
