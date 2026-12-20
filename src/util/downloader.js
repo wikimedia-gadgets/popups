@@ -194,8 +194,10 @@
 		}
 		const f = function () {
 			if (d.getReadyState() === 4) {
-				// TODO: possible bug: "this" is the XMLHttpRequest here, not the Downloader, so this.id is undefined and finished downloads are never removed from downloadsInProgress.
-				delete pg.misc.downloadsInProgress[this.id];
+				// A popup can have several downloads with the same ID, so make sure that this is the right one.
+				if (pg.misc.downloadsInProgress[d.id] === d) {
+					delete pg.misc.downloadsInProgress[d.id];
+				}
 				try {
 					if (d.getStatus() === 200) {
 						d.data = d.getData();
