@@ -469,11 +469,13 @@
 				page.revisions[0].slots.main.contentmodel === 'wikitext' ?
 					page.revisions[0].slots.main.content :
 					null;
-			// TODO: possible bug: If the page isn't wikitext, such as a .js or .css page, download.data is still the JSON of the API response, and that gets shown as the preview.
-			if (typeof content === 'string') {
-				download.data = content;
-				download.lastModified = new Date(page.revisions[0].timestamp);
+			if (typeof content !== 'string') {
+				// The page isn't wikitext, or its text is hidden. Don't show a preview, because download.data is still the JSON of the API response.
+				download.owner = null;
+				return;
 			}
+			download.data = content;
+			download.lastModified = new Date(page.revisions[0].timestamp);
 			if (page.pageprops.wikibase_item) {
 				download.wikibaseItem = page.pageprops.wikibase_item;
 				download.wikibaseRepo = jsObj.query.wikibase.repo.url.base +

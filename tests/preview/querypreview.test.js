@@ -57,6 +57,25 @@ describe( 'querypreview.js', () => {
 		expect( rows[ 2 ].children[ 2 ].textContent ).toBe( popups.popupString( 'revdel' ) );
 	} );
 
+	test.each( [
+		[ 'wikitext', 'Some text', 'Some text' ],
+		[ 'javascript', 'alert( 1 );', '' ],
+		// The text is hidden.
+		[ 'wikitext', undefined, '' ]
+	] )( 'only shows a preview for wikitext pages: %s, %j', ( contentmodel, content, expected ) => {
+		FakeXHR.requests = [];
+		const element = parseHTML( '<div><div id="popupPreview3"></div><div id="popupData3"></div></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 3, visible: true, pending: 0, redir: 0, article, originalArticle: article, addDownload: jest.fn() };
+		popups.pg.cache.pages = [];
+		popups.loadAPIPreview( 'revision', article, navpopup );
+		FakeXHR.requests[ 0 ].respond( { query: { pages: [ { pageprops: {}, revisions: [ { timestamp: '2024-01-02T00:00:00Z', slots: { main: { contentmodel, content } } } ] } ] } } );
+		element.remove();
+		expect( element.firstElementChild.textContent.trim() ).toBe( expected );
+		expect( element.lastElementChild.textContent === '' ).toBe( expected === '' );
+		expect( navpopup.pending ).toBe( 0 );
+	} );
+
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {
