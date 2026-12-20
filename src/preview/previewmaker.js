@@ -190,7 +190,8 @@
 			if (_namespaceId != pg.nsImageId && _namespaceId != pg.nsCategoryId) {
 				return;
 			}
-			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); //todo: escape regexp fragments!
+			// The keys of wgNamespaceIds have underscores instead of spaces.
+			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split('_').join('[ _]')); //todo: escape regexp fragments!
 		});
 
 		// images and categories are a nono
