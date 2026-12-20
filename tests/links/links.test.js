@@ -21,6 +21,14 @@ describe( 'links.js', () => {
 		expect( popups.generalLink( { text: 'no URL' } ) ).toBeNull();
 	} );
 
+	test( 'generalLink() leaves out the onclick and title if there are none', () => {
+		const link = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: null } ) );
+		expect( link.hasAttribute( 'onclick' ) ).toBe( false );
+		expect( link.title ).toBe( '' );
+		const linkWithOnclick = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: 'Hint', onclick: 'return false;' } ) );
+		expect( linkWithOnclick.getAttribute( 'onclick' ) ).toBe( 'return false;' );
+	} );
+
 	test( 'wikiLink() creates links for page actions', () => {
 		const edit = parseHTML( popups.wikiLink( { article: new Title( 'Foo & bar' ), action: 'edit', text: 'edit' } ) );
 		expect( edit.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Foo_%26_bar&action=edit' );
@@ -41,6 +49,17 @@ describe( 'links.js', () => {
 		expect( popups.execCmds( 'See [[50% foo]].', popups.parseCmd( command ) ) ).toBe( 'See [[50% bar|50% foo]].' );
 	} );
 
+	test( 'changeLinkTargetLink() only adds the minor edit and watch parameters if they are set', () => {
+		const options = { oldTarget: 'Foo', newTarget: 'Bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' };
+		const getParams = ( link ) => new URL( parseHTML( link ).href ).searchParams;
+		const withoutValues = getParams( popups.changeLinkTargetLink( options ) );
+		expect( withoutValues.has( 'autominor' ) ).toBe( false );
+		expect( withoutValues.has( 'autowatch' ) ).toBe( false );
+		const withValues = getParams( popups.changeLinkTargetLink( { ...options, minor: true, watch: false } ) );
+		expect( withValues.get( 'autominor' ) ).toBe( 'true' );
+		expect( withValues.get( 'autowatch' ) ).toBe( 'false' );
+	} );
+
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
 		mw.config.set( 'wgUserName', 'Me' );
 		FakeXHR.requests = [];
@@ -55,12 +74,12 @@ describe( 'links.js', () => {
 		expect( info.myLastEdit ).toMatchObject( { index: 3, oldid: 1 } );
 	} );
 
-	test( 'modifyWatchlist() watches a page and shows a notification', () => {
+	test( 'modifyWatchlist() watches a page and shows a notification', async () => {
 		pg.api.client.postWithToken = jest.fn( () => $.Deferred().resolve().promise() );
 		pg.api.client.loadMessagesIfMissing = jest.fn( () => $.Deferred().resolve().promise() );
 		mw.notify = jest.fn();
 		mw.messages.set( 'addedwatchtext', '$1 was added to your watchlist' );
-		pg.fn.modifyWatchlist( 'Foo', 'watch' );
+		await pg.fn.modifyWatchlist( 'Foo', 'watch' );
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'watch', expect.objectContaining( { action: 'watch', titles: 'Foo' } ) );
 		expect( mw.notify.mock.calls[ 0 ][ 0 ].text() ).toBe( 'Foo was added to your watchlist' );
 	} );

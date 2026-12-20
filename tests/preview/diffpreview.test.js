@@ -26,6 +26,14 @@ describe( 'diffpreview.js', () => {
 		expect( result ).toEqual( { a: [ '2', '3', 'old', '5' ], b: [ '2', '3', 'new', '5' ] } );
 	} );
 
+	test( 'rmBoringLines() only keeps two lines of context around each change', () => {
+		const getLines = ( changes ) => Array.from( { length: 20 }, ( value, i ) => changes[ i ] || 'line ' + i );
+		const { o, n } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
+		const result = popups.rmBoringLines( o, n );
+		expect( result.a ).toEqual( [ 'line 3', 'line 4', 'old', 'line 6', 'line 7', 'line 13', 'line 14', 'line 15', 'line 16', 'line 17' ] );
+		expect( result.b ).toEqual( [ 'line 3', 'line 4', 'new', 'line 6', 'line 7', 'line 13', 'line 14', 'added', 'line 16', 'line 17' ] );
+	} );
+
 	test( 'downloads both revisions and shows the changes', async () => {
 		FakeXHR.requests = [];
 		pg.api.client.get = jest.fn( () => $.Deferred().resolve( { compare: { fromrevid: 123, torevid: 456 } } ).promise() );
@@ -142,7 +150,7 @@ describe( 'diffpreview.js', () => {
 		expect( getThankLinks() ).toEqual( [ 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/456' ] );
 	} );
 
-	test( 'only shows a patrol link to users who can patrol', () => {
+	test( 'only shows a patrol link to users who can patrol', async () => {
 		const navpopup = { idNumber: 1, diffData: { oldRev: { revid: 123 }, newRev: { revid: 456 } } };
 		const tools = document.getElementById( 'popupMiscTools1' );
 		pg.user.canPatrol = false;
@@ -153,7 +161,7 @@ describe( 'diffpreview.js', () => {
 		pg.api.client.postWithToken = jest.fn( () => $.Deferred().resolve().promise() );
 		popups.addPatrolLink( navpopup, 'popupMiscTools' );
 		const link = tools.querySelector( 'a' );
-		link.onclick();
+		await link.onclick();
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'patrol', { action: 'patrol', revid: 456 } );
 		expect( link.textContent ).toBe( popups.popupString( 'patrolled' ) );
 		expect( link.onclick ).toBeNull();

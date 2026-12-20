@@ -23,8 +23,7 @@
 		} else {
 			// call this function again in a little while...
 			setTimeout(() => {
-				// TODO: possible bug: The append argument isn't passed on, so this replaces the content of the element instead of adding to it. This only matters if the element doesn't exist yet on the first try, which is rare.
-				setPopupHTML(str, elementId, popupId, onSuccess);
+				setPopupHTML(str, elementId, popupId, onSuccess, append);
 			}, 600);
 		}
 		return null;
@@ -41,7 +40,7 @@
 		// if redir is present and true then redirTarget is mandatory
 		let redir = true;
 		let rcid;
-		if (typeof args != 'object' || typeof args.redir == 'undefined' || !args.redir) {
+		if (typeof args !== 'object' || typeof args.redir === 'undefined' || !args.redir) {
 			redir = false;
 		}
 		const a = args.navpopup.parentAnchor;
@@ -50,7 +49,7 @@
 			hint = null,
 			oldid = null,
 			params = {};
-		if (redir && typeof args.redirTarget == typeof {}) {
+		if (redir && typeof args.redirTarget === typeof {}) {
 			article = args.redirTarget;
 			//hint=article.hintValue();
 		} else {
@@ -70,7 +69,7 @@
 		};
 
 		const structure = pg.structures[getValueOf('popupStructure')];
-		if (typeof structure != 'object') {
+		if (typeof structure !== 'object') {
 			// TODO: possible bug: The first two arguments are in the wrong order, so this error wouldn't be shown. This code also never runs, because popupHTML() replaces an unknown structure with the default one first.
 			setPopupHTML(
 				'popupError',
@@ -130,11 +129,11 @@
 	// flatten an array
 	function flatten(list, start) {
 		const ret = [];
-		if (typeof start == 'undefined') {
+		if (typeof start === 'undefined') {
 			start = 0;
 		}
 		for (let i = start; i < list.length; ++i) {
-			if (typeof list[i] == typeof []) {
+			if (typeof list[i] === typeof []) {
 				return ret.concat(flatten(list[i])).concat(flatten(list, i + 1));
 			} else {
 				ret.push(list[i]);
@@ -147,13 +146,13 @@
 	function popupHTML(a) {
 		getValueOf('popupStructure');
 		const structure = pg.structures[pg.option.popupStructure];
-		if (typeof structure != 'object') {
+		if (typeof structure !== 'object') {
 			//return 'Unknown structure: '+pg.option.popupStructure;
 			// override user choice
 			pg.option.popupStructure = pg.optionDefault.popupStructure;
 			return popupHTML(a);
 		}
-		if (typeof structure.popupLayout != 'function') {
+		if (typeof structure.popupLayout !== 'function') {
 			return 'Bad layout';
 		}
 		pg.misc.layout = structure.popupLayout();
@@ -168,12 +167,12 @@
 	function makeEmptySpans(list, navpop) {
 		let ret = '';
 		for (let i = 0; i < list.length; ++i) {
-			if (typeof list[i] == typeof '') {
+			if (typeof list[i] === typeof '') {
 				ret += emptySpanHTML(list[i], navpop.idNumber, 'div');
-			} else if (typeof list[i] == typeof [] && list[i].length > 0) {
-				// TODO: possible bug: split() returns three items here, so join() adds the nested elements twice: once inside of the parent and once after it. This creates duplicate IDs.
-				ret = ret.split(/(<\/[^>]*?>$)/).join(makeEmptySpans(list[i], navpop));
-			} else if (typeof list[i] == typeof {} && list[i].nodeType) {
+			} else if (typeof list[i] === typeof [] && list[i].length > 0) {
+				// Put the nested elements inside of the previous element.
+				ret = ret.replace(/<\/[^>]*?>$/, (closingTag) => makeEmptySpans(list[i], navpop) + closingTag);
+			} else if (typeof list[i] === typeof {} && list[i].nodeType) {
 				ret += emptySpanHTML(list[i].name, navpop.idNumber, list[i].nodeType);
 			}
 		}
@@ -186,7 +185,7 @@
 			classname = emptySpanHTML.classAliases[name];
 		}
 		classname = classname || name;
-		if (name == getValueOf('popupDragHandle')) {
+		if (name === getValueOf('popupDragHandle')) {
 			classname += ' popupDragHandle';
 		}
 		return simplePrintf('<%s id="%s" class="%s"></%s>', [tag, name + id, classname, tag]);

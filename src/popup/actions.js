@@ -59,8 +59,7 @@
 			do {
 				const a = anchors[loopend - j];
 				if (typeof a === 'undefined' || !a || !a.href) {
-					// TODO: possible bug: This subtracts from a string, so it logs NaN. It needs parentheses around loopend - j.
-					log('got null anchor at index ' + loopend - j);
+					log('got null anchor at index ' + (loopend - j));
 					continue;
 				}
 				doTooltip(a, popData);
@@ -157,7 +156,7 @@
 			// if popupModifierAction = enable, we should popup when the modifier is pressed
 			// if popupModifierAction = disable, we should popup unless the modifier is pressed
 			const action = getValueOf('popupModifierAction');
-			const key = action == 'disable' ? 'keyup' : 'keydown';
+			const key = action === 'disable' ? 'keyup' : 'keydown';
 			const a = this;
 			a.modifierKeyHandler = function (evt) {
 				mouseOverWikiLink2(a, evt);
@@ -248,7 +247,7 @@ function footnotePreview(x, navpop) {
 		// if popupModifierAction = disable, we should popup unless the modifier is pressed
 		const action = getValueOf('popupModifierAction');
 		return (
-			(action == 'enable' && modifierPressed(evt)) || (action == 'disable' && !modifierPressed(evt))
+			(action === 'enable' && modifierPressed(evt)) || (action === 'disable' && !modifierPressed(evt))
 		);
 	}
 
@@ -264,7 +263,7 @@ function footnotePreview(x, navpop) {
 		if (getValueOf('removeTitles')) {
 			removeTitle(a);
 		}
-		if (a == pg.current.link && a.navpopup && a.navpopup.isVisible()) {
+		if (a === pg.current.link && a.navpopup && a.navpopup.isVisible()) {
 			return;
 		}
 		pg.current.link = a;
@@ -322,7 +321,7 @@ function footnotePreview(x, navpop) {
 
 		if (getValueOf('popupDraggable')) {
 			let dragHandle = getValueOf('popupDragHandle') || null;
-			if (dragHandle && dragHandle != 'all') {
+			if (dragHandle && dragHandle !== 'all') {
 				dragHandle += a.navpopup.idNumber;
 			}
 			setTimeout(() => {
@@ -330,7 +329,7 @@ function footnotePreview(x, navpop) {
 			}, 150);
 		}
 
-		if (getValueOf('popupRedlinkRemoval') && a.className == 'new') {
+		if (getValueOf('popupRedlinkRemoval') && a.className === 'new') {
 			setPopupHTML('<br>' + popupRedlinkHTML(article), 'popupRedlink', a.navpopup.idNumber);
 		}
 	}
@@ -372,7 +371,7 @@ function footnotePreview(x, navpop) {
 		if (shouldShowNonSimple(a)) {
 			return getValueOf(option);
 		} else {
-			return typeof window[option] != 'undefined' && window[option];
+			return typeof window[option] !== 'undefined' && window[option];
 		}
 	}
 
@@ -380,12 +379,12 @@ function footnotePreview(x, navpop) {
 		let diff = null,
 			history = null;
 		const params = parseParams(a.href);
-		const oldid = typeof params.oldid == 'undefined' ? null : params.oldid;
+		const oldid = typeof params.oldid === 'undefined' ? null : params.oldid;
 		if (shouldShow(a, 'popupPreviewDiffs')) {
 			diff = params.diff;
 		}
 		if (shouldShow(a, 'popupPreviewHistory')) {
-			history = params.action == 'history';
+			history = params.action === 'history';
 		}
 		a.navpopup.pending = 0;
 		const referenceElement = footnoteTarget(a);
@@ -401,16 +400,16 @@ function footnotePreview(x, navpop) {
 			loadAPIPreview('backlinks', article, a.navpopup);
 		} else if (
 			// FIXME should be able to get all preview combinations with options
-			article.namespaceId() == pg.nsImageId &&
+			article.namespaceId() === pg.nsImageId &&
 			(shouldShow(a, 'imagePopupsForImages') || !anchorContainsImage(a))
 		) {
 			loadAPIPreview('imagepagepreview', article, a.navpopup);
 			loadImage(article, a.navpopup);
 		} else {
-			if (article.namespaceId() == pg.nsCategoryId && shouldShow(a, 'popupCategoryMembers')) {
+			if (article.namespaceId() === pg.nsCategoryId && shouldShow(a, 'popupCategoryMembers')) {
 				loadAPIPreview('category', article, a.navpopup);
 			} else if (
-				(article.namespaceId() == pg.nsUserId || article.namespaceId() == pg.nsUsertalkId) &&
+				(article.namespaceId() === pg.nsUserId || article.namespaceId() === pg.nsUsertalkId) &&
 				shouldShow(a, 'popupUserInfo')
 			) {
 				loadAPIPreview('userinfo', article, a.navpopup);
@@ -508,7 +507,7 @@ function footnotePreview(x, navpop) {
 		}
 
 		let imagePage = '';
-		if (art.namespaceId() == pg.nsImageId) {
+		if (art.namespaceId() === pg.nsImageId) {
 			imagePage = art.toString();
 		} else {
 			imagePage = getValidImageFromWikiText(wikiText);
@@ -523,13 +522,12 @@ function footnotePreview(x, navpop) {
 	}
 
 	function insertArticlePreview(download, art, navpop) {
-		if (download && typeof download.data == typeof '') {
-			if (art.namespaceId() == pg.nsTemplateId && getValueOf('popupPreviewRawTemplates')) {
+		if (download && typeof download.data === typeof '') {
+			if (art.namespaceId() === pg.nsTemplateId && getValueOf('popupPreviewRawTemplates')) {
 				// FIXME compare/consolidate with diff escaping code for wikitext
 				const h =
 					'<hr /><span style="font-family: monospace;">' +
-					// TODO: possible bug: '\\n' is a backslash followed by an n, not a line break, so the line breaks in templates aren't shown. The '\\n' in the join() has the same problem, so if only the split() is fixed, a literal \n will be shown at the start of each line.
-					entify(download.data).split('\\n').join('<br />\\n') +
+					entify(download.data).split('\n').join('<br />\n') +
 					'</span>';
 				setPopupHTML(h, 'popupPreview', navpop.idNumber);
 			} else {

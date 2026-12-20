@@ -4,18 +4,18 @@
 
 	function popupFilterCountLinks(data) {
 		const num = countLinks(data);
-		return String(num) + '&nbsp;' + (num != 1 ? popupString('wikiLinks') : popupString('wikiLink'));
+		return String(num) + '&nbsp;' + (num !== 1 ? popupString('wikiLinks') : popupString('wikiLink'));
 	}
 
 	function popupFilterCountImages(data) {
 		const num = countImages(data);
-		return String(num) + '&nbsp;' + (num != 1 ? popupString('images') : popupString('image'));
+		return String(num) + '&nbsp;' + (num !== 1 ? popupString('images') : popupString('image'));
 	}
 
 	function popupFilterCountCategories(data) {
 		const num = countCategories(data);
 		return (
-			String(num) + '&nbsp;' + (num != 1 ? popupString('categories') : popupString('category'))
+			String(num) + '&nbsp;' + (num !== 1 ? popupString('categories') : popupString('category'))
 		);
 	}
 
@@ -90,7 +90,7 @@
 	}
 
 	function addunit(num, str) {
-		return String(num) + ' ' + (num != 1 ? popupString(str + 's') : popupString(str));
+		return String(num) + ' ' + (num !== 1 ? popupString(str + 's') : popupString(str));
 	}
 
 	function runPopupFilters(list, data, download) {

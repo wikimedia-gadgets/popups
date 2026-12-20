@@ -1,13 +1,14 @@
+	// Browsers don't send keypress events for the Escape key, so this is a separate handler for keydown.
+	function popupHandleEscape(evt) {
+		if (evt.key === 'Escape' && pg.current.link && pg.current.link.navpopup) {
+			killPopup();
+		}
+	}
+
 	function popupHandleKeypress(evt) {
 		const keyCode = window.event ? window.event.keyCode : evt.keyCode ? evt.keyCode : evt.which;
 		if (!keyCode || !pg.current.link || !pg.current.link.navpopup) {
 			return;
-		}
-		// TODO: possible bug: Browsers don't send keypress events for the Escape key, so this probably never runs. keydown would work.
-		if (keyCode == 27) {
-			// escape
-			killPopup();
-			return false; // swallow keypress
 		}
 
 		const letter = String.fromCharCode(keyCode);
@@ -17,14 +18,14 @@
 
 		if (popupHandleKeypress.lastPopupLinkSelected) {
 			for (i = 0; i < links.length; ++i) {
-				if (links[i] == popupHandleKeypress.lastPopupLinkSelected) {
+				if (links[i] === popupHandleKeypress.lastPopupLinkSelected) {
 					startLink = i;
 				}
 			}
 		}
 		for (j = 0; j < links.length; ++j) {
 			i = (startLink + j + 1) % links.length;
-			if (links[i].getAttribute('popupkey') == letter) {
+			if (links[i].getAttribute('popupkey') === letter) {
 				if (evt && evt.preventDefault) {
 					evt.preventDefault();
 				}
@@ -42,16 +43,18 @@
 	}
 
 	function addPopupShortcuts() {
-		if (document.onkeypress != popupHandleKeypress) {
+		if (document.onkeypress !== popupHandleKeypress) {
 			document.oldPopupOnkeypress = document.onkeypress;
 		}
 		document.onkeypress = popupHandleKeypress;
+		document.addEventListener('keydown', popupHandleEscape);
 	}
 
 	function rmPopupShortcuts() {
 		popupHandleKeypress.lastPopupLinkSelected = null;
+		document.removeEventListener('keydown', popupHandleEscape);
 		try {
-			if (document.oldPopupOnkeypress && document.oldPopupOnkeypress == popupHandleKeypress) {
+			if (document.oldPopupOnkeypress && document.oldPopupOnkeypress === popupHandleKeypress) {
 				// panic
 				document.onkeypress = null; //function () {};
 				return;
@@ -77,7 +80,7 @@
 			return html;
 		}
 		const ret = addLinkProperty(html, 'popupkey="' + key + '"');
-		if (key == ' ') {
+		if (key === ' ') {
 			key = popupString('spacebar');
 		}
 		return ret.replace(/^(.*?)(title=")(.*?)(".*)$/i, '$1$2$3 [' + key + ']$4');

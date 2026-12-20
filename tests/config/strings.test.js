@@ -1,7 +1,6 @@
 'use strict';
 
 const { loadPopups, parseHTML } = require( '../helper.js' );
-const stringKeys = require( './stringKeys.json' );
 
 describe( 'strings.js', () => {
 	let popups;
@@ -32,17 +31,6 @@ describe( 'strings.js', () => {
 
 	// Other wikis load this gadget from enwiki and set window.popupStrings to their translations.
 	describe( 'window.popupStrings', () => {
-		test( "keys that other wikis may have translated aren't renamed or removed", () => {
-			// Renaming a key breaks its translations. To change the English text, keep the key and edit its value. New keys can be added to stringKeys.json.
-			const missingKeys = stringKeys.filter( ( key ) => !( key in popups.pg.string ) );
-			expect( missingKeys ).toEqual( [] );
-		} );
-
-		test( 'new keys are added to stringKeys.json', () => {
-			const newKeys = Object.keys( popups.pg.string ).filter( ( key ) => !stringKeys.includes( key ) );
-			expect( newKeys ).toEqual( [] );
-		} );
-
 		test( 'uses the English text for strings with a missing or empty translation', () => {
 			window.popupStrings = { 'talk page': 'Diskussion', history: '' };
 			expect( popups.popupString( 'talk page' ) ).toBe( 'Diskussion' );

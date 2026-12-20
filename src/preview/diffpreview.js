@@ -150,7 +150,7 @@
 				// TODO: Other possible conditions that we may want to implement instead of this one:
 				//  * old version is patrolled and the new version is not patrolled
 				//  * old version is patrolled and the new version is more recent than the last reviewed version
-				if (stableRevId == navpop.diffData.oldRev.revid) {
+				if (stableRevId === navpop.diffData.oldRev.revid) {
 					const a = document.createElement('a');
 					a.innerHTML = popupString('mark patrolled');
 					a.title = popupString('markpatrolledHint');
@@ -165,11 +165,10 @@
 						};
 						getMwApi()
 							.postWithToken('csrf', params)
-							.done(() => {
+							.then(() => {
 								a.style.display = 'none';
 								// TODO: Update current page and other already constructed popups
-							})
-							.fail(() => {
+							}, () => {
 								alert(popupString('Could not marked this edit as patrolled'));
 							});
 					};
@@ -201,16 +200,15 @@
 			}
 			busy = true;
 			log('addPatrolLink: patrolling revid=' + revid);
-			getMwApi()
+			return getMwApi()
 				.postWithToken('patrol', { action: 'patrol', revid: revid })
-				.done(() => {
+				.then(() => {
 					log('addPatrolLink: revid=' + revid + ' patrolled');
 					a.textContent = popupString('patrolled');
 					a.title = '';
 					a.style.cursor = 'default';
 					a.onclick = null;
-				})
-				.fail((code) => {
+				}, (code) => {
 					log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
 					busy = false;
 					if (String(code).includes('alreadypatrolled')) {
@@ -243,9 +241,9 @@
 				revisions = revisions.concat(pages[i].revisions);
 			}
 			for (let i = 0; i < revisions.length; i++) {
-				if (revisions[i].revid == navpop.diffData.oldRev.revid) {
+				if (revisions[i].revid === navpop.diffData.oldRev.revid) {
 					navpop.diffData.oldRev.revision = revisions[i];
-				} else if (revisions[i].revid == navpop.diffData.newRev.revid) {
+				} else if (revisions[i].revid === navpop.diffData.newRev.revid) {
 					navpop.diffData.newRev.revision = revisions[i];
 				}
 			}
@@ -258,7 +256,7 @@
 	}
 
 	function rmBoringLines(a, b, context) {
-		if (typeof context == 'undefined') {
+		if (typeof context === 'undefined') {
 			context = 2;
 		}
 		// this is fairly slow... i think it's quicker than doing a word-based diff from the off, though
@@ -280,7 +278,7 @@
 
 		// pick up remaining disconnected nodes in b
 		for (i = 0; i < b.length; ++i) {
-			if (bb[i] == 1) {
+			if (bb[i] === 1) {
 				continue;
 			}
 			if (!b[i].paired) {
@@ -292,11 +290,11 @@
 		// yet included we have to add in partners of these nodes, but we don't want to add context
 		// for *those* nodes in the next pass
 		for (i = 0; i < b.length; ++i) {
-			if (bb[i] == 1) {
-				for (j = Math.max(0, i - context); j < Math.min(b.length, i + context); ++j) {
+			if (bb[i] === 1) {
+				for (j = Math.max(0, i - context); j < Math.min(b.length, i + context + 1); ++j) {
 					if (!bb[j]) {
-						// TODO: possible bug: Because this is 1, the loop treats the context line as a changed line and adds context to it as well, so every line after a change is included. The same goes for the loop below. With the default settings this is mostly hidden, because shortenDiffString() shortens long unchanged parts later. It's visible if popupDiffContextCharacters is set to a high number.
-						bb[j] = 1;
+						// Use 0.5 instead of 1, so that context lines don't get their own context.
+						bb[j] = 0.5;
 						aa[b[j].row] = 0.5;
 					}
 				}
@@ -304,10 +302,10 @@
 		}
 
 		for (i = 0; i < a.length; ++i) {
-			if (aa[i] == 1) {
-				for (j = Math.max(0, i - context); j < Math.min(a.length, i + context); ++j) {
+			if (aa[i] === 1) {
+				for (j = Math.max(0, i - context); j < Math.min(a.length, i + context + 1); ++j) {
 					if (!aa[j]) {
-						aa[j] = 1;
+						aa[j] = 0.5;
 						bb[a[j].row] = 0.5;
 					}
 				}
@@ -342,12 +340,12 @@
 
 	function stripOuterCommonLines(a, b, context) {
 		let i = 0;
-		while (i < a.length && i < b.length && a[i] == b[i]) {
+		while (i < a.length && i < b.length && a[i] === b[i]) {
 			++i;
 		}
 		let j = a.length - 1;
 		let k = b.length - 1;
-		while (j >= 0 && k >= 0 && a[j] == b[k]) {
+		while (j >= 0 && k >= 0 && a[j] === b[k]) {
 			--j;
 			--k;
 		}

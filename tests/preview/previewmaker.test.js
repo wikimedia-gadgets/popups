@@ -40,9 +40,28 @@ describe( 'previewmaker.js', () => {
 		expect( links[ 1 ].textContent ).toBe( 'link' );
 	} );
 
+	test( 'killHTML() removes references', () => {
+		const previewmaker = create( 'a<ref>1</ref>b<ref name="x/y">2</ref>c<ref name="x/y" />d<ref name="z"/>e<ref group=n >3</ref>f' );
+		previewmaker.killHTML();
+		expect( previewmaker.data ).toBe( 'abcdef' );
+	} );
+
 	test( 'editSummaryPreview() doesn\'t repeat the summary if it starts with a section', () => {
 		const html = create( '/* History */ fixed' ).editSummaryPreview();
 		expect( html.split( 'fixed' ) ).toHaveLength( 2 );
+	} );
+
+	test.each( [
+		'This is the first. ',
+		'They make music. ',
+		'This is a piano. ',
+		'This is St. Example. ',
+		'Dr. Example is here. '
+	] )( 'recognizes the end of the sentence in %j', ( sentence ) => {
+		pg.option.popupMaxPreviewSentences = 1;
+		const previewmaker = create( sentence + 'Another sentence. A third sentence.' );
+		previewmaker.firstBit();
+		expect( previewmaker.data ).toBe( sentence );
 	} );
 
 	test( 'editSummaryPreview() escapes HTML', () => {

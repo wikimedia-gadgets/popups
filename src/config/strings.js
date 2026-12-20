@@ -4,6 +4,8 @@
 	//
 	// See instructions at
 	// https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups/Translation
+	//
+	// Avoid renaming keys that are in use, because that breaks translations on other wikis.
 
 	pg.string = {
 		/////////////////////////////////////
@@ -285,7 +287,7 @@
 	};
 
 	function popupString(str) {
-		if (typeof popupStrings != 'undefined' && popupStrings && popupStrings[str]) {
+		if (typeof popupStrings !== 'undefined' && popupStrings && popupStrings[str]) {
 			return popupStrings[str];
 		}
 		if (pg.string[str]) {
@@ -295,7 +297,7 @@
 	}
 
 	function tprintf(str, subs) {
-		if (typeof subs != typeof []) {
+		if (typeof subs !== typeof []) {
 			subs = [subs];
 		}
 		return simplePrintf(popupString(str), subs);
