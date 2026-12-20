@@ -13,6 +13,7 @@
 	"Click to disambiguate this link to:",
 	"ContributionsHint",
 	"Could not find button %s. Please check the settings in your javascript file.",
+	"Could not get diff",
 	"Could not marked this edit as patrolled",
 	"Could not patrol this edit",
 	"Couldn't find an edit by %s\nin the last %s edits to\n%s",

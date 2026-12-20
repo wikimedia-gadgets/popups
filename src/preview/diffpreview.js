@@ -214,9 +214,16 @@
 					navpop.diffData.newRev.revision = revisions[i];
 				}
 			}
+			// The text is missing if the revision doesn't exist or is hidden.
+			[navpop.diffData.oldRev, navpop.diffData.newRev].forEach((rev) => {
+				if (typeof rev.revision.slots.main.content !== 'string') {
+					throw new Error('Missing text');
+				}
+			});
 		} catch (someError) {
-			// TODO: possible bug: insertDiff() still runs after this and throws an error, because the revisions are missing. The try/catch in newDownload() hides that error, so the popup has no diff and no error message.
 			errlog('Could not get diff');
+			setPopupHTML('<hr />' + popupString('Could not get diff'), 'popupPreview', navpop.idNumber);
+			return;
 		}
 
 		insertDiff(navpop);

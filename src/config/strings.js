@@ -189,6 +189,7 @@
 		// diff previews
 		/////////////////////////////////////
 		'Diff truncated for performance reasons': 'Diff truncated for performance reasons',
+		'Could not get diff': 'Could not get diff',
 		'Old revision': 'Old revision',
 		'New revision': 'New revision',
 		'Something went wrong :-(': 'Something went wrong :-(',
