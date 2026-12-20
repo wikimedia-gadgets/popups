@@ -21,6 +21,14 @@ describe( 'links.js', () => {
 		expect( popups.generalLink( { text: 'no URL' } ) ).toBeNull();
 	} );
 
+	test( 'generalLink() leaves out the onclick and title if there are none', () => {
+		const link = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: null } ) );
+		expect( link.hasAttribute( 'onclick' ) ).toBe( false );
+		expect( link.title ).toBe( '' );
+		const linkWithOnclick = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: 'Hint', onclick: 'return false;' } ) );
+		expect( linkWithOnclick.getAttribute( 'onclick' ) ).toBe( 'return false;' );
+	} );
+
 	test( 'wikiLink() creates links for page actions', () => {
 		const edit = parseHTML( popups.wikiLink( { article: new Title( 'Foo & bar' ), action: 'edit', text: 'edit' } ) );
 		expect( edit.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Foo_%26_bar&action=edit' );

@@ -444,11 +444,12 @@
 		const elem = document.createElement( 'a' );
 
 		elem.href = link.url;
-		// TODO: possible bug: The onclick attribute below is set to the text "undefined" if there is no onclick, which is the case for most links. This is harmless, but the attribute should be left out. In the same way, the tooltip would be "null" if the title is null, but I haven't found a link where that happens.
-		elem.title = link.title;
+		elem.title = link.title || '';
 		// The onclick event adds raw JS in textual form to the HTML.
 		// TODO: We should look into removing this, and/or auditing what gets sent.
-		elem.setAttribute( 'onclick', link.onclick );
+		if ( link.onclick ) {
+			elem.setAttribute( 'onclick', link.onclick );
+		}
 
 		if ( link.noPopup ) {
 			elem.setAttribute('noPopup', '1' );
