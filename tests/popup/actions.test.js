@@ -48,6 +48,14 @@ describe( 'actions.js', () => {
 		expect( popups.anchorize( wikitext, 'Missing' ) ).toBe( wikitext );
 	} );
 
+	test( 'shows the wikitext of templates with its line breaks', () => {
+		const element = parseHTML( '<div id="popupPreview21"></div>' );
+		document.body.appendChild( element );
+		popups.insertArticlePreview( { data: '{{a\n| b = \\n\n}}' }, new popups.Title( 'Template:Example' ), { idNumber: 21 } );
+		element.remove();
+		expect( element.querySelector( 'span' ).innerHTML ).toBe( '{{a<br>\n| b = \\n<br>\n}}' );
+	} );
+
 	test( 'can require a modifier key to be pressed, or to not be pressed', () => {
 		const link = parseHTML( '<a href="/wiki/Example">Example</a>' );
 		expect( popups.isCorrectModifier( link, { ctrlKey: false } ) ).toBe( true );
