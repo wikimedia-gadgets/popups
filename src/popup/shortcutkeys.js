@@ -18,14 +18,14 @@
 
 		if (popupHandleKeypress.lastPopupLinkSelected) {
 			for (i = 0; i < links.length; ++i) {
-				if (links[i] == popupHandleKeypress.lastPopupLinkSelected) {
+				if (links[i] === popupHandleKeypress.lastPopupLinkSelected) {
 					startLink = i;
 				}
 			}
 		}
 		for (j = 0; j < links.length; ++j) {
 			i = (startLink + j + 1) % links.length;
-			if (links[i].getAttribute('popupkey') == letter) {
+			if (links[i].getAttribute('popupkey') === letter) {
 				if (evt && evt.preventDefault) {
 					evt.preventDefault();
 				}
@@ -43,7 +43,7 @@
 	}
 
 	function addPopupShortcuts() {
-		if (document.onkeypress != popupHandleKeypress) {
+		if (document.onkeypress !== popupHandleKeypress) {
 			document.oldPopupOnkeypress = document.onkeypress;
 		}
 		document.onkeypress = popupHandleKeypress;
@@ -54,7 +54,7 @@
 		popupHandleKeypress.lastPopupLinkSelected = null;
 		document.removeEventListener('keydown', popupHandleEscape);
 		try {
-			if (document.oldPopupOnkeypress && document.oldPopupOnkeypress == popupHandleKeypress) {
+			if (document.oldPopupOnkeypress && document.oldPopupOnkeypress === popupHandleKeypress) {
 				// panic
 				document.onkeypress = null; //function () {};
 				return;
@@ -80,7 +80,7 @@
 			return html;
 		}
 		const ret = addLinkProperty(html, 'popupkey="' + key + '"');
-		if (key == ' ') {
+		if (key === ' ') {
 			key = popupString('spacebar');
 		}
 		return ret.replace(/^(.*?)(title=")(.*?)(".*)$/i, '$1$2$3 [' + key + ']$4');
