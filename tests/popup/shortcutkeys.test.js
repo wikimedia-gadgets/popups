@@ -41,4 +41,16 @@ describe( 'shortcutkeys.js', () => {
 		popups.rmPopupShortcuts();
 		expect( document.onkeypress ).toBe( original );
 	} );
+
+	test( 'closes the popup when the Escape key is pressed', () => {
+		const navpopup = new popups.Navpopup();
+		popups.registerHooks( navpopup );
+		pg.current.link = { navpopup };
+		navpopup.unhide();
+		document.dispatchEvent( new window.KeyboardEvent( 'keydown', { key: 'a' } ) );
+		expect( navpopup.isVisible() ).toBe( true );
+		document.dispatchEvent( new window.KeyboardEvent( 'keydown', { key: 'Escape' } ) );
+		expect( navpopup.isVisible() ).toBe( false );
+		expect( pg.current.link ).toBeNull();
+	} );
 } );
