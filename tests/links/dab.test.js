@@ -18,6 +18,12 @@ describe( 'dab.js', () => {
 		expect( links.map( getText ) ).toEqual( [ 'Mercury (element)', 'Mercury (planet)', 'wiktionary:Mercury', 'remove this link' ] );
 	} );
 
+	test( 'only leaves out images and categories, not articles with similar titles', () => {
+		const wikitext = '* [[Category theory]]\n* [[Imagery]]\n[[Image:Example.png]]\n[[Category:Example]]';
+		const links = popups.listLinks( wikitext, new popups.Title( 'Example' ), 'Example' );
+		expect( links.map( getText ) ).toEqual( [ 'Category theory', 'Imagery', 'wiktionary:Example', 'remove this link' ] );
+	} );
+
 	test( 'creates a link that replaces the link to the disambiguation page', () => {
 		const link = parseHTML( popups.retargetDab( 'Mercury (planet)', 'Mercury', 'Mercury', 'Example' ) );
 		const url = new URL( link.href );

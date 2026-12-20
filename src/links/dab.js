@@ -28,8 +28,7 @@
 		const splitted = wikitext.split(reg);
 		// ^[a-z]+ should match interwiki links, hopefully (case-insensitive)
 		// and ^[a-z]* should match those and [[:Category...]] style links too
-		// TODO: possible bug: This also leaves out articles whose titles start with "Image" or "Category", such as "Category theory" and "Imagery".
-		const omitRegex = /^[a-z]*:|^[Ss]pecial:|^[Ii]mage|^[Cc]ategory/;
+		const omitRegex = /^[a-z]*:|^[Ss]pecial:|^[Ii]mage:|^[Cc]ategory:/;
 		const friendlyCurrentArticleName = oldTarget.toString();
 		const wikPos = getValueOf('popupDabWiktionary');
 
