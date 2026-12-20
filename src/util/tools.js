@@ -191,8 +191,7 @@
 	function mapObject(f, o) {
 		const ret = {};
 		for (const i in o) {
-			// TODO: possible bug: This should probably be ret[i]. Every result is saved under the same key, "[object Object]". This never runs, because map() is only called with arrays, so mapObject() could also be removed.
-			ret[o] = f(o[i]);
+			ret[i] = f(o[i]);
 		}
 		return ret;
 	}
