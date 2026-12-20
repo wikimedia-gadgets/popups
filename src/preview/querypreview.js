@@ -662,7 +662,7 @@
 			const globaluserinfo = queryobj.globaluserinfo;
 			// TODO: possible bug: With formatversion=2, invalid and missing are true instead of '', so these messages are never shown.
 			if (user.invalid === '') {
-				ret.push(popupString('Invalid user'));
+				ret.push(popupString('Invalid or IP user'));
 			} else if (user.missing === '') {
 				ret.push(popupString('Not a registered username'));
 			}
