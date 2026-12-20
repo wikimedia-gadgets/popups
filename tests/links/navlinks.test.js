@@ -36,6 +36,20 @@ describe( 'navlinks.js', () => {
 		expect( getHref( 'lastEdit', 'Foo' ) ).toBe( base + 'Foo&diff=cur&oldid=prev' );
 	} );
 
+	test( 'only creates a thank link if the revision ID is known', () => {
+		const getThankLink = ( query ) => {
+			const params = popups.parseParams( 'https://en.wikipedia.org/w/index.php?title=Foo&' + query );
+			const link = parseHTML( popups.navlinkStringToHTML( '<<thank|send thanks>>', new Title( 'Foo' ), params ) ).querySelector( 'a' );
+			return link && link.getAttribute( 'href' );
+		};
+		const base = 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/';
+		expect( getThankLink( 'diff=456&oldid=123' ) ).toBe( base + '456' );
+		expect( getThankLink( 'diff=prev&oldid=123' ) ).toBe( base + '123' );
+		expect( getThankLink( 'diff=456' ) ).toBe( base + '456' );
+		expect( getThankLink( 'diff=cur&oldid=prev' ) ).toBeNull();
+		expect( getThankLink( 'diff=cur&oldid=123' ) ).toBeNull();
+	} );
+
 	test( 'turns menu tags into lists', () => {
 		const menu = parseHTML( popups.navlinkStringToHTML( '<menu><<edit>><menurow><<history>>|<<talk>></menurow></menu>', new Title( 'Foo' ), {} ) );
 		expect( menu.className ).toBe( 'popup_menu' );
