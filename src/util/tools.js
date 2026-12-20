@@ -47,7 +47,7 @@
 	}
 
 	function upcaseFirst(str) {
-		if (typeof str != typeof '' || str === '') {
+		if (typeof str !== typeof '' || str === '') {
 			return '';
 		}
 		return str.charAt(0).toUpperCase() + str.slice(1);
@@ -59,7 +59,7 @@
 		}
 		const len = arr.length;
 		for (let i = 0; i < len; ++i) {
-			if (arr[i] == foo) {
+			if (arr[i] === foo) {
 				return i;
 			}
 		}
@@ -69,7 +69,7 @@
 	/* eslint-disable no-unused-vars */
 	function nextOne(array, value) {
 		// NB if the array has two consecutive entries equal
-		//	then this will loop on successive calls
+		//  then this will loop on successive calls
 		const i = findInArray(array, value);
 		if (i < 0) {
 			return null;
@@ -116,7 +116,7 @@
 				break;
 			}
 			const cmd = s.shift();
-			if (cmd == '%s') {
+			if (cmd === '%s') {
 				if (i < subs.length) {
 					ret.push(subs[i]);
 				} else {

@@ -71,7 +71,7 @@
 
 		//  We need to split the strings o and n first, and entify() the parts
 		//  individually, so that the HTML entities are never cut apart. (AxelBoldt)
-		let out, i;
+		let i;
 		const oSplitted = o.split(splitRe);
 		const nSplitted = n.split(splitRe);
 		for (i = 0; i < oSplitted.length; ++i) {
@@ -81,7 +81,7 @@
 			nSplitted[i] = entify(nSplitted[i]);
 		}
 
-		out = diff(oSplitted, nSplitted);
+		const out = diff(oSplitted, nSplitted);
 		let str = '';
 		let acc = []; // accumulator for prettier output
 
@@ -176,7 +176,7 @@
 		// pass 3: pair unique new rows and matching unique old rows
 		let i;
 		for (i in ns) {
-			if (ns[i].length == 1 && os[i] && os[i].length == 1) {
+			if (ns[i].length === 1 && os[i] && os[i].length === 1) {
 				n[ns[i][0]] = { text: n[ns[i][0]], row: os[i][0], paired: true };
 				o[os[i][0]] = { text: o[os[i][0]], row: ns[i][0], paired: true };
 			}
@@ -189,7 +189,7 @@
 				!n[i + 1].paired &&
 				(n[i].row + 1) < o.length &&
 				!o[n[i].row + 1].paired &&
-				n[i + 1] == o[n[i].row + 1]
+				n[i + 1] === o[n[i].row + 1]
 			) {
 				n[i + 1] = { text: n[i + 1], row: n[i].row + 1, paired: true };
 				o[n[i].row + 1] = { text: o[n[i].row + 1], row: i + 1, paired: true };
@@ -203,7 +203,7 @@
 				!n[i - 1].paired &&
 				n[i].row > 0 &&
 				!o[n[i].row - 1].paired &&
-				n[i - 1] == o[n[i].row - 1]
+				n[i - 1] === o[n[i].row - 1]
 			) {
 				n[i - 1] = { text: n[i - 1], row: n[i].row - 1, paired: true };
 				o[n[i].row - 1] = { text: o[n[i].row - 1], row: i - 1, paired: true };

@@ -35,6 +35,12 @@ describe( 'links.js', () => {
 		expect( popups.specialLink( { article: new Title( 'Foo' ) } ) ).toBeNull();
 	} );
 
+	test( 'changeLinkTargetLink() accepts titles that contain a percent sign', () => {
+		const link = parseHTML( popups.changeLinkTargetLink( { oldTarget: '50% foo', newTarget: '50% bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' } ) );
+		const command = new URL( link.href ).searchParams.get( 'autoedit' );
+		expect( popups.execCmds( 'See [[50% foo]].', popups.parseCmd( command ) ) ).toBe( 'See [[50% bar|50% foo]].' );
+	} );
+
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
 		mw.config.set( 'wgUserName', 'Me' );
 		FakeXHR.requests = [];
@@ -49,12 +55,12 @@ describe( 'links.js', () => {
 		expect( info.myLastEdit ).toMatchObject( { index: 3, oldid: 1 } );
 	} );
 
-	test( 'modifyWatchlist() watches a page and shows a notification', () => {
+	test( 'modifyWatchlist() watches a page and shows a notification', async () => {
 		pg.api.client.postWithToken = jest.fn( () => $.Deferred().resolve().promise() );
 		pg.api.client.loadMessagesIfMissing = jest.fn( () => $.Deferred().resolve().promise() );
 		mw.notify = jest.fn();
 		mw.messages.set( 'addedwatchtext', '$1 was added to your watchlist' );
-		pg.fn.modifyWatchlist( 'Foo', 'watch' );
+		await pg.fn.modifyWatchlist( 'Foo', 'watch' );
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'watch', expect.objectContaining( { action: 'watch', titles: 'Foo' } ) );
 		expect( mw.notify.mock.calls[ 0 ][ 0 ].text() ).toBe( 'Foo was added to your watchlist' );
 	} );

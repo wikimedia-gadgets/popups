@@ -5,11 +5,11 @@
 	// Schematic for a getWiki call
 	//
 	//             getPageWithCaching
-	//					|
-	//	   false		|		  true
+	//                  |
+	//     false        |         true
 	// getPage<-[findPictureInCache]->-onComplete(a fake download)
 	//   \.
-	//	 (async)->addPageToCache(download)->-onComplete(download)
+	//   (async)->addPageToCache(download)->-onComplete(download)
 
 	// check cache to see if page exists
 
@@ -48,7 +48,7 @@
 
 	function findInPageCache(url) {
 		for (let i = 0; i < pg.cache.pages.length; ++i) {
-			if (url == pg.cache.pages[i].url) {
+			if (url === pg.cache.pages[i].url) {
 				return i;
 			}
 		}

@@ -127,10 +127,9 @@
 			if (e.pageX) {
 				x = e.pageX;
 				y = e.pageY;
-			} else if (typeof e.clientX != 'undefined') {
-				let left,
-					top,
-					docElt = document.documentElement;
+			} else if (typeof e.clientX !== 'undefined') {
+				let left, top;
+				const docElt = document.documentElement;
 
 				if (docElt) {
 					left = docElt.scrollLeft;
@@ -165,7 +164,7 @@
 			this.dirty = false;
 			return;
 		}
-		if (typeof this.lastHookX != 'number') {
+		if (typeof this.lastHookX !== 'number') {
 			this.lastHookX = -100;
 			this.lastHookY = -100;
 		}
@@ -232,7 +231,7 @@
 	 * Creates a new Navpopup.
 	 * Gets a UID for the popup and
 	 *
-	 * @param init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
+	 * @param {Object} init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
 	 * @constructor
 	 * @class The Navpopup class. This generates popup hints, and does some management of them.
 	 */
@@ -338,9 +337,9 @@
 		this.mainDiv = null;
 		this.createMainDiv();
 
-		//	if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
-		//		this.makeDraggable(true);
-		//	}
+		//  if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
+		//      this.makeDraggable(true);
+		//  }
 	}
 
 	/**
@@ -370,13 +369,13 @@
 	 */
 	Navpopup.prototype.reposition = function (x, y, noLimitHor) {
 		log('reposition(' + x + ',' + y + ',' + noLimitHor + ')');
-		if (typeof x != 'undefined' && x !== null) {
+		if (typeof x !== 'undefined' && x !== null) {
 			this.left = x;
 		}
-		if (typeof y != 'undefined' && y !== null) {
+		if (typeof y !== 'undefined' && y !== null) {
 			this.top = y;
 		}
-		if (typeof this.left != 'undefined' && typeof this.top != 'undefined') {
+		if (typeof this.left !== 'undefined' && typeof this.top !== 'undefined') {
 			this.mainDiv.style.left = this.left + 'px';
 			this.mainDiv.style.top = this.top + 'px';
 		}
@@ -402,10 +401,10 @@
 		const w = this.width;
 		const cWidth = document.body.clientWidth;
 
-		//	log('limitHorizontalPosition: x='+x+
-		//			', this.left=' + this.left +
-		//			', this.width=' + this.width +
-		//			', cWidth=' + cWidth);
+		//  log('limitHorizontalPosition: x='+x+
+		//          ', this.left=' + this.left +
+		//          ', this.width=' + this.width +
+		//          ', cWidth=' + cWidth);
 
 		if (
 			(x + w) >= cWidth ||
@@ -499,11 +498,11 @@
 		const savedThis = this;
 		const stableShow = function () {
 			log('stableShow called');
-			let newX = Navpopup.tracker.x,
+			const newX = Navpopup.tracker.x,
 				newY = Navpopup.tracker.y;
-			let dx = savedThis.stableX - newX,
+			const dx = savedThis.stableX - newX,
 				dy = savedThis.stableY - newY;
-			let fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
+			const fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
 			if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
 				log('mouse is stable');
 				clearInterval(savedThis.showSoonStableTimer);
@@ -548,7 +547,7 @@
 		const keyHooks = this.hooks[key];
 		const len = keyHooks.length;
 		for (let i = 0; i < len; ++i) {
-			if (keyHooks[i] && keyHooks[i].when == when) {
+			if (keyHooks[i] && keyHooks[i].when === when) {
 				if (keyHooks[i].hook.apply(this, [])) {
 					// remove the hook
 					if (keyHooks[i].hookId) {
@@ -676,7 +675,7 @@
 	Navpopup.prototype.hide = function () {
 		this.runHooks('hide', 'before');
 		this.abortDownloads();
-		if (typeof this.visible != 'undefined' && this.visible) {
+		if (typeof this.visible !== 'undefined' && this.visible) {
 			this.mainDiv.style.display = 'none';
 			this.visible = false;
 		}
@@ -691,7 +690,7 @@
 	 */
 	Navpopup.prototype.unhide = function () {
 		this.runHooks('unhide', 'before');
-		if (typeof this.visible != 'undefined' && !this.visible) {
+		if (typeof this.visible !== 'undefined' && !this.visible) {
 			this.mainDiv.style.display = 'inline';
 			this.visible = true;
 		}

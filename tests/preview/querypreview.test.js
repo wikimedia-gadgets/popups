@@ -45,10 +45,23 @@ describe( 'querypreview.js', () => {
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {
-			users: [ { name: 'Example', groups: [ '*', 'user', 'sysop' ], gender: 'female', editcount: 42, registration: '2020-05-06T00:00:00Z', blockedby: 'Admin' } ],
+			users: [ { name: 'Example', groups: [ '*', 'user', 'sysop' ], gender: 'female', editcount: 42, registration: '2020-05-06T00:00:00Z', blockedby: 'Admin', blockpartial: false } ],
 			usercontribs: [ { timestamp: '2024-01-02T00:00:00Z' } ]
 		} } ) );
 		expect( parse( html ).textContent ).toBe( 'BLOCKED, she/her · administrator, 42 edits since: 2020-05-06, last edit on 2024-01-02' );
+	} );
+
+	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Multiblocks_are_not_shown_properly
+	test.each( [
+		[ 'no blocks', {}, '' ],
+		[ 'one sitewide block', { blockedby: 'Admin', blockpartial: false }, 'BLOCKED' ],
+		[ 'one partial block', { blockedby: 'Admin', blockpartial: true }, 'Partially blocked' ],
+		// The API leaves blockedby empty if there are multiple blocks.
+		[ 'multiple blocks', { blockedby: '', blockpartial: false, blockcomponents: [ { blockedby: 'Admin', blockpartial: true }, { blockedby: 'Admin 2', blockpartial: false } ] }, 'BLOCKED (multiple blocks)' ],
+		[ 'multiple partial blocks', { blockedby: '', blockpartial: true, blockcomponents: [ { blockedby: 'Admin', blockpartial: true }, { blockedby: 'Admin 2', blockpartial: true } ] }, 'Partially blocked (multiple blocks)' ]
+	] )( 'shows the block status of a user with %s', ( name, blockInfo, expected ) => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...blockInfo } ] } } ) );
+		expect( parse( html ).textContent ).toBe( expected );
 	} );
 
 	test( 'lists the members of a category in alphabetical order', () => {

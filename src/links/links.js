@@ -3,7 +3,7 @@
 	/////////////////////
 
 	// titledDiffLink --> titledWikiLink --> generalLink
-	// wikiLink	   --> titledWikiLink --> generalLink
+	// wikiLink    --> titledWikiLink --> generalLink
 	// editCounterLink --> generalLink
 
 	// TODO Make these functions return Element objects, not just raw HTML strings.
@@ -25,11 +25,11 @@
 	function wikiLink(l) {
 		//{article:article, action:action, text:text, oldid, newid}) {
 		if (
-			!(typeof l.article == typeof {} && typeof l.action == typeof '' && typeof l.text == typeof '')
+			!(typeof l.article === typeof {} && typeof l.action === typeof '' && typeof l.text === typeof '')
 		) {
 			return null;
 		}
-		if (typeof l.oldid == 'undefined') {
+		if (typeof l.oldid === 'undefined') {
 			l.oldid = null;
 		}
 		const savedOldid = l.oldid;
@@ -45,7 +45,7 @@
 				hint = popupString('newSectionHint');
 				break;
 			case 'edit&undo=':
-				if (l.diff && l.diff != 'prev' && savedOldid) {
+				if (l.diff && l.diff !== 'prev' && savedOldid) {
 					l.action += l.diff + '&undoafter=' + savedOldid;
 				} else if (savedOldid) {
 					l.action += savedOldid;
@@ -64,7 +64,7 @@
 					popupString('autoedit_version') +
 					'&autosummary=' +
 					revertSummary(l.oldid, p.diff);
-				if (p.diff == 'prev') {
+				if (p.diff === 'prev') {
 					l.action += '&direction=prev';
 					revisionString = tprintf('the revision prior to revision %s of %s', oldidData);
 				}
@@ -117,7 +117,7 @@
 
 	function revertSummary(oldid, diff) {
 		let ret = '';
-		if (diff == 'prev') {
+		if (diff === 'prev') {
 			ret = getValueOf('popupQueriedRevertToPreviousSummary');
 		} else {
 			ret = getValueOf('popupQueriedRevertSummary');
@@ -132,7 +132,7 @@
 
 		// article and action are mandatory args
 
-		if (typeof l.article == 'undefined' || typeof l.action == 'undefined') {
+		if (typeof l.article === 'undefined' || typeof l.action === 'undefined') {
 			errlog('got undefined article or action in titledWikiLink');
 			return null;
 		}
@@ -140,29 +140,29 @@
 		const base = pg.wiki.titlebase + l.article.urlString();
 		let url = base;
 
-		if (typeof l.actionName == 'undefined' || !l.actionName) {
+		if (typeof l.actionName === 'undefined' || !l.actionName) {
 			l.actionName = 'action';
 		}
 
 		// no need to add &action=view, and this confuses anchors
-		if (l.action != 'view') {
+		if (l.action !== 'view') {
 			url = base + '&' + l.actionName + '=' + l.action;
 		}
 
-		if (typeof l.oldid != 'undefined' && l.oldid) {
+		if (typeof l.oldid !== 'undefined' && l.oldid) {
 			url += '&oldid=' + l.oldid;
 		}
 
 		let cssClass = pg.misc.defaultNavlinkClassname;
-		if (typeof l.className != 'undefined' && l.className) {
+		if (typeof l.className !== 'undefined' && l.className) {
 			cssClass = l.className;
 		}
 
 		return generalNavLink({
 			url: url,
 			newWin: l.newWin,
-			title: typeof l.title != 'undefined' ? l.title : null,
-			text: typeof l.text != 'undefined' ? l.text : null,
+			title: typeof l.title !== 'undefined' ? l.title : null,
+			text: typeof l.text !== 'undefined' ? l.text : null,
 			className: cssClass,
 			noPopup: l.noPopup,
 			onclick: l.onclick
@@ -302,10 +302,10 @@
 		} else {
 			messageName = action === 'watch' ? 'addedwatchtext' : 'removedwatchtext';
 		}
-		$.when(
+		return $.when(
 			getMwApi().postWithToken('watch', reqData),
 			getMwApi().loadMessagesIfMissing([messageName])
-		).done(() => {
+		).then(() => {
 			mw.notify(mw.message(messageName, title).parseDom());
 		});
 	};
@@ -365,7 +365,7 @@
 
 	function specialLink(l) {
 		// properties: article, specialpage, text, sep
-		if (typeof l.specialpage == 'undefined' || !l.specialpage) {
+		if (typeof l.specialpage === 'undefined' || !l.specialpage) {
 			return null;
 		}
 		const base =
@@ -373,11 +373,11 @@
 			mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] +
 			':' +
 			l.specialpage;
-		if (typeof l.sep == 'undefined' || l.sep === null) {
+		if (typeof l.sep === 'undefined' || l.sep === null) {
 			l.sep = '&target=';
 		}
 		let article = l.article.urlString({
-			keepSpaces: l.specialpage == 'Search'
+			keepSpaces: l.specialpage === 'Search'
 		});
 		let hint = popupString(l.specialpage + 'Hint');
 		switch (l.specialpage) {
@@ -437,7 +437,7 @@
 	 * @return {string|null} null if no url is given
 	 */
 	function generalLink(link) {
-		if (typeof link.url == 'undefined') {
+		if (typeof link.url === 'undefined') {
 			return null;
 		}
 
@@ -455,7 +455,7 @@
 		}
 
 		let newWin;
-		if (typeof link.newWin == 'undefined' || link.newWin === null) {
+		if (typeof link.newWin === 'undefined' || link.newWin === null) {
 			newWin = getValueOf('popupNewWindows');
 		} else {
 			newWin = link.newWin;
@@ -487,8 +487,8 @@
 		if (x.newTarget) {
 			log('changeLinkTargetLink: newTarget=' + x.newTarget);
 		}
-		// TODO: possible bug: decodeURIComponent() throws an error if the title contains a percent sign, such as "50% foo". This is currently hidden by the bug in Title.prototype.decodeNasties(), which leaves the title encoded as "50%25 foo". That means there is no error, but the link isn't found in the wikitext, so nothing is changed. Fixing decodeNasties() will probably make this line start throwing errors, so fix both together.
-		if (x.oldTarget !== decodeURIComponent(x.oldTarget)) {
+		// A percent sign by itself is fine, for example in "50% foo".
+		if (/%[0-9A-Fa-f]{2}/.test(x.oldTarget)) {
 			log('This might be an input problem: ' + x.oldTarget);
 		}
 
@@ -561,7 +561,7 @@
 		if (getValueOf('popupAppendRedirNavLinks') && getValueOf('popupNavLinks')) {
 			ret += '<hr />';
 
-			if (getValueOf('popupFixRedirs') && typeof autoEdit != 'undefined' && autoEdit) {
+			if (getValueOf('popupFixRedirs') && typeof autoEdit !== 'undefined' && autoEdit) {
 				ret += popupString('Redirects to: (Fix ');
 				log('redirLink: newTarget=' + redirMatch);
 				ret += addPopupShortcut(
@@ -647,7 +647,7 @@
 	}
 
 	function saneLinkCheck(l) {
-		if (typeof l.article != typeof {} || typeof l.text != typeof '') {
+		if (typeof l.article !== typeof {} || typeof l.text !== typeof '') {
 			return false;
 		}
 		return true;
@@ -804,14 +804,14 @@
 		histInfo.userName = userName;
 
 		for (let i = 0; i < edits.length; ++i) {
-			if (typeof histInfo.myLastEdit === 'undefined' && userName && edits[i].editor == userName) {
+			if (typeof histInfo.myLastEdit === 'undefined' && userName && edits[i].editor === userName) {
 				histInfo.myLastEdit = {
 					index: i,
 					oldid: edits[i].oldid,
 					previd: i === 0 ? null : edits[i - 1].oldid
 				};
 			}
-			if (typeof histInfo.firstNewEditor === 'undefined' && edits[i].editor != edits[0].editor) {
+			if (typeof histInfo.firstNewEditor === 'undefined' && edits[i].editor !== edits[0].editor) {
 				histInfo.firstNewEditor = {
 					index: i,
 					oldid: edits[i].oldid,

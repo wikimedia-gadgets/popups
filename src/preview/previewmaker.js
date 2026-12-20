@@ -101,7 +101,7 @@
 		let depth = 1;
 		while (txt.length > 0) {
 			let removal = 0;
-			if (depth == 1 && cl.test(txt)) {
+			if (depth === 1 && cl.test(txt)) {
 				depth--;
 				removal = cl.exec(txt)[0].length;
 			} else if (depth > 1 && sc.test(txt)) {
@@ -187,7 +187,7 @@
 	Previewmaker.prototype.killImages = function () {
 		const forbiddenNamespaceAliases = [];
 		Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
-			if (_namespaceId != pg.nsImageId && _namespaceId != pg.nsCategoryId) {
+			if (_namespaceId !== pg.nsImageId && _namespaceId !== pg.nsCategoryId) {
 				return;
 			}
 			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); //todo: escape regexp fragments!
@@ -318,7 +318,7 @@
 					if (j < i) {
 						a[j] = strs[j];
 					}
-					if (j == i) {
+					if (j === i) {
 						a[i] = strs[i] + strs[i + 1] + strs[i + 2];
 					}
 					if (j > i + 2) {
@@ -355,8 +355,8 @@
 	 */
 	Previewmaker.prototype.makePreview = function () {
 		if (
-			this.owner.article.namespaceId() != pg.nsTemplateId &&
-			this.owner.article.namespaceId() != pg.nsImageId
+			this.owner.article.namespaceId() !== pg.nsTemplateId &&
+			this.owner.article.namespaceId() !== pg.nsImageId
 		) {
 			this.killComments();
 			this.killDivs();
@@ -428,9 +428,7 @@
 		const reAes = /\/\* *(.*?) *\*\//g; //match the first section marker
 		reAes.lastIndex = 0; //reset regex
 
-		let match;
-
-		match = reAes.exec(this.data);
+		const match = reAes.exec(this.data);
 		if (match) {
 			//we have a section link. Split it, process it, combine it.
 			// TODO: possible bug: This assumes that there is a space before the section marker. If there isn't, the last character of the prefix is lost.
@@ -462,96 +460,6 @@
 		//else there's no section link, htmlify the whole thing.
 		return this.esWiki2HtmlPart(this.data);
 	};
-
-	/** Test function for debugging preview problems one step at a time. */
-	/*eslint-disable */
-	function previewSteps(txt) {
-		try {
-			txt = txt || document.editform.wpTextbox1.value;
-		} catch (err) {
-			if (pg.cache.pages.length > 0) {
-				txt = pg.cache.pages[pg.cache.pages.length - 1].data;
-			} else {
-				alert('provide text or use an edit page');
-			}
-		}
-		txt = txt.slice(0, 10000);
-		var base = pg.wiki.articlebase + Title.fromURL(document.location.href).urlString();
-		var p = new Previewmaker(txt, base, pg.current.link.navpopup);
-		// TODO: possible bug: This isn't a method, so this.owner is undefined. It should probably be p.owner. Nothing calls previewSteps(), so it could also be removed.
-		if (this.owner.article.namespaceId() != pg.nsTemplateId) {
-			p.killComments();
-			if (!confirm('done killComments(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killDivs();
-			if (!confirm('done killDivs(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killGalleries();
-			if (!confirm('done killGalleries(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killBoxTemplates();
-			if (!confirm('done killBoxTemplates(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-
-			if (getValueOf('popupPreviewKillTemplates')) {
-				p.killTemplates();
-				if (!confirm('done killTemplates(). Continue?\n---\n' + p.data)) {
-					return;
-				}
-			} else {
-				p.killMultilineTemplates();
-				if (!confirm('done killMultilineTemplates(). Continue?\n---\n' + p.data)) {
-					return;
-				}
-			}
-
-			p.killTables();
-			if (!confirm('done killTables(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killImages();
-			if (!confirm('done killImages(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killHTML();
-			if (!confirm('done killHTML(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killChunks();
-			if (!confirm('done killChunks(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.mopup();
-			if (!confirm('done mopup(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-
-			p.firstBit();
-			if (!confirm('done firstBit(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killBadWhitespace();
-			if (!confirm('done killBadWhitespace(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-		}
-
-		p.html = wiki2html(p.data, base); // needs livepreview
-		p.fixHTML();
-		if (!confirm('done fixHTML(). Continue?\n---\n' + p.html)) {
-			return;
-		}
-		p.stripLongTemplates();
-		if (!confirm('done stripLongTemplates(). Continue?\n---\n' + p.html)) {
-			return;
-		}
-		alert('finished preview - end result follows.\n---\n' + p.html);
-	}
-	/*eslint-enable */
 
 	/**
 	 * Works around livepreview bugs.
@@ -588,7 +496,7 @@
 	 */
 	Previewmaker.prototype.showPreview = function () {
 		this.makePreview();
-		if (typeof this.html != typeof '') {
+		if (typeof this.html !== typeof '') {
 			return;
 		}
 		if (/^\s*$/.test(this.html)) {

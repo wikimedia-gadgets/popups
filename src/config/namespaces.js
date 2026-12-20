@@ -76,7 +76,7 @@
 	function nsRe(namespaceId) {
 		const imageNamespaceVariants = [];
 		Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
-			if (_namespaceId != namespaceId) {
+			if (_namespaceId !== namespaceId) {
 				return;
 			}
 			_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);

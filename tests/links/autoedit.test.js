@@ -1,6 +1,6 @@
 'use strict';
 
-const { createEditForm, loadPopups } = require( '../helper.js' );
+const { createEditForm, loadPopups, parseHTML } = require( '../helper.js' );
 
 describe( 'autoedit.js', () => {
 	let popups;
@@ -42,5 +42,20 @@ describe( 'autoedit.js', () => {
 		const response = { query: { pages: [ { revisions: [ { revid: 123, timestamp: '2024-01-02T03:04:05Z', user: 'Example' } ] } ] } };
 		expect( popups.getRvSummary( 'Revert to revision $1 dated $2 by $3', JSON.stringify( response ) ) ).toBe( 'Revert to revision 123 dated 2024-01-02 03:04:05 by Example' );
 		expect( popups.getRvSummary( 'Revert to revision $1', '{}' ) ).toBe( false );
+	} );
+
+	test( 'bannerMessage() shows a message above the page heading', () => {
+		const page = parseHTML( '<div><h1>Heading</h1></div>' );
+		document.body.appendChild( page );
+		popups.bannerMessage( 'Some message' );
+		page.remove();
+		const message = page.firstElementChild.firstElementChild;
+		expect( message.outerHTML ).toBe( '<b style="font-size: large">Some message</b>' );
+		expect( page.lastElementChild.tagName ).toBe( 'H1' );
+	} );
+
+	test( "bannerMessage() doesn't throw an error on pages without a heading", () => {
+		expect( document.querySelector( 'h1' ) ).toBeNull();
+		expect( () => popups.bannerMessage( 'Some message' ) ).not.toThrow();
 	} );
 } );

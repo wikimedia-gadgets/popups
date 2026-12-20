@@ -48,13 +48,13 @@
 	 * @private
 	 */
 	Drag.prototype.fixE = function (e) {
-		if (typeof e == 'undefined') {
+		if (typeof e === 'undefined') {
 			e = window.event;
 		}
-		if (typeof e.layerX == 'undefined') {
+		if (typeof e.layerX === 'undefined') {
 			e.layerX = e.offsetX;
 		}
-		if (typeof e.layerY == 'undefined') {
+		if (typeof e.layerY === 'undefined') {
 			e.layerY = e.offsetY;
 		}
 		return e;
@@ -137,10 +137,9 @@
 		const ex = e.clientX;
 		const y = parseInt(o.vmode ? o.root.style.top : o.root.style.bottom, 10);
 		const x = parseInt(o.hmode ? o.root.style.left : o.root.style.right, 10);
-		let nx, ny;
 
-		nx = x + (ex - o.lastMouseX) * (o.hmode ? 1 : -1);
-		ny = y + (ey - o.lastMouseY) * (o.vmode ? 1 : -1);
+		const nx = x + (ex - o.lastMouseX) * (o.hmode ? 1 : -1);
+		const ny = y + (ey - o.lastMouseY) * (o.vmode ? 1 : -1);
 
 		this.obj.root.style[o.hmode ? 'left' : 'right'] = nx + 'px';
 		this.obj.root.style[o.vmode ? 'top' : 'bottom'] = ny + 'px';

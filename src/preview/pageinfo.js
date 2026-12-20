@@ -4,18 +4,18 @@
 
 	function popupFilterCountLinks(data) {
 		const num = countLinks(data);
-		return String(num) + '&nbsp;' + (num != 1 ? popupString('wikiLinks') : popupString('wikiLink'));
+		return String(num) + '&nbsp;' + (num !== 1 ? popupString('wikiLinks') : popupString('wikiLink'));
 	}
 
 	function popupFilterCountImages(data) {
 		const num = countImages(data);
-		return String(num) + '&nbsp;' + (num != 1 ? popupString('images') : popupString('image'));
+		return String(num) + '&nbsp;' + (num !== 1 ? popupString('images') : popupString('image'));
 	}
 
 	function popupFilterCountCategories(data) {
 		const num = countCategories(data);
 		return (
-			String(num) + '&nbsp;' + (num != 1 ? popupString('categories') : popupString('category'))
+			String(num) + '&nbsp;' + (num !== 1 ? popupString('categories') : popupString('category'))
 		);
 	}
 
@@ -40,8 +40,8 @@
 
 	function formatAge(age) {
 		// coerce into a number
-		let a = 0 + age,
-			aa = a;
+		let a = 0 + age;
+		const aa = a;
 
 		const seclen = 1000;
 		const minlen = 60 * seclen;
@@ -90,22 +90,21 @@
 	}
 
 	function addunit(num, str) {
-		return String(num) + ' ' + (num != 1 ? popupString(str + 's') : popupString(str));
+		return String(num) + ' ' + (num !== 1 ? popupString(str + 's') : popupString(str));
 	}
 
 	function runPopupFilters(list, data, download) {
 		const ret = [];
-		for (let i = 0; i < list.length; ++i) {
-			if (list[i]) {
-				if (typeof list[i] === 'string' ) {
-					list[i] = pg.fn[list[i]];
+		for (const item of list) {
+			// Users can also set filters by name, such as 'popupFilterPageSize'.
+			const filter = typeof item === 'string' ? pg.fn[item] : item;
+			if (typeof filter === 'function') {
+				const s = filter(data, download, download.owner.article);
+				if (s) {
+					ret.push(s);
 				}
-				if (typeof list[i] === 'function') {
-					const s = list[i](data, download, download.owner.article);
-					if (s) {
-						ret.push(s);
-					}
-				}
+			} else if (item) {
+				mw.log.warn('Navigation popups: unknown filter in popupFilters or extraPopupFilters: ' + item);
 			}
 		}
 		return ret;
