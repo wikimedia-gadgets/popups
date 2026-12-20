@@ -164,7 +164,6 @@
 		Redirects: 'Redirects', // as in Redirects to ...
 		' to ': ' to ', // as in Redirects to ...
 		'Bypass redirect': 'Bypass redirect',
-		'Fix this redirect': 'Fix this redirect',
 		// %s and %s are the links "target" and "target & label"
 		'Redirects to: (Fix %s or %s)': 'Redirects to: (Fix %s or %s)',
 		target: 'target', // as in Redirects to: (Fix target or target & label)
