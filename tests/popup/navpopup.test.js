@@ -79,4 +79,17 @@ describe( 'navpopup.js', () => {
 		tracker.track( { pageX: 50, pageY: 60 } );
 		expect( hook.mock.calls ).toEqual( [ [ 10, 20 ], [ 30, 40 ] ] );
 	} );
+
+	test( 'Mousetracker runs hooks if the mouse moves horizontally or vertically', () => {
+		const tracker = new Mousetracker();
+		const hook = jest.fn();
+		tracker.setPosition( 0, 0 );
+		tracker.addHook( hook );
+		tracker.setPosition( 10, 10 );
+		tracker.setPosition( 10, 30 );
+		tracker.setPosition( 30, 30 );
+		// Too small
+		tracker.setPosition( 31, 31 );
+		expect( hook.mock.calls ).toEqual( [ [ 10, 10 ], [ 10, 30 ], [ 30, 30 ] ] );
+	} );
 } );
