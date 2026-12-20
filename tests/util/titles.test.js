@@ -18,6 +18,26 @@ describe( 'titles.js', () => {
 		expect( Title.fromURL( 'https://en.wikipedia.org/wiki/Special:Contributions/Example' ).toString() ).toBe( 'User:Example' );
 	} );
 
+	// https://phabricator.wikimedia.org/T311185
+	test.each( [
+		[ '/wiki/107%25_rule', '107% rule', '107%25_rule' ],
+		[ '/w/index.php?title=107%25_rule&action=history', '107% rule', '107%25_rule' ],
+		[ '/wiki/100%25_Caf%C3%A9', '100% Café', '100%25_Caf%C3%A9' ],
+		[ '/wiki/Foo#100%25_cotton', 'Foo#100%_cotton', 'Foo#100%25_cotton' ],
+		[ '/wiki/Special:Contributions/100%25_Example', 'User:100% Example', 'User:100%25_Example' ],
+		[ '/wiki/Special:WhatLinksHere/107%25_rule', '107% rule', '107%25_rule' ],
+		// Browsers accept a percent sign that isn't encoded.
+		[ '/wiki/107%_rule', '107% rule', '107%25_rule' ]
+	] )( 'decodes percent signs in %j once', ( path, expectedTitle, expectedUrl ) => {
+		const title = Title.fromURL( 'https://en.wikipedia.org' + path );
+		expect( title.toString() ).toBe( expectedTitle );
+		expect( title.urlString() ).toBe( expectedUrl );
+	} );
+
+	test( "keeps URLs that can't be decoded", () => {
+		expect( Title.fromURL( 'https://en.wikipedia.org/wiki/Foo%FF' ).toString() ).toBe( 'Foo%FF' );
+	} );
+
 	test( 'converts between articles and talk pages', () => {
 		expect( new Title( 'Foo' ).talkPage().toString() ).toBe( 'Talk:Foo' );
 		expect( new Title( 'User:Foo' ).talkPage().urlString() ).toBe( 'User_talk:Foo' );

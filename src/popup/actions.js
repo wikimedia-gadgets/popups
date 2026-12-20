@@ -256,6 +256,11 @@ function footnotePreview(x, navpop) {
 		if (!isCorrectModifier(a, evt)) {
 			return;
 		}
+		const article = new Title().fromAnchor(a);
+		// The link may have changed since the popup was attached to it. For example, OOUI removes the href of disabled buttons.
+		if (article.value === null) {
+			return;
+		}
 		if (getValueOf('removeTitles')) {
 			removeTitle(a);
 		}
@@ -269,7 +274,6 @@ function footnotePreview(x, navpop) {
 			setDefault('popupStructure', 'original');
 		}
 
-		const article = new Title().fromAnchor(a);
 		// set global variable (ugh) to hold article (wikipage)
 		pg.current.article = article;
 

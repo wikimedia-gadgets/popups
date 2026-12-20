@@ -121,7 +121,7 @@
 	/** -- fancy -- */
 	copyStructure('original', 'fancy');
 	pg.structures.fancy.popupTitle = function (x) {
-		return navlinkStringToHTML('<font size=+0><<mainlink>></font>', x.article, x.params);
+		return navlinkStringToHTML('<span style="font-size: medium"><<mainlink>></span>', x.article, x.params);
 	};
 	pg.structures.fancy.popupTopLinks = function (x) {
 		const hist =
@@ -293,7 +293,9 @@
 			'<hr />' +
 				'if(talk){<<article|shortcut=a|view article>><<editArticle|edit article>>}' +
 				'else{<<talk|shortcut=t|talk page>><<editTalk|edit talk>>' +
-				'<<newTalk|shortcut=+|new topic>>}</menu>' +
+				'<<newTalk|shortcut=+|new topic>>}' +
+				templateLinks(x.article) +
+				'</menu>' +
 				enddiv
 		);
 
@@ -334,6 +336,25 @@
 		}
 		return navlinkStringToHTML(s.join(''), x.article, x.params);
 	};
+
+	// Links between a template and its sandbox, testcases and documentation.
+	function templateLinks(article) {
+		// Many other wikis load this gadget from enwiki, but use different names for these subpages. For example, dewiki uses "/Doku" instead of "/doc".
+		const supportedWikis = ['enwiki', 'testwiki', 'simplewiki', 'commonswiki', 'metawiki', 'wikidatawiki'];
+		if (!supportedWikis.includes(mw.config.get('wgDBname'))) {
+			return '';
+		}
+		const { base, subpage } = splitTemplateTitle(article);
+		if (!base) {
+			return '';
+		}
+		// Leave out the link to the page that the popup is about.
+		return '<hr />' +
+			(subpage ? '<<templatePage|template page>>' : '') +
+			(subpage !== 'sandbox' ? '<<templateSandbox|sandbox>>' : '') +
+			(subpage !== 'testcases' ? '<<templateTestcases|testcases>>' : '') +
+			(subpage !== 'doc' ? '<<templateDoc|documentation>>' : '');
+	}
 
 	function menuTitle(dropclass, s) {
 		const text = popupString(s); // i18n

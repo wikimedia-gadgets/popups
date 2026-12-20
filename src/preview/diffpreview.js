@@ -54,6 +54,7 @@
 				navpop.diffData.oldRev.revid = data.compare.fromrevid;
 				navpop.diffData.newRev.revid = data.compare.torevid;
 
+				updateThankLink(navpop, article);
 				addReviewLink(navpop, 'popupMiscTools');
 				addPatrolLink(navpop, 'popupMiscTools');
 
@@ -74,6 +75,18 @@
 					navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS');
 				}
 			});
+		});
+	}
+
+	// Point the "send thanks" link at the newer revision of the diff. The URL of the diff doesn't always contain its revision ID. For example, the "most recent edit" link uses diff=cur&oldid=prev.
+	function updateThankLink(navpop, article) {
+		const thank = navpop.mainDiv.querySelector('.popup_thank');
+		// Some popup structures don't have this link.
+		if (!thank || thank.querySelector('a')) {
+			return;
+		}
+		thank.outerHTML = navlinkStringToHTML('<<thank|send thanks>>', article, {
+			diff: String(navpop.diffData.newRev.revid),
 		});
 	}
 

@@ -95,17 +95,16 @@
 
 	function runPopupFilters(list, data, download) {
 		const ret = [];
-		for (let i = 0; i < list.length; ++i) {
-			if (list[i]) {
-				if (typeof list[i] === 'string' ) {
-					list[i] = pg.fn[list[i]];
+		for (const item of list) {
+			// Users can also set filters by name, such as 'popupFilterPageSize'.
+			const filter = typeof item === 'string' ? pg.fn[item] : item;
+			if (typeof filter === 'function') {
+				const s = filter(data, download, download.owner.article);
+				if (s) {
+					ret.push(s);
 				}
-				if (typeof list[i] === 'function') {
-					const s = list[i](data, download, download.owner.article);
-					if (s) {
-						ret.push(s);
-					}
-				}
+			} else if (item) {
+				mw.log.warn('Navigation popups: unknown filter in popupFilters or extraPopupFilters: ' + item);
 			}
 		}
 		return ret;

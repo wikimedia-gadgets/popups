@@ -12,11 +12,7 @@
 			return false;
 		}
 
-		const art = image.urlString();
-
-		let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query';
-		url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + getValueOf('popupImageSizeLarge');
-		url += '&titles=' + art;
+		const url = imageInfoUrl(image, getValueOf('popupImageSizeLarge'));
 
 		pendingNavpopTask(navpop);
 		const callback = function (d) {
@@ -33,12 +29,20 @@
 		}
 	}
 
+	// Returns the API URL for getting information about an image, including a thumbnail that is at least as wide as the given width (in pixels), if the image is large enough.
+	function imageInfoUrl(image, width) {
+		let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query';
+		url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + width;
+		url += '&titles=' + image.urlString();
+		return url;
+	}
+
 	function popupsInsertImage(id, navpop, download) {
 		log('popupsInsertImage');
-		let imageinfo;
+		let imagepage, imageinfo;
 		try {
 			const jsObj = getJsObj(download.data);
-			const imagepage = anyChild(jsObj.query.pages);
+			imagepage = anyChild(jsObj.query.pages);
 			if (typeof imagepage.imageinfo === 'undefined') {
 				return;
 			}
@@ -83,7 +87,9 @@
 				}
 			/* falls through */
 			case 'sizetoggle':
-				a.onclick = toggleSize;
+				a.onclick = function () {
+					toggleSize(popupImage, new Title(imagepage.title), navpop);
+				};
 				a.title = popupString('Toggle image size');
 				return;
 			case 'linkfull':
@@ -94,24 +100,27 @@
 	}
 
 	// Toggles the image between inline small and navpop fullwidth.
-	// It's the same image, no actual sizechange occurs, only display width.
-	function toggleSize() {
-		const imgContainer = this;
-		if (!imgContainer) {
-			alert('imgContainer is null :/');
-			return;
-		}
-		const img = imgContainer.firstChild;
-		if (!img) {
-			alert('img is null :/');
-			return;
-		}
-
-		if (!img.style.width || img.style.width === '') {
-			img.style.width = '100%';
-		} else {
+	function toggleSize(img, image, navpop) {
+		if (img.style.width) {
 			img.style.width = '';
+			img.style.paddingBottom = '';
+			return;
 		}
+		img.style.width = '100%';
+		img.style.paddingBottom = '0.5em';
+
+		// The thumbnail that is already there would be blurry at this size, so replace it with a larger one.
+		const width = Math.ceil(img.offsetWidth * (window.devicePixelRatio || 1));
+		if (width <= getValueOf('popupImageSizeLarge')) {
+			return;
+		}
+		getPageWithCaching(imageInfoUrl(image, width), (download) => {
+			const imagepage = anyChild(getJsObj(download.data).query.pages);
+			const imageinfo = imagepage.imageinfo && imagepage.imageinfo[0];
+			if (imageinfo && imageinfo.thumburl) {
+				img.src = imageinfo.thumburl;
+			}
+		}, navpop);
 	}
 
 	// Returns one title of an image from wikiText.

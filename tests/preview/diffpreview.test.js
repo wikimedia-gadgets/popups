@@ -18,6 +18,7 @@ describe( 'diffpreview.js', () => {
 
 	afterEach( () => {
 		element.remove();
+		document.querySelectorAll( '.navpopup' ).forEach( ( popup ) => popup.remove() );
 	} );
 
 	test( 'stripOuterCommonLines() removes unchanged lines at the start and end', () => {
@@ -44,6 +45,37 @@ describe( 'diffpreview.js', () => {
 		expect( preview.querySelector( 'ins' ).textContent ).toBe( '2' );
 		expect( preview.querySelectorAll( '.popup_diff_dates tr' ) ).toHaveLength( 2 );
 		expect( navpopup.pending ).toBe( 0 );
+	} );
+
+	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Thanks_to_latest_edit_does_not_work
+	test.each( [
+		// The "most recent edit" link
+		[ 'diff=cur&oldid=prev' ],
+		[ 'diff=cur&oldid=123' ],
+		[ 'diff=next&oldid=123' ],
+		[ 'diff=0&oldid=123' ]
+	] )( 'the thank link uses the real revision ID for %s', async ( query ) => {
+		const compare = $.Deferred();
+		pg.api.client.get = jest.fn( () => compare.promise() );
+		const link = parseHTML( `<a href="https://en.wikipedia.org/w/index.php?title=Foo&${ query }">last edit</a>` );
+		const article = new popups.Title().fromAnchor( link );
+		// The elements from beforeEach() already use ID 1.
+		pg.idNumber = 1;
+		pg.current.link = link;
+		link.navpopup = popups.newNavpopup( link, article );
+		const getThankLinks = () => [ ...link.navpopup.mainDiv.querySelectorAll( '.popup_thank a' ) ].map( ( a ) => a.href );
+
+		popups.simplePopupContent( link, article );
+		popups.nonsimplePopupContent( link, article );
+		await Promise.resolve();
+		// The revision ID isn't known yet, so there must not be a broken link.
+		expect( getThankLinks() ).toEqual( [] );
+
+		compare.resolve( { compare: { fromrevid: 123, torevid: 456 } } );
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
+		expect( getThankLinks() ).toEqual( [ 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/456' ] );
 	} );
 
 	test( 'only shows a patrol link to users who can patrol', () => {

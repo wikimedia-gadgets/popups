@@ -193,6 +193,7 @@
 	/**
 	 * Creates a HTML table that's shown in the history and user-contribs popups.
 	 *
+	 * @param {Title} article
 	 * @param {Object[]} h - a list of revisions, returned from the API
 	 * @param {boolean} reallyContribs - true only if we're displaying user contributions
 	 */
@@ -665,12 +666,14 @@
 			} else if (user.missing === '') {
 				ret.push(popupString('Not a registered username'));
 			}
-			if (user.blockedby) {
-				if (user.blockpartial) {
-					ret.push('<b>' + popupString('Has blocks') + '</b>');
-				} else {
-					ret.push('<b>' + popupString('BLOCKED') + '</b>');
+			// Don't check blockedby here, because it's an empty string if the user has multiple blocks.
+			if (user.blockpartial !== undefined) {
+				// If there are multiple blocks, blockpartial is only true if all of them are partial.
+				let blockStatus = popupString(user.blockpartial ? 'Has blocks' : 'BLOCKED');
+				if (user.blockcomponents) {
+					blockStatus += popupString(' (multiple blocks)');
 				}
+				ret.push('<b>' + blockStatus + '</b>');
 			}
 			if (globaluserinfo && ('locked' in globaluserinfo || 'hidden' in globaluserinfo)) {
 				let lockedSulAccountIsAttachedToThis = true;

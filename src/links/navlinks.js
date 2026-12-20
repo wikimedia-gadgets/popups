@@ -296,6 +296,10 @@
 			case 'talk':
 			case 'article':
 			case 'lastEdit':
+			case 'templatePage':
+			case 'templateSandbox':
+			case 'templateTestcases':
+			case 'templateDoc':
 				this.noPopup = null;
 		}
 		switch (this.id) {
@@ -412,10 +416,11 @@
 				this.sep = '&fulltext=Search&search=';
 				break;
 			case 'thank':
-				this.print = specialLink;
 				this.specialpage = 'Thanks';
 				this.sep = '/';
 				this.article.value = this.diff !== 'prev' ? this.diff : this.oldid;
+				// Special:Thanks only accepts revision IDs, not words like "cur" and "next". If the ID isn't known yet, leave the link out. updateThankLink() adds it later.
+				this.print = /^[1-9][0-9]*$/.test(this.article.value) ? specialLink : () => '';
 				break;
 			case 'unwatch':
 			case 'watch':
@@ -512,6 +517,17 @@
 				this.print = wikiLink;
 				this.action = 'view';
 				break;
+			case 'templatePage':
+			case 'templateSandbox':
+			case 'templateTestcases':
+			case 'templateDoc': {
+				const suffixes = { templatePage: '', templateSandbox: '/sandbox', templateTestcases: '/testcases', templateDoc: '/doc' };
+				this.article = new Title(splitTemplateTitle(this.article).base + suffixes[this.id]);
+				delete this.oldid;
+				this.print = wikiLink;
+				this.action = 'view';
+				break;
+			}
 			case 'arin':
 				this.print = arinLink;
 				break;

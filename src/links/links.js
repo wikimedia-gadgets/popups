@@ -487,8 +487,8 @@
 		if (x.newTarget) {
 			log('changeLinkTargetLink: newTarget=' + x.newTarget);
 		}
-		// TODO: possible bug: decodeURIComponent() throws an error if the title contains a percent sign, such as "50% foo". This is currently hidden by the bug in Title.prototype.decodeNasties(), which leaves the title encoded as "50%25 foo". That means there is no error, but the link isn't found in the wikitext, so nothing is changed. Fixing decodeNasties() will probably make this line start throwing errors, so fix both together.
-		if (x.oldTarget !== decodeURIComponent(x.oldTarget)) {
+		// A percent sign by itself is fine, for example in "50% foo".
+		if (/%[0-9A-Fa-f]{2}/.test(x.oldTarget)) {
 			log('This might be an input problem: ' + x.oldTarget);
 		}
 

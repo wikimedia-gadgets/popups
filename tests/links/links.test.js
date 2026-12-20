@@ -35,6 +35,12 @@ describe( 'links.js', () => {
 		expect( popups.specialLink( { article: new Title( 'Foo' ) } ) ).toBeNull();
 	} );
 
+	test( 'changeLinkTargetLink() accepts titles that contain a percent sign', () => {
+		const link = parseHTML( popups.changeLinkTargetLink( { oldTarget: '50% foo', newTarget: '50% bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' } ) );
+		const command = new URL( link.href ).searchParams.get( 'autoedit' );
+		expect( popups.execCmds( 'See [[50% foo]].', popups.parseCmd( command ) ) ).toBe( 'See [[50% bar|50% foo]].' );
+	} );
+
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
 		mw.config.set( 'wgUserName', 'Me' );
 		FakeXHR.requests = [];

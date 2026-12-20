@@ -254,10 +254,9 @@
 
 	function bannerMessage(s) {
 		const headings = document.getElementsByTagName('h1');
-		// TODO: possible bug: This is always true, even if there are no headings, so headings[0].parentNode throws an error on pages without an h1.
-		if (headings) {
+		if (headings.length) {
 			const div = document.createElement('div');
-			div.innerHTML = '<font size=+1><b>' + pg.escapeQuotesHTML(s) + '</b></font>';
+			div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(s) + '</b>';
 			headings[0].parentNode.insertBefore(div, headings[0]);
 		}
 	}
