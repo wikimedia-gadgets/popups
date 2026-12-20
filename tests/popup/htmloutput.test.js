@@ -21,6 +21,13 @@ describe( 'htmloutput.js', () => {
 		expect( element.lastElementChild.className ).toBe( 'popupPreview' );
 	} );
 
+	test.each( [ 'original', 'shortmenus' ] )( 'makeEmptySpans() creates each element of the %s layout once', ( structure ) => {
+		const layout = popups.pg.structures[ structure ].popupLayout();
+		const element = parseHTML( '<div>' + popups.makeEmptySpans( layout, { idNumber: 13 } ) + '</div>' );
+		const ids = [ ...element.querySelectorAll( '[id]' ) ].map( ( child ) => child.id );
+		expect( ids ).toEqual( popups.flatten( layout ).map( ( item ) => ( item.name || item ) + '13' ) );
+	} );
+
 	test( 'setPopupHTML() replaces or adds to the content of an element', () => {
 		const element = parseHTML( '<div id="popupPreview8">old</div>' );
 		document.body.appendChild( element );
