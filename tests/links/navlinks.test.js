@@ -26,6 +26,17 @@ describe( 'navlinks.js', () => {
 		expect( after ).toBe( '</b>' );
 	} );
 
+	test( 'getNewWin() uses null if there is no setting for the link', () => {
+		const getNewWin = ( id ) => {
+			const tag = new popups.NavlinkTag();
+			tag.id = id;
+			tag.getNewWin();
+			return tag.newWin;
+		};
+		expect( getNewWin( 'lastContrib' ) ).toBe( true );
+		expect( getNewWin( 'edit' ) ).toBeNull();
+	} );
+
 	test( 'creates the right link for each tag', () => {
 		const getHref = ( id, title ) => parseHTML( popups.navlinkStringToHTML( `<<${ id }>>`, new Title( title ), {} ) ).querySelector( 'a' ).getAttribute( 'href' );
 		const base = 'https://en.wikipedia.org/w/index.php?title=';

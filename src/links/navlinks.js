@@ -273,9 +273,9 @@
 		getValueOf('popupLinksNewWindow');
 		if (typeof pg.option.popupLinksNewWindow[this.id] === 'undefined') {
 			this.newWin = null;
+		} else {
+			this.newWin = pg.option.popupLinksNewWindow[this.id];
 		}
-		// TODO: possible bug: There should probably be an else before this. It always overwrites the null from above with undefined. This has no visible effect, because generalLink() treats both the same way.
-		this.newWin = pg.option.popupLinksNewWindow[this.id];
 	};
 
 	NavlinkTag.prototype.getPrintFunction = function () {
