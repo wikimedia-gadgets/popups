@@ -28,7 +28,10 @@
 		const splitted = wikitext.split(reg);
 		// ^[a-z]+ should match interwiki links, hopefully (case-insensitive)
 		// and ^[a-z]* should match those and [[:Category...]] style links too
-		const omitRegex = /^[a-z]*:|^[Ss]pecial:|^[Ii]mage:|^[Cc]ategory:/;
+		const omitRegex = /^[a-z]*:/;
+		// Look up the namespace instead of checking its name, because the names are different on other wikis.
+		const omitNamespaces = [pg.nsSpecialId, pg.nsImageId, pg.nsCategoryId];
+		const shouldOmit = (target) => omitRegex.test(target) || omitNamespaces.includes(new Title(target).namespaceId());
 		const friendlyCurrentArticleName = oldTarget.toString();
 		const wikPos = getValueOf('popupDabWiktionary');
 
@@ -36,7 +39,7 @@
 			if (
 				typeof splitted[i] == typeof 'string' &&
 				splitted[i].length > 0 &&
-				!omitRegex.test(splitted[i])
+				!shouldOmit(splitted[i])
 			) {
 				ret.push(retargetDab(splitted[i], oldTarget, friendlyCurrentArticleName, titleToEdit));
 			} /* if */
