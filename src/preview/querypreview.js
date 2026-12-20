@@ -660,10 +660,9 @@
 		const user = anyChild(queryobj.users);
 		if (user) {
 			const globaluserinfo = queryobj.globaluserinfo;
-			// TODO: possible bug: With formatversion=2, invalid and missing are true instead of '', so these messages are never shown.
-			if (user.invalid === '') {
+			if (user.invalid) {
 				ret.push(popupString('Invalid user'));
-			} else if (user.missing === '') {
+			} else if (user.missing) {
 				ret.push(popupString('Not a registered username'));
 			}
 			// Don't check blockedby here, because it's an empty string if the user has multiple blocks.

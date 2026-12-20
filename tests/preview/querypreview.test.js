@@ -51,6 +51,15 @@ describe( 'querypreview.js', () => {
 		expect( parse( html ).textContent ).toBe( 'BLOCKED, she/her · administrator, 42 edits since: 2020-05-06, last edit on 2024-01-02' );
 	} );
 
+	test.each( [
+		[ { invalid: true }, 'Invalid user' ],
+		[ { missing: true }, 'Not a registered username' ],
+		[ {}, '' ]
+	] )( 'shows whether the user exists: %j', ( properties, expected ) => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...properties } ] } } ) );
+		expect( parse( html ).textContent ).toBe( expected );
+	} );
+
 	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Multiblocks_are_not_shown_properly
 	test.each( [
 		[ 'no blocks', {}, '' ],
