@@ -202,10 +202,13 @@
 						d.lastModified = d.getLastModifiedDate();
 						callback(d);
 					} else if (typeof onfailure == typeof 1) {
-						if (onfailure > 0) {
-							// retry
-							// TODO: possible bug: start() is never called on the new download, so failed downloads aren't actually retried.
-							newDownload(url, id, callback, onfailure - 1);
+						// Only retry network and server errors. Errors such as 404 and 429 (too many requests) would just happen again.
+						const canRetry = d.getStatus() === 0 || d.getStatus() >= 500;
+						if (onfailure > 0 && canRetry && !d.aborted) {
+							--onfailure;
+							// Use the same Downloader again, so that it keeps its owner and can still be aborted.
+							d.setTarget();
+							d.start();
 						}
 					} else if (typeof onfailure === 'function') {
 						onfailure(d, url, id, callback);
