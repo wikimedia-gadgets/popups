@@ -153,17 +153,12 @@
 			url += '&oldid=' + l.oldid;
 		}
 
-		let cssClass = pg.misc.defaultNavlinkClassname;
-		if (typeof l.className !== 'undefined' && l.className) {
-			cssClass = l.className;
-		}
-
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			newWin: l.newWin,
 			title: typeof l.title !== 'undefined' ? l.title : null,
 			text: typeof l.text !== 'undefined' ? l.text : null,
-			className: cssClass,
+			className: l.className,
 			noPopup: l.noPopup,
 			onclick: l.onclick,
 		});
@@ -337,7 +332,7 @@
 		jsUrl = 'javascript:' + onClick; // jshint ignore:line
 		onClick += ';return false;';
 
-		return generalNavLink({
+		return generalLink({
 			url: jsUrl,
 			newWin: false, // can't have new windows with JS links, I think
 			title: title,
@@ -353,7 +348,7 @@
 		const jsUrl = simplePrintf('javascript:pg.fn.%s()', [l.id]); // jshint ignore:line
 		const title = popupString(simplePrintf('%sHint', [l.id]));
 		const onClick = simplePrintf('pg.fn.%s();return false;', [l.id]);
-		return generalNavLink({
+		return generalLink({
 			url: jsUrl,
 			newWin: false,
 			title: title,
@@ -414,7 +409,7 @@
 		}
 
 		const url = base + l.sep + article;
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			title: hint,
 			text: l.text,
@@ -629,7 +624,7 @@
 
 		const uN = l.article.userName();
 
-		return generalNavLink({
+		return generalLink({
 			url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(uN),
 			newWin: l.newWin,
 			title: tprintf('Look up %s in ARIN whois database', [uN]),
@@ -681,7 +676,7 @@
 				url = simplePrintf(defaultToolUrl, [encodeURIComponent(uN), theWiki[0], theWiki[1]]);
 			}
 		}
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			title: tprintf('editCounterLinkHint', [uN]),
 			newWin: l.newWin,
@@ -698,7 +693,7 @@
 		const base = 'https://global-search.toolforge.org/?uselang=' + mw.config.get('wgUserLanguage') + '&q=';
 		const article = l.article.urlString({ keepSpaces: true });
 
-		return generalNavLink({
+		return generalLink({
 			url: base + article,
 			newWin: l.newWin,
 			title: tprintf('globalSearchHint', [safeDecodeURI(l.article)]),
@@ -715,7 +710,7 @@
 		const base = 'https://www.google.com/search?q=';
 		const article = l.article.urlString({ keepSpaces: true });
 
-		return generalNavLink({
+		return generalLink({
 			url: base + '%22' + article + '%22',
 			newWin: l.newWin,
 			title: tprintf('googleSearchHint', [safeDecodeURI(l.article)]),
@@ -736,19 +731,13 @@
 			article.urlString() +
 			'?uselang=' +
 			mw.config.get('wgUserLanguage');
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			title: tprintf('editorListHint', [article]),
 			newWin: l.newWin,
 			text: l.text,
 			noPopup: 1,
 		});
-	}
-
-	function generalNavLink(l) {
-		// TODO: possible bug: l.className is undefined instead of null if it isn't set, and pg.misc.defaultNavlinkClassname is never set, so links never get the popupNavLink class.
-		l.className = l.className === null ? 'popupNavLink' : l.className;
-		return generalLink(l);
 	}
 
 	//////////////////////////////////////////////////
