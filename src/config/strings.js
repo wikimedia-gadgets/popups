@@ -4,6 +4,8 @@
 	//
 	// See instructions at
 	// https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups/Translation
+	//
+	// Avoid renaming keys that are in use, because that breaks translations on other wikis.
 
 	pg.string = {
 		/////////////////////////////////////
