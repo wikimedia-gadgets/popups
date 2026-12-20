@@ -54,3 +54,9 @@ The links in a popup are written in a small template language, which `navlinkStr
 | `<menu>`, `<menurow>` | A dropdown menu, and a row with several links in it |
 
 Everything else is plain HTML.
+
+### Other wikis use this code too
+
+Most Wikimedia wikis that have a popups gadget load the code live from English Wikipedia instead of forking it. [Example.](https://bg.wikipedia.org/wiki/MediaWiki:Gadget-popups.js) In a December 2026 check of 96 other wikis (mostly large Wikipedias), 67 had the gadget. Of those, 46 loaded enwiki's code directly, 13 had a full local copy, and 8 did something else. This means that a deployment to enwiki also changes popups on wikis such as dewiki, frwiki, jawiki, Commons and Wikidata, so keep internationalization (i18n) in mind when writing patches. Put interface text in `src/config/strings.js` so that it can be translated, and don't assume that other wikis use enwiki's page names, templates or policies. If a feature only makes sense on some wikis, check `mw.config.get( 'wgDBname' )`.
+
+Translations live on the local wikis, not in this repo. The local wiki's gadget sets `window.popupStrings` to an object such as `{ 'talk page': 'Diskussion' }`, usually in the same page that loads enwiki's code or in a separate page. There is no standard page name. `popupString()` then looks up each key in `window.popupStrings` first, then in the English text in `src/config/strings.js`, and otherwise shows the key itself. This means that new strings appear in English until each wiki translates them, and that renaming a key breaks its existing translations. To change only the English text, keep the key and edit its value. See the [translation guide](https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups/Translation).
