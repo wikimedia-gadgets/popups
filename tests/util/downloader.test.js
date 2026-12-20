@@ -44,6 +44,36 @@ describe( 'downloader.js', () => {
 		expect( onFailure ).toHaveBeenCalledWith( download, 'https://en.wikipedia.org/example', 2, callback );
 	} );
 
+	test( 'retries a failed download twice', () => {
+		const callback = jest.fn();
+		popups.startDownload( 'https://en.wikipedia.org/example', 5, callback );
+		for ( let i = 0; i < 3; i++ ) {
+			expect( FakeXHR.requests ).toHaveLength( i + 1 );
+			FakeXHR.requests[ i ].respond( '', 503 );
+		}
+		expect( FakeXHR.requests ).toHaveLength( 3 );
+		expect( callback ).not.toHaveBeenCalled();
+	} );
+
+	test( 'passes the same download to the callback after a retry', () => {
+		const callback = jest.fn();
+		const download = popups.startDownload( 'https://en.wikipedia.org/example', 6, callback );
+		FakeXHR.requests[ 0 ].respond( '', 0 );
+		FakeXHR.requests[ 1 ].respond( 'some data' );
+		expect( callback ).toHaveBeenCalledWith( download );
+		expect( download.data ).toBe( 'some data' );
+	} );
+
+	test( "doesn't retry downloads that were aborted or that would fail again", () => {
+		popups.startDownload( 'https://en.wikipedia.org/example', 7, jest.fn() );
+		FakeXHR.requests[ 0 ].respond( '', 429 );
+		expect( FakeXHR.requests ).toHaveLength( 1 );
+		popups.startDownload( 'https://en.wikipedia.org/example', 8, jest.fn() );
+		popups.abortAllDownloads();
+		FakeXHR.requests[ 1 ].respond( '', 0 );
+		expect( FakeXHR.requests ).toHaveLength( 2 );
+	} );
+
 	test( 'can abort all of the downloads that are in progress', () => {
 		const download = popups.startDownload( 'https://en.wikipedia.org/example', 3, jest.fn() );
 		popups.abortAllDownloads();
