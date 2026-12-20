@@ -27,6 +27,21 @@ describe( 'querypreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
+	test( 'shows whether an IP address is blocked', async () => {
+		FakeXHR.requests = [];
+		popups.pg.api.client.loadMessagesIfMissing = jest.fn( () => $.Deferred().resolve().promise() );
+		const element = parseHTML( '<div id="popupUserData2"></div>' );
+		document.body.appendChild( element );
+		popups.loadAPIPreview( 'userinfo', new popups.Title( 'User:192.0.2.1' ), { idNumber: 2, visible: true, pending: 0 } );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( 'list=blocks' );
+		FakeXHR.requests[ 0 ].respond( { query: { blocks: [ { rangestart: '192.0.2.1', rangeend: '192.0.2.1', restrictions: [] } ] } } );
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
+		element.remove();
+		expect( element.textContent ).toBe( 'IP user, BLOCKED' );
+	} );
+
 	test( 'shows a table for page histories', () => {
 		const html = popups.APIhistoryPreviewHTML( article, download( { query: { pages: [ { revisions: [
 			{ revid: 3, user: 'Example', timestamp: '2024-01-02T12:30:00Z', comment: 'third', minor: true },
