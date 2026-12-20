@@ -59,8 +59,7 @@
 			do {
 				const a = anchors[loopend - j];
 				if (typeof a === 'undefined' || !a || !a.href) {
-					// TODO: possible bug: This subtracts from a string, so it logs NaN. It needs parentheses around loopend - j.
-					log('got null anchor at index ' + loopend - j);
+					log('got null anchor at index ' + (loopend - j));
 					continue;
 				}
 				doTooltip(a, popData);

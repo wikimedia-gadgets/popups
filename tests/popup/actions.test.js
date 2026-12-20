@@ -24,6 +24,13 @@ describe( 'actions.js', () => {
 		expect( link.onmouseover ).toBeNull();
 	} );
 
+	test( 'logs the index of links without a URL', () => {
+		const log = jest.spyOn( window, 'log' );
+		const link = parseHTML( '<a href="/wiki/Example">Example</a>' );
+		popups.setupTooltipsLoop( [ link, parseHTML( '<a>No URL</a>' ) ], 0, 250, 100 );
+		expect( log ).toHaveBeenCalledWith( 'got null anchor at index 1' );
+	} );
+
 	test( 'shows a popup and downloads a preview after hovering over a link', () => {
 		jest.useFakeTimers();
 		FakeXHR.requests = [];
