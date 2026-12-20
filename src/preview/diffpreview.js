@@ -54,9 +54,26 @@
 				navpop.diffData.oldRev.revid = data.compare.fromrevid;
 				navpop.diffData.newRev.revid = data.compare.torevid;
 
+				// The API leaves out the revision ID if there is no newer or older revision.
+				if (!navpop.diffData.newRev.revid) {
+					showDiffMessage(navpop, 'There is no newer revision');
+					return;
+				}
+
+				// These only need the newer revision, so they also work for the first revision of a page.
 				updateThankLink(navpop, article);
-				addReviewLink(navpop, 'popupMiscTools');
 				addPatrolLink(navpop, 'popupMiscTools');
+
+				if (!navpop.diffData.oldRev.revid) {
+					showDiffMessage(navpop, 'This is the first revision');
+					return;
+				}
+				if (navpop.diffData.oldRev.revid === navpop.diffData.newRev.revid) {
+					showDiffMessage(navpop, 'The revisions are the same');
+					return;
+				}
+
+				addReviewLink(navpop, 'popupMiscTools');
 
 				const go = function () {
 					pendingNavpopTask(navpop);
@@ -74,8 +91,26 @@
 				} else {
 					navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS');
 				}
+			}, (code) => {
+				errlog('Could not compare revisions: ' + code);
+				switch (code) {
+					case 'missingcontent':
+						showDiffMessage(navpop, 'The text of a revision is hidden or missing');
+						break;
+					case 'nosuchrevid':
+						showDiffMessage(navpop, 'A revision does not exist or was deleted');
+						break;
+					default:
+						showDiffMessage(navpop, 'Could not get diff');
+						break;
+				}
 			});
 		});
+	}
+
+	// Show a message where the diff would be
+	function showDiffMessage(navpop, message) {
+		setPopupHTML('<hr />' + popupString(message), 'popupPreview', navpop.idNumber);
 	}
 
 	// Point the "send thanks" link at the newer revision of the diff. The URL of the diff doesn't always contain its revision ID. For example, the "most recent edit" link uses diff=cur&oldid=prev.
@@ -214,19 +249,12 @@
 					navpop.diffData.newRev.revision = revisions[i];
 				}
 			}
-			// The text is missing if the revision doesn't exist or is hidden.
-			[navpop.diffData.oldRev, navpop.diffData.newRev].forEach((rev) => {
-				if (typeof rev.revision.slots.main.content !== 'string') {
-					throw new Error('Missing text');
-				}
-			});
+			insertDiff(navpop);
 		} catch (someError) {
-			errlog('Could not get diff');
-			setPopupHTML('<hr />' + popupString('Could not get diff'), 'popupPreview', navpop.idNumber);
-			return;
+			// loadDiff() handles the expected problems, so this is for unexpected data.
+			errlog('Could not get diff: ' + someError);
+			showDiffMessage(navpop, 'Could not get diff');
 		}
-
-		insertDiff(navpop);
 	}
 
 	function rmBoringLines(a, b, context) {
