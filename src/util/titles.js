@@ -328,8 +328,7 @@
 				if (localizedNamespace === '') {
 					this.value = this.stripNamespace();
 				} else {
-					// TODO: possible bug: this.value is supposed to have spaces instead of underscores, but this creates titles like "User_talk:Foo". The same goes for toArticleFromTalkPage(). This has no visible effect in the popup, because tooltips replace the underscores and URLs need them anyway.
-					this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
+					this.value = localizedNamespace + ':' + this.stripNamespace();
 				}
 				return this.value;
 			}
@@ -384,7 +383,7 @@
 				if (localizedNamespace === '') {
 					this.value = this.stripNamespace();
 				} else {
-					this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
+					this.value = localizedNamespace + ':' + this.stripNamespace();
 				}
 				return this.value;
 			}
