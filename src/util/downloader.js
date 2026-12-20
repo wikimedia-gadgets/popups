@@ -11,7 +11,7 @@
 	 * @param {string} url The url to download. This can be omitted and supplied later.
 	 */
 	function Downloader(url) {
-		if (typeof XMLHttpRequest != 'undefined') {
+		if (typeof XMLHttpRequest !== 'undefined') {
 			this.http = new XMLHttpRequest();
 		}
 
@@ -193,15 +193,15 @@
 			onfailure = 2;
 		}
 		const f = function () {
-			if (d.getReadyState() == 4) {
+			if (d.getReadyState() === 4) {
 				// TODO: possible bug: "this" is the XMLHttpRequest here, not the Downloader, so this.id is undefined and finished downloads are never removed from downloadsInProgress.
 				delete pg.misc.downloadsInProgress[this.id];
 				try {
-					if (d.getStatus() == 200) {
+					if (d.getStatus() === 200) {
 						d.data = d.getData();
 						d.lastModified = d.getLastModifiedDate();
 						callback(d);
-					} else if (typeof onfailure == typeof 1) {
+					} else if (typeof onfailure === typeof 1) {
 						// Only retry network and server errors. Errors such as 404 and 429 (too many requests) would just happen again.
 						const canRetry = d.getStatus() === 0 || d.getStatus() >= 500;
 						if (onfailure > 0 && canRetry && !d.aborted) {
@@ -252,7 +252,7 @@
 	 */
 	function startDownload(url, id, callback) {
 		const d = newDownload(url, id, callback);
-		if (typeof d == typeof '') {
+		if (typeof d === typeof '') {
 			return d;
 		}
 		d.start();
