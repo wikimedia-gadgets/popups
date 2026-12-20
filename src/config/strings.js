@@ -165,6 +165,13 @@
 		' to ': ' to ', // as in Redirects to ...
 		'Bypass redirect': 'Bypass redirect',
 		'Fix this redirect': 'Fix this redirect',
+		// %s and %s are the links "target" and "target & label"
+		'Redirects to: (Fix %s or %s)': 'Redirects to: (Fix %s or %s)',
+		target: 'target', // as in Redirects to: (Fix target or target & label)
+		'Fix this redirect, changing just the link target': 'Fix this redirect, changing just the link target',
+		'target & label': 'target & label', // as in Redirects to: (Fix target or target & label)
+		'Fix this redirect, changing the link target and label':
+			'Fix this redirect, changing the link target and label',
 		disambig: 'disambig', ///// add or remove dab etc.
 		disambigHint: 'Disambiguate this link to [[%s]]',
 		'Click to disambiguate this link to:': 'Click to disambiguate this link to:',
