@@ -1,6 +1,6 @@
 	// load image of type Title.
 	function loadImage(image, navpop) {
-		if (typeof image.stripNamespace != 'function') {
+		if (typeof image.stripNamespace !== 'function') {
 			alert('loadImages bad');
 		}
 		// API call to retrieve image info.
@@ -79,7 +79,7 @@
 		// Determine the action of the surrouding imagelink.
 		switch (getValueOf('popupThumbAction')) {
 			case 'imagepage':
-				if (pg.current.article.namespaceId() != pg.nsImageId) {
+				if (pg.current.article.namespaceId() !== pg.nsImageId) {
 					a.href = imageinfo.descriptionurl;
 					// FIXME: unreliable pg.idNumber
 					popTipsSoonFn('popupImage' + id)();

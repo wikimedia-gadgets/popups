@@ -90,7 +90,7 @@
 	}
 
 	function linkList(list) {
-		list.sort((x, y) => x == y ? 0 : x < y ? -1 : 1);
+		list.sort((x, y) => x === y ? 0 : x < y ? -1 : 1);
 		const buf = [];
 		for (let i = 0; i < list.length; ++i) {
 			buf.push(
@@ -269,7 +269,7 @@
 			const editDate = new Date(h[i].timestamp);
 			let thisDay = formattedDate(editDate);
 			const thisTime = formattedTime(editDate);
-			if (thisDay == day) {
+			if (thisDay === day) {
 				thisDay = '';
 			} else {
 				day = thisDay;
@@ -569,7 +569,7 @@
 					setPopupTrailer(info, navpop.idNumber);
 				}
 			}
-			if (page && page.imagerepository == 'shared') {
+			if (page && page.imagerepository === 'shared') {
 				const art = new Title(article);
 				const encart = encodeURIComponent('File:' + art.stripNamespace());
 				const sharedUrl =

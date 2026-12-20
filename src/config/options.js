@@ -3,8 +3,8 @@
 
 	// check for existing value, else use default
 	function defaultize(x) {
-		if (pg.option[x] === null || typeof pg.option[x] == 'undefined') {
-			if (typeof window[x] != 'undefined') {
+		if (pg.option[x] === null || typeof pg.option[x] === 'undefined') {
+			if (typeof window[x] !== 'undefined') {
 				pg.option[x] = window[x];
 			} else {
 				pg.option[x] = pg.optionDefault[x];
@@ -25,24 +25,12 @@
 		return pg.option[varName];
 	}
 
-	/*eslint-disable */
-	function useDefaultOptions() {
-		// for testing
-		for (var p in pg.optionDefault) {
-			pg.option[p] = pg.optionDefault[p];
-			if (typeof window[p] != 'undefined') {
-				delete window[p];
-			}
-		}
-	}
-	/*eslint-enable */
-
 	function setOptions() {
 		// user-settable parameters and defaults
 		let userIsSysop = false;
 		if (mw.config.get('wgUserGroups')) {
 			for (let g = 0; g < mw.config.get('wgUserGroups').length; ++g) {
-				if (mw.config.get('wgUserGroups')[g] == 'sysop') {
+				if (mw.config.get('wgUserGroups')[g] === 'sysop') {
 					userIsSysop = true;
 				}
 			}
