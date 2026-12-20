@@ -25,9 +25,13 @@ describe( 'images.js', () => {
 		const element = parseHTML( '<div>' + popups.imageHTML( null, 1 ) + '</div>' );
 		document.body.appendChild( element );
 		pg.current.article = new popups.Title( 'Foo' );
-		popups.loadImage( new popups.Title( 'File:Example.png' ), { idNumber: 1, visible: true, pending: 0 } );
+		const navpop = { idNumber: 1, visible: true, pending: 0 };
+		popups.loadImage( new popups.Title( 'File:Example.png' ), navpop );
 		expect( FakeXHR.requests[ 0 ].url ).toContain( 'titles=File:Example.png' );
+		expect( navpop.pending ).toBe( 1 );
 		FakeXHR.requests[ 0 ].respond( { query: { pages: [ { imageinfo: [ { thumburl: 'https://example.org/thumb.png', descriptionurl: 'https://example.org/File:Example.png' } ] } ] } } );
+		// Otherwise the popup counts as unfinished, and is built again every time the link is hovered over.
+		expect( navpop.pending ).toBe( 0 );
 		const image = element.querySelector( 'img' );
 		expect( image.src ).toBe( 'https://example.org/thumb.png' );
 		expect( image.width ).toBe( 60 );

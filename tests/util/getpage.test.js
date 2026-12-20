@@ -27,8 +27,13 @@ describe( 'getpage.js', () => {
 		popups.addPageToCache( { url, data: 'cached text', lastModified: null } );
 		const onComplete = jest.fn();
 		const owner = { idNumber: 1 };
+		jest.useFakeTimers();
 		popups.getPageWithCaching( url, onComplete, owner );
 		expect( FakeXHR.requests ).toHaveLength( 0 );
+		// Like a real download, the cached page arrives later.
+		expect( onComplete ).not.toHaveBeenCalled();
+		jest.runAllTimers();
+		jest.useRealTimers();
 		expect( onComplete.mock.calls[ 0 ][ 0 ].data ).toBe( 'cached text' );
 		expect( onComplete.mock.calls[ 0 ][ 0 ].owner ).toBe( owner );
 	} );

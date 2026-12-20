@@ -48,6 +48,33 @@ describe( 'actions.js', () => {
 		expect( FakeXHR.requests[ 0 ].url ).toContain( 'titles=Example_page' );
 	} );
 
+	// https://phabricator.wikimedia.org/T348606
+	test( 'shows the target of a redirect again on the second hover', () => {
+		jest.useFakeTimers();
+		FakeXHR.requests = [];
+		const page = ( title, content ) => ( { query: { pages: [ { title, pageprops: {}, revisions: [ {
+			revid: 1, timestamp: '2026-01-01T00:00:00Z', slots: { main: { contentmodel: 'wikitext', content } }
+		} ] } ] } } );
+		const link = parseHTML( '<a href="/wiki/Redirect_page">Redirect</a>' );
+		document.body.appendChild( link );
+		popups.Navpopup.tracker.setPosition( 10, 10 );
+		popups.mouseOverWikiLink2( link );
+		jest.advanceTimersByTime( 1000 );
+		FakeXHR.requests[ 0 ].respond( page( 'Redirect page', '#REDIRECT [[Target page]]' ) );
+		FakeXHR.requests[ 1 ].respond( page( 'Target page', "'''Target page''' is the target of a redirect." ) );
+		expect( link.navpopup.mainDiv.textContent ).toContain( 'is the target of a redirect' );
+
+		// Make the popup redo everything, as it does when the first popup hasn't finished yet.
+		link.navpopup.hide();
+		link.navpopup.pending = 1;
+		pg.current.link = null;
+		popups.mouseOverWikiLink2( link );
+		jest.advanceTimersByTime( 1000 );
+		link.remove();
+		expect( FakeXHR.requests ).toHaveLength( 2 );
+		expect( link.navpopup.mainDiv.textContent ).toContain( 'is the target of a redirect' );
+	} );
+
 	test( 'anchorize() skips to the linked section', () => {
 		const wikitext = 'Intro\n== First ==\nOne\n== Second [[link|one]] ==\nTwo';
 		expect( popups.anchorize( wikitext, 'First' ) ).toBe( '== First ==\nOne\n== Second [[link|one]] ==\nTwo' );

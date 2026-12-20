@@ -16,6 +16,7 @@
 
 		pendingNavpopTask(navpop);
 		const callback = function (d) {
+			completedNavpopTask(navpop);
 			popupsInsertImage(navpop.idNumber, navpop, d);
 		};
 		const go = function () {
