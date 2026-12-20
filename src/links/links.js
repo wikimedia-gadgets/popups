@@ -36,7 +36,8 @@
 		if (!/^(edit|view|revert|render)$|^raw/.test(l.action)) {
 			l.oldid = null;
 		}
-		let hint = popupString(l.action + 'Hint'); // revertHint etc etc etc
+		// revertHint etc etc etc. The action can have parameters after it, such as "watch&autowatchlist=1".
+		let hint = popupString(l.action.split('&')[0] + 'Hint');
 		const oldidData = [l.oldid, safeDecodeURI(l.article)];
 		let revisionString = tprintf('revision %s of %s', oldidData);
 		log('revisionString=' + revisionString);
@@ -92,15 +93,10 @@
 				l.action = 'markpatrolled&rcid=' + l.rcid;
 		}
 
-		if (hint) {
-			if (l.oldid) {
-				hint = simplePrintf(hint, [revisionString]);
-			} else {
-				hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
-			}
+		if (l.oldid) {
+			hint = simplePrintf(hint, [revisionString]);
 		} else {
-			// TODO: possible bug: + goes before ?:, so the title and action are never part of the hint. This code also never runs, because popupString() returns its input if there is no translation. Instead, links without a translated hint show the message key as their tooltip. For example, the tooltip of "email user" is "EmailUserHint", and the tooltip of "watch" starts with "watch&autowatchlist=1".
-			hint = safeDecodeURI(l.article + '&action=' + l.action) + l.oldid ? '&oldid=' + l.oldid : '';
+			hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
 		}
 
 		return titledWikiLink({
