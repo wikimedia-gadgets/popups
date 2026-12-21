@@ -19,6 +19,7 @@ pg.string = {
 	stub: 'stub',
 	'section stub': 'section stub',
 	'Empty page': 'Empty page',
+	watchedHint: 'This page is on your watchlist',
 	kB: 'kB',
 	bytes: 'bytes',
 	day: 'day',
