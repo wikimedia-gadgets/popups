@@ -615,6 +615,13 @@ function isPopupLink(anchor) {
 	if (anchor.onmousedown || anchor.getAttribute('nopopup')) {
 		return false;
 	}
+	// Links that act as buttons, such as DiscussionTools' "subscribe" links, don't lead to a page to preview.
+	if (anchor.getAttribute('role') === 'button') {
+		return false;
+	}
+	if (isDiscussionToolsCommentLink(anchor)) {
+		return false;
+	}
 	const href = anchor.href;
 	if (href === document.location.href + '#') {
 		return false;
@@ -632,6 +639,21 @@ function isPopupLink(anchor) {
 			pg.re.specialdiff.test(href)) &&
 		!href.includes('&limit=')
 	);
+}
+
+/**
+ * Checks if a link goes to a comment or a thread on a talk page, such as a DiscussionTools timestamp link or a "latest comment" link. Their anchors are not sections, so the preview would show the top of the talk page.
+ *
+ * DiscussionTools makes these anchors from "c-" or "h-", a username or heading, and a timestamp such as 20240130130500.
+ *
+ * @param {HTMLAnchorElement} anchor
+ * @return {boolean}
+ */
+function isDiscussionToolsCommentLink(anchor) {
+	if (anchor.classList.contains('ext-discussiontools-init-timestamplink')) {
+		return true;
+	}
+	return /^#[ch]-.*\d{14}/.test(anchor.hash);
 }
 
 function markNopopupSpanLinks() {
