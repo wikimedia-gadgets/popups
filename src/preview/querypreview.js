@@ -361,6 +361,20 @@ function convertTimeZone(date, timeZone) {
 	return new Date(date.toLocaleString('en-US', { timeZone: timeZone }));
 }
 
+/**
+ * Formats a date as 2024-01-02. Pass the fields from either the local or the UTC getters of a Date.
+ */
+function isoDateString(year, month, day) {
+	return [year, month, day].map(zeroFill).join('-');
+}
+
+/**
+ * Formats a time as 23:30:00. Pass the fields from either the local or the UTC getters of a Date.
+ */
+function isoTimeString(hours, minutes, seconds) {
+	return [hours, minutes, seconds].map(zeroFill).join(':');
+}
+
 function formattedDateTime(date) {
 	// fallback for IE11 and unknown timezones
 	if (useTimeOffset()) {
@@ -368,12 +382,7 @@ function formattedDateTime(date) {
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const localDate = convertTimeZone(date, getTimeZone());
-		return (
-			map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-') +
-			'T' +
-			map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':')
-		);
+		return formattedDate(date) + 'T' + formattedTime(date);
 	}
 
 	const options = getValueOf('popupDateTimeFormatterOptions');
@@ -386,12 +395,12 @@ function formattedDate(date) {
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate()]).join('-');
+		return isoDateString(localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate());
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
 		const localDate = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-');
+		return isoDateString(localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate());
 	}
 
 	const options = getValueOf('popupDateFormatterOptions');
@@ -404,12 +413,12 @@ function formattedTime(date) {
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [localDate.getUTCHours(), localDate.getUTCMinutes(), localDate.getUTCSeconds()]).join(':');
+		return isoTimeString(localDate.getUTCHours(), localDate.getUTCMinutes(), localDate.getUTCSeconds());
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
 		const localDate = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':');
+		return isoTimeString(localDate.getHours(), localDate.getMinutes(), localDate.getSeconds());
 	}
 
 	const options = getValueOf('popupTimeFormatterOptions');
