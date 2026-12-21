@@ -25,7 +25,3 @@
 
 	/* Export to global context */
 	window.pg = pg;
-
-	/// Local Variables: ///
-	/// mode:c ///
-	/// End: ///

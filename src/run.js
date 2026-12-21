@@ -4,11 +4,10 @@
 
 	// For some reason popups requires a fully loaded page jQuery.ready(...) causes problems for some.
 	// The old addOnloadHook did something similar to the below
-	if (document.readyState == 'complete') {
+	if (document.readyState === 'complete') {
 		autoEdit();
-	}
-	//will setup popups
-	else {
+	} else {
+		// will setup popups
 		$(window).on('load', autoEdit);
 	}
 
@@ -19,7 +18,7 @@
 			// Try to detect the hook fired on initial page load and disregard
 			// it, we already hook to onload (possibly to different parts of
 			// page - it's configurable) and running twice might be bad. Ugly…
-			if ($content.attr('id') == 'mw-content-text') {
+			if ($content.attr('id') === 'mw-content-text') {
 				if (once) {
 					once = false;
 					return;

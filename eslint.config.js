@@ -11,10 +11,6 @@ const rootDirs = {
 
 module.exports = defineConfig( [
 	globalIgnores( [
-		// Existing eqeqeq, brace-style and spaced-comment violations
-		'src/main.js',
-		'src/run.js',
-
 		// Contains secrets, and isn't in git
 		'scripts/credentials.json'
 	] ),
