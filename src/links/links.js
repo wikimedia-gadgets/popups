@@ -35,7 +35,8 @@
 		if (!/^(edit|view|revert|render)$|^raw/.test(l.action)) {
 			l.oldid = null;
 		}
-		let hint = popupString(l.action + 'Hint'); // revertHint etc etc etc
+		// revertHint etc etc etc. The action can have parameters after it, such as "watch&autowatchlist=1".
+		let hint = popupString(l.action.split('&')[0] + 'Hint');
 		const oldidData = [l.oldid, safeDecodeURI(l.article)];
 		let revisionString = tprintf('revision %s of %s', oldidData);
 		log('revisionString=' + revisionString);
@@ -91,15 +92,10 @@
 				l.action = 'markpatrolled&rcid=' + l.rcid;
 		}
 
-		if (hint) {
-			if (l.oldid) {
-				hint = simplePrintf(hint, [revisionString]);
-			} else {
-				hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
-			}
+		if (l.oldid) {
+			hint = simplePrintf(hint, [revisionString]);
 		} else {
-			// TODO: possible bug: + goes before ?:, so the title and action are never part of the hint. This code also never runs, because popupString() returns its input if there is no translation. Instead, links without a translated hint show the message key as their tooltip. For example, the tooltip of "email user" is "EmailUserHint", and the tooltip of "watch" starts with "watch&autowatchlist=1".
-			hint = safeDecodeURI(l.article + '&action=' + l.action) + l.oldid ? '&oldid=' + l.oldid : '';
+			hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
 		}
 
 		return titledWikiLink({
@@ -152,17 +148,12 @@
 			url += '&oldid=' + l.oldid;
 		}
 
-		let cssClass = pg.misc.defaultNavlinkClassname;
-		if (typeof l.className !== 'undefined' && l.className) {
-			cssClass = l.className;
-		}
-
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			newWin: l.newWin,
 			title: typeof l.title !== 'undefined' ? l.title : null,
 			text: typeof l.text !== 'undefined' ? l.text : null,
-			className: cssClass,
+			className: l.className,
 			noPopup: l.noPopup,
 			onclick: l.onclick,
 		});
@@ -336,7 +327,7 @@
 		jsUrl = 'javascript:' + onClick; // jshint ignore:line
 		onClick += ';return false;';
 
-		return generalNavLink({
+		return generalLink({
 			url: jsUrl,
 			newWin: false, // can't have new windows with JS links, I think
 			title: title,
@@ -352,7 +343,7 @@
 		const jsUrl = simplePrintf('javascript:pg.fn.%s()', [l.id]); // jshint ignore:line
 		const title = popupString(simplePrintf('%sHint', [l.id]));
 		const onClick = simplePrintf('pg.fn.%s();return false;', [l.id]);
-		return generalNavLink({
+		return generalLink({
 			url: jsUrl,
 			newWin: false,
 			title: title,
@@ -413,7 +404,7 @@
 		}
 
 		const url = base + l.sep + article;
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			title: hint,
 			text: l.text,
@@ -443,11 +434,12 @@
 		const elem = document.createElement( 'a' );
 
 		elem.href = link.url;
-		// TODO: possible bug: The onclick attribute below is set to the text "undefined" if there is no onclick, which is the case for most links. This is harmless, but the attribute should be left out. In the same way, the tooltip would be "null" if the title is null, but I haven't found a link where that happens.
-		elem.title = link.title;
+		elem.title = link.title || '';
 		// The onclick event adds raw JS in textual form to the HTML.
 		// TODO: We should look into removing this, and/or auditing what gets sent.
-		elem.setAttribute( 'onclick', link.onclick );
+		if ( link.onclick ) {
+			elem.setAttribute( 'onclick', link.onclick );
+		}
 
 		if ( link.noPopup ) {
 			elem.setAttribute('noPopup', '1' );
@@ -545,9 +537,8 @@
 			encodeURIComponent(x.clickButton) +
 			'&actoken=' +
 			encodeURIComponent(autoClickToken());
-		// TODO: possible bug: x.minor and x.watch can also be undefined, which adds "autominor=undefined" and "autowatch=undefined" to the URL. This is harmless, because setCheckbox() ignores values it doesn't know.
-		cmd += x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
-		cmd += x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
+		cmd += x.minor === undefined || x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
+		cmd += x.watch === undefined || x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
 		cmd += '&autosummary=' + encodeURIComponent(x.summary);
 		cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
 		return appendParamsToLink(lk, cmd);
@@ -561,9 +552,8 @@
 			ret += '<hr />';
 
 			if (getValueOf('popupFixRedirs') && typeof autoEdit !== 'undefined' && autoEdit) {
-				ret += popupString('Redirects to: (Fix ');
 				log('redirLink: newTarget=' + redirMatch);
-				ret += addPopupShortcut(
+				const fixTargetLink = addPopupShortcut(
 					changeLinkTargetLink({
 						newTarget: redirMatch,
 						text: popupString('target'),
@@ -579,8 +569,7 @@
 					}),
 					'R'
 				);
-				ret += popupString(' or ');
-				ret += addPopupShortcut(
+				const fixTargetAndLabelLink = addPopupShortcut(
 					changeLinkTargetLink({
 						newTarget: redirMatch,
 						text: popupString('target & label'),
@@ -597,7 +586,7 @@
 					}),
 					'R'
 				);
-				ret += popupString(')');
+				ret += tprintf('Redirects to: (Fix %s or %s)', [fixTargetLink, fixTargetAndLabelLink]);
 			} else {
 				ret += popupString('Redirects') + popupString(' to ');
 			}
@@ -628,7 +617,7 @@
 
 		const uN = l.article.userName();
 
-		return generalNavLink({
+		return generalLink({
 			url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(uN),
 			newWin: l.newWin,
 			title: tprintf('Look up %s in ARIN whois database', [uN]),
@@ -680,7 +669,7 @@
 				url = simplePrintf(defaultToolUrl, [encodeURIComponent(uN), theWiki[0], theWiki[1]]);
 			}
 		}
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			title: tprintf('editCounterLinkHint', [uN]),
 			newWin: l.newWin,
@@ -697,7 +686,7 @@
 		const base = 'https://global-search.toolforge.org/?uselang=' + mw.config.get('wgUserLanguage') + '&q=';
 		const article = l.article.urlString({ keepSpaces: true });
 
-		return generalNavLink({
+		return generalLink({
 			url: base + article,
 			newWin: l.newWin,
 			title: tprintf('globalSearchHint', [safeDecodeURI(l.article)]),
@@ -714,7 +703,7 @@
 		const base = 'https://www.google.com/search?q=';
 		const article = l.article.urlString({ keepSpaces: true });
 
-		return generalNavLink({
+		return generalLink({
 			url: base + '%22' + article + '%22',
 			newWin: l.newWin,
 			title: tprintf('googleSearchHint', [safeDecodeURI(l.article)]),
@@ -735,19 +724,13 @@
 			article.urlString() +
 			'?uselang=' +
 			mw.config.get('wgUserLanguage');
-		return generalNavLink({
+		return generalLink({
 			url: url,
 			title: tprintf('editorListHint', [article]),
 			newWin: l.newWin,
 			text: l.text,
 			noPopup: 1,
 		});
-	}
-
-	function generalNavLink(l) {
-		// TODO: possible bug: l.className is undefined instead of null if it isn't set, and pg.misc.defaultNavlinkClassname is never set, so links never get the popupNavLink class.
-		l.className = l.className === null ? 'popupNavLink' : l.className;
-		return generalLink(l);
 	}
 
 	//////////////////////////////////////////////////

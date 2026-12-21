@@ -167,9 +167,7 @@
 			this.lastHookX = -100;
 			this.lastHookY = -100;
 		}
-		// TODO: possible bug: This is 0 if the mouse moves exactly horizontally or vertically, so the hooks don't run. The effect is small, because a timer also runs the hooks.
-		let diff = (this.lastHookX - x) * (this.lastHookY - y);
-		diff = diff >= 0 ? diff : -diff;
+		const diff = Math.max(Math.abs(this.lastHookX - x), Math.abs(this.lastHookY - y));
 		if (diff > 1) {
 			this.lastHookX = x;
 			this.lastHookY = y;
@@ -216,8 +214,7 @@
 		if (typeof this.savedHandler === 'function') {
 			document.onmousemove = this.savedHandler;
 		} else {
-			// TODO: possible bug: This doesn't remove the event handler, because onmousemove is inherited from the prototype. Setting it to null would. Nothing calls disable() at the moment.
-			delete document.onmousemove;
+			document.onmousemove = null;
 		}
 		if (this.timer) {
 			clearInterval(this.timer);

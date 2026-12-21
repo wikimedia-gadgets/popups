@@ -365,7 +365,7 @@
 				break;
 			case 'email':
 				this.print = specialLink;
-				this.specialpage = 'EmailUser';
+				this.specialpage = 'Emailuser';
 				this.sep = '/';
 				break;
 			case 'block':

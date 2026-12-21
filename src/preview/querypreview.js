@@ -418,8 +418,8 @@
 		const queryObj = getJsObj(userinfoResponse).query;
 		const user = anyChild(queryObj.users);
 		const messages = [];
-		// TODO: possible bug: user is null for IP addresses, because that API request doesn't include list=users. This throws an error, which the try/catch in newDownload() hides, so "IP user" and information about blocks are never shown for IP addresses.
-		if (user.groups) {
+		// There is no user for IP addresses, because that API request doesn't include list=users.
+		if (user && user.groups) {
 			user.groups.forEach((groupName) => {
 				if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 					messages.push('group-' + groupName + '-member');
@@ -469,11 +469,13 @@
 				page.revisions[0].slots.main.contentmodel === 'wikitext' ?
 					page.revisions[0].slots.main.content :
 					null;
-			// TODO: possible bug: If the page isn't wikitext, such as a .js or .css page, download.data is still the JSON of the API response, and that gets shown as the preview.
-			if (typeof content === 'string') {
-				download.data = content;
-				download.lastModified = new Date(page.revisions[0].timestamp);
+			if (typeof content !== 'string') {
+				// The page isn't wikitext, or its text is hidden. Don't show a preview, because download.data is still the JSON of the API response.
+				download.owner = null;
+				return;
 			}
+			download.data = content;
+			download.lastModified = new Date(page.revisions[0].timestamp);
 			if (page.pageprops.wikibase_item) {
 				download.wikibaseItem = page.pageprops.wikibase_item;
 				download.wikibaseRepo = jsObj.query.wikibase.repo.url.base +
@@ -660,10 +662,9 @@
 		const user = anyChild(queryobj.users);
 		if (user) {
 			const globaluserinfo = queryobj.globaluserinfo;
-			// TODO: possible bug: With formatversion=2, invalid and missing are true instead of '', so these messages are never shown.
-			if (user.invalid === '') {
-				ret.push(popupString('Invalid user'));
-			} else if (user.missing === '') {
+			if (user.invalid) {
+				ret.push(popupString('Invalid or IP user'));
+			} else if (user.missing) {
 				ret.push(popupString('Not a registered username'));
 			}
 			// Don't check blockedby here, because it's an empty string if the user has multiple blocks.

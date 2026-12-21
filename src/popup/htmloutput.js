@@ -22,8 +22,7 @@
 		} else {
 			// call this function again in a little while...
 			setTimeout(() => {
-				// TODO: possible bug: The append argument isn't passed on, so this replaces the content of the element instead of adding to it. This only matters if the element doesn't exist yet on the first try, which is rare.
-				setPopupHTML(str, elementId, popupId, onSuccess);
+				setPopupHTML(str, elementId, popupId, onSuccess, append);
 			}, 600);
 		}
 		return null;
@@ -166,8 +165,8 @@
 			if (typeof list[i] === typeof '') {
 				ret += emptySpanHTML(list[i], navpop.idNumber, 'div');
 			} else if (typeof list[i] === typeof [] && list[i].length > 0) {
-				// TODO: possible bug: split() returns three items here, so join() adds the nested elements twice: once inside of the parent and once after it. This creates duplicate IDs.
-				ret = ret.split(/(<\/[^>]*?>$)/).join(makeEmptySpans(list[i], navpop));
+				// Put the nested elements inside of the previous element.
+				ret = ret.replace(/<\/[^>]*?>$/, (closingTag) => makeEmptySpans(list[i], navpop) + closingTag);
 			} else if (typeof list[i] === typeof {} && list[i].nodeType) {
 				ret += emptySpanHTML(list[i].name, navpop.idNumber, list[i].nodeType);
 			}

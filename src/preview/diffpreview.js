@@ -256,10 +256,10 @@
 		// for *those* nodes in the next pass
 		for (i = 0; i < b.length; ++i) {
 			if (bb[i] === 1) {
-				for (j = Math.max(0, i - context); j < Math.min(b.length, i + context); ++j) {
+				for (j = Math.max(0, i - context); j < Math.min(b.length, i + context + 1); ++j) {
 					if (!bb[j]) {
-						// TODO: possible bug: Because this is 1, the loop treats the context line as a changed line and adds context to it as well, so every line after a change is included. The same goes for the loop below. With the default settings this is mostly hidden, because shortenDiffString() shortens long unchanged parts later. It's visible if popupDiffContextCharacters is set to a high number.
-						bb[j] = 1;
+						// Use 0.5 instead of 1, so that context lines don't get their own context.
+						bb[j] = 0.5;
 						aa[b[j].row] = 0.5;
 					}
 				}
@@ -268,9 +268,9 @@
 
 		for (i = 0; i < a.length; ++i) {
 			if (aa[i] === 1) {
-				for (j = Math.max(0, i - context); j < Math.min(a.length, i + context); ++j) {
+				for (j = Math.max(0, i - context); j < Math.min(a.length, i + context + 1); ++j) {
 					if (!aa[j]) {
-						aa[j] = 1;
+						aa[j] = 0.5;
 						bb[a[j].row] = 0.5;
 					}
 				}

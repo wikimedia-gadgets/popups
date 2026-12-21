@@ -37,8 +37,8 @@
 	Previewmaker.prototype.killComments = function () {
 		// this also kills one trailing newline, eg [[diamyo]]
 		this.data = this.data.replace(
-			// TODO: possible bug: [^$] doesn't match dollar signs, so comments that contain one aren't removed here. It was probably meant to match any character. killHTML() removes most of these comments later, but not if they also contain a tag, such as <!-- $5 <b>bold</b> text -->. Part of that comment is shown in the preview.
-			/^<!--[^$]*?-->\n|\n<!--[^$]*?-->(?=\n)|<!--[^$]*?-->/g,
+			// (?:(?!-->)[\s\S])* matches everything up to the end of the comment, but not past it.
+			/^<!--(?:(?!-->)[\s\S])*-->\n|\n<!--(?:(?!-->)[\s\S])*-->(?=\n)|<!--(?:(?!-->)[\s\S])*-->/g,
 			''
 		);
 	};
@@ -47,9 +47,13 @@
 	 * @private
 	 */
 	Previewmaker.prototype.killDivs = function () {
-		// say goodbye, divs (can be nested, so use * not *?)
-		// TODO: possible bug: This uses *? even though the comment above says not to, so part of the text of nested divs is left behind.
-		this.data = this.data.replace(/< *div[^>]* *>[\s\S]*?< *\/ *div *>/gi, '');
+		// say goodbye, divs. They can be nested, so remove the ones that don't contain another div until there are none left.
+		const innermostDiv = /< *div[^>]*>(?:(?!< *div[^>]*>)[\s\S])*?< *\/ *div *>/gi;
+		let previousData;
+		do {
+			previousData = this.data;
+			this.data = this.data.replace(innermostDiv, '');
+		} while (this.data !== previousData);
 	};
 
 	/**
@@ -207,8 +211,8 @@
 	 */
 	Previewmaker.prototype.killHTML = function () {
 		// kill <ref ...>...</ref>
-		// TODO: possible bug: This doesn't match tags with a slash in an attribute, such as <ref name="a/b">, so the text of those references is left behind.
-		this.kill(/<ref\b[^/>]*?>/i, /<\/ref>/i);
+		// The slash can be part of an attribute, such as <ref name="a/b">, but <ref name="a" /> has no closing tag.
+		this.kill(/<ref\b(?:[^>]*[^>\s/])?\s*>/i, /<\/ref>/i);
 
 		// let's also delete entire lines starting with <. it's worth a try.
 		this.data = this.data.replace(/(^|\n) *<.*/g, '\n');
@@ -288,8 +292,7 @@
 		// leading space is bad, mmkay?
 		d[0] = d[0].replace(/^\s*/, '');
 
-		// TODO: possible bug: There is no word boundary before the abbreviations, so any word that ends with one of them counts, such as "first" (St), "music" (sic) and "piano" (no).
-		const notSentenceEnds = /([^.][a-z][.] *[a-z]|etc|sic|Dr|Mr|Mrs|Ms|St|no|op|cit|\[[^\]]*|\s[A-Zvclm])$/i;
+		const notSentenceEnds = /([^.][a-z][.] *[a-z]|\b(?:etc|sic|Dr|Mr|Mrs|Ms|St|no|op|cit)|\[[^\]]*|\s[A-Zvclm])$/i;
 		d = this.fixSentenceEnds(d, notSentenceEnds);
 
 		this.fullLength = d.join('').length;
@@ -431,8 +434,7 @@
 		const match = reAes.exec(this.data);
 		if (match) {
 			// we have a section link. Split it, process it, combine it.
-			// TODO: possible bug: This assumes that there is a space before the section marker. If there isn't, the last character of the prefix is lost.
-			const prefix = this.data.slice(0, Math.max(0, match.index - 1));
+			const prefix = this.data.slice(0, match.index).trimEnd();
 			const section = match[1];
 			const postfix = this.data.slice(reAes.lastIndex);
 

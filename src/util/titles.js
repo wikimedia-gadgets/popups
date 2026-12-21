@@ -328,8 +328,7 @@
 				if (localizedNamespace === '') {
 					this.value = this.stripNamespace();
 				} else {
-					// TODO: possible bug: this.value is supposed to have spaces instead of underscores, but this creates titles like "User_talk:Foo". The same goes for toArticleFromTalkPage(). This has no visible effect in the popup, because tooltips replace the underscores and URLs need them anyway.
-					this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
+					this.value = localizedNamespace + ':' + this.stripNamespace();
 				}
 				return this.value;
 			}
@@ -384,7 +383,7 @@
 				if (localizedNamespace === '') {
 					this.value = this.stripNamespace();
 				} else {
-					this.value = localizedNamespace.split(' ').join('_') + ':' + this.stripNamespace();
+					this.value = localizedNamespace + ':' + this.stripNamespace();
 				}
 				return this.value;
 			}
@@ -437,12 +436,6 @@
 		this.value = value.slice(0, anch).split('_').join(' ');
 		this.anchor = value.slice(anch + 1);
 		this.ns = null; // wait until namespace() is called
-	};
-	Title.prototype.setUrl = function (urlfrag) {
-		const anch = urlfrag.indexOf('#');
-		// TODO: possible bug: The value is empty if there is no anchor, and the next line always loses the anchor because it has already been cut off from this.value. Nothing calls setUrl(), so it could also be removed.
-		this.value = safeDecodeURI(urlfrag.slice(0, Math.max(0, anch)));
-		this.anchor = this.value.slice(anch + 1);
 	};
 	Title.prototype.append = function (x) {
 		this.setUtf(this.value + x);
@@ -599,6 +592,9 @@
 		return false;
 	}
 	function isPopupLink(a) {
+		if (!(a instanceof HTMLAnchorElement)) {
+			return false;
+		}
 		// NB for performance reasons, TOC links generally return true
 		// they should be stripped out later
 
