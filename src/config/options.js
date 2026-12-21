@@ -1,7 +1,9 @@
 //////////////////////////////////////////////////
 // options
 
-// check for existing value, else use default
+/**
+ * check for existing value, else use default
+ */
 function defaultize(x) {
 	if (pg.option[x] === null || typeof pg.option[x] === 'undefined') {
 		if (typeof window[x] !== 'undefined') {

@@ -413,7 +413,9 @@ function formattedTime(date) {
 	return date.toLocaleTimeString(getLocales(), options);
 }
 
-// Get the proper groupnames for the technicalgroups
+/**
+ * Get the proper groupnames for the technicalgroups
+ */
 function fetchUserGroupNames(userinfoResponse) {
 	const queryObj = getJsObj(userinfoResponse).query;
 	const user = anyChild(queryObj.users);
