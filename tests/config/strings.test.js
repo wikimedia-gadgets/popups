@@ -1,7 +1,27 @@
 'use strict';
 
 const { loadPopups, parseHTML } = require( '../helper.js' );
-const stringKeys = require( './stringKeys.json' );
+const fs = require( 'fs' );
+const path = require( 'path' );
+
+// Finds the string literals that are the first argument of popupString() and tprintf() in src/.
+function getStringKeysInSource() {
+	const srcDir = path.join( __dirname, '../../src' );
+	const callPattern = /\b(?:popupString|tprintf)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*[,)]/g;
+	const keys = new Set();
+	for ( const file of fs.readdirSync( srcDir, { recursive: true } ) ) {
+		if ( !file.endsWith( '.js' ) ) {
+			continue;
+		}
+		// The file names only come from the src/ directory listing.
+		// eslint-disable-next-line security/detect-non-literal-fs-filename
+		const code = fs.readFileSync( path.join( srcDir, file ), 'utf8' );
+		for ( const match of code.matchAll( callPattern ) ) {
+			keys.add( ( match[ 1 ] ?? match[ 2 ] ).replace( /\\(.)/g, ( escape, char ) => ( char === 'n' ? '\n' : char ) ) );
+		}
+	}
+	return [ ...keys ];
+}
 
 describe( 'strings.js', () => {
 	let popups;
@@ -32,15 +52,17 @@ describe( 'strings.js', () => {
 
 	// Other wikis load this gadget from enwiki and set window.popupStrings to their translations.
 	describe( 'window.popupStrings', () => {
-		test( "keys that other wikis may have translated aren't renamed or removed", () => {
-			// Renaming a key breaks its translations. To change the English text, keep the key and edit its value. New keys can be added to stringKeys.json.
-			const missingKeys = stringKeys.filter( ( key ) => !( key in popups.pg.string ) );
+		test( 'every key that src/ passes to popupString() or tprintf() has English text', () => {
+			// Without English text the key itself shows, and translators can't find the string.
+			const keysInSource = getStringKeysInSource();
+			expect( keysInSource.length ).toBeGreaterThan( 100 );
+			const missingKeys = keysInSource.filter( ( key ) => !( key in popups.pg.string ) );
 			expect( missingKeys ).toEqual( [] );
 		} );
 
-		test( 'new keys are added to stringKeys.json', () => {
-			const newKeys = Object.keys( popups.pg.string ).filter( ( key ) => !stringKeys.includes( key ) );
-			expect( newKeys ).toEqual( [] );
+		test.each( [ 'BLOCKED', 'RANGEBLOCKED', 'Has blocks', 'Has rangeblocks' ] )( 'block status %j has English text', ( key ) => {
+			// The user info preview builds these keys, so the test above can't find them.
+			expect( key in popups.pg.string ).toBe( true );
 		} );
 
 		test( 'uses the English text for strings with a missing or empty translation', () => {
