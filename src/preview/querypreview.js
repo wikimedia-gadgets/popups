@@ -66,26 +66,26 @@ function loadAPIPreview(queryType, article, navpop) {
 			break;
 	}
 	pendingNavpopTask(navpop);
-	const callback = function (d) {
+	const callback = function (download) {
 		log('callback of API functions was hit');
 		if (queryType === 'userinfo') {
 			// We need to do another API request
-			fetchUserGroupNames(d.data).then(() => {
-				showAPIPreview(queryType, htmlGenerator(article, d, navpop), navpop.idNumber, navpop, d);
+			fetchUserGroupNames(download.data).then(() => {
+				showAPIPreview(queryType, htmlGenerator(article, download, navpop), navpop.idNumber, navpop, download);
 			});
 			return;
 		}
-		showAPIPreview(queryType, htmlGenerator(article, d, navpop), navpop.idNumber, navpop, d);
+		showAPIPreview(queryType, htmlGenerator(article, download, navpop), navpop.idNumber, navpop, download);
 	};
-	const go = function () {
+	const downloadQueryData = function () {
 		getPageWithCaching(url, callback, navpop);
 		return true;
 	};
 
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-		go();
+		downloadQueryData();
 	} else {
-		navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
+		navpop.addHook(downloadQueryData, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
 	}
 }
 
@@ -194,10 +194,10 @@ function getMWDateFormat() {
  * Creates a HTML table that's shown in the history and user-contribs popups.
  *
  * @param {Title} article
- * @param {Object[]} h - a list of revisions, returned from the API
+ * @param {Object[]} edits - a list of revisions, returned from the API
  * @param {boolean} reallyContribs - true only if we're displaying user contributions
  */
-function editPreviewTable(article, h, reallyContribs) {
+function editPreviewTable(article, edits, reallyContribs) {
 	let html = ['<table>'];
 	let day = null;
 	let curart = article;
@@ -231,7 +231,7 @@ function editPreviewTable(article, h, reallyContribs) {
 		};
 	} else {
 		// It's a regular history page, so make (cur | last) links
-		const firstRevid = h[0].revid;
+		const firstRevid = edits[0].revid;
 		makeFirstColumnLinks = function (currentRevision) {
 			let result = '(';
 			result +=
@@ -260,13 +260,13 @@ function editPreviewTable(article, h, reallyContribs) {
 		};
 	}
 
-	for (let i = 0; i < h.length; ++i) {
+	for (let i = 0; i < edits.length; ++i) {
 		if (reallyContribs) {
-			page = h[i].title;
+			page = edits[i].title;
 			curart = new Title(page);
 		}
-		const minor = h[i].minor ? '<b>m </b>' : '';
-		const editDate = new Date(h[i].timestamp);
+		const minor = edits[i].minor ? '<b>m </b>' : '';
+		const editDate = new Date(edits[i].timestamp);
 		let thisDay = formattedDate(editDate);
 		const thisTime = formattedTime(editDate);
 		if (thisDay === day) {
@@ -280,14 +280,14 @@ function editPreviewTable(article, h, reallyContribs) {
 			);
 		}
 		html.push('<tr class="popup_history_row_' + (i % 2 ? 'odd' : 'even') + '">');
-		html.push('<td>' + makeFirstColumnLinks(h[i]) + '</td>');
+		html.push('<td>' + makeFirstColumnLinks(edits[i]) + '</td>');
 		html.push(
 			'<td>' +
 				'<a href="' +
 				pg.wiki.titlebase +
 				new Title(curart).urlString() +
 				'&oldid=' +
-				h[i].revid +
+				edits[i].revid +
 				'">' +
 				thisTime +
 				'</a></td>'
@@ -295,8 +295,8 @@ function editPreviewTable(article, h, reallyContribs) {
 		let col3url = '',
 			col3txt = '';
 		if (!reallyContribs) {
-			const user = h[i].user;
-			if (!h[i].userhidden) {
+			const user = edits[i].user;
+			if (!edits[i].userhidden) {
 				if (pg.re.ipUser.test(user)) {
 					col3url =
 						pg.wiki.titlebase +
@@ -329,10 +329,10 @@ function editPreviewTable(article, h, reallyContribs) {
 				'</a></td>'
 		);
 		let comment = '';
-		const c = h[i].comment || ( typeof h[i].slots !== 'undefined' ? h[i].slots.main.content : null );
+		const c = edits[i].comment || ( typeof edits[i].slots !== 'undefined' ? edits[i].slots.main.content : null );
 		if (c) {
 			comment = new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
-		} else if (h[i].commenthidden) {
+		} else if (edits[i].commenthidden) {
 			comment = popupString('revdel');
 		}
 		html.push('<td>' + (!reallyContribs ? minor : '') + comment + '</td>');
@@ -343,10 +343,10 @@ function editPreviewTable(article, h, reallyContribs) {
 	return html.join('');
 }
 
-function adjustDate(d, offset) {
+function adjustDate(date, offset) {
 	// offset is in minutes
-	const o = offset * 60 * 1000;
-	return new Date(Number(d) + o);
+	const offsetMs = offset * 60 * 1000;
+	return new Date(Number(date) + offsetMs);
 }
 
 /**
@@ -364,11 +364,11 @@ function formattedDateTime(date) {
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
+		const localDate = convertTimeZone(date, getTimeZone());
 		return (
-			map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-') +
+			map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-') +
 			'T' +
-			map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':')
+			map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':')
 		);
 	}
 
@@ -381,13 +381,13 @@ function formattedDate(date) {
 	// fallback for IE11 and unknown timezones
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-		const d2 = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [d2.getUTCFullYear(), d2.getUTCMonth() + 1, d2.getUTCDate()]).join('-');
+		const localDate = adjustDate(date, getTimeOffset());
+		return map(zeroFill, [localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate()]).join('-');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-');
+		const localDate = convertTimeZone(date, getTimeZone());
+		return map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-');
 	}
 
 	const options = getValueOf('popupDateFormatterOptions');
@@ -399,13 +399,13 @@ function formattedTime(date) {
 	// fallback for IE11 and unknown timezones
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-		const d2 = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [d2.getUTCHours(), d2.getUTCMinutes(), d2.getUTCSeconds()]).join(':');
+		const localDate = adjustDate(date, getTimeOffset());
+		return map(zeroFill, [localDate.getUTCHours(), localDate.getUTCMinutes(), localDate.getUTCSeconds()]).join(':');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
+		const localDate = convertTimeZone(date, getTimeZone());
+		return map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':');
 	}
 
 	const options = getValueOf('popupTimeFormatterOptions');

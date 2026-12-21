@@ -482,8 +482,8 @@ Navpopup.prototype.showSoonIfStable = function (time) {
 			newY = Navpopup.tracker.y;
 		const dx = savedThis.stableX - newX,
 			dy = savedThis.stableY - newY;
-		const fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-		if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
+		const fuzzSquared = 0; // savedThis.fuzz * savedThis.fuzz;
+		if ((dx * dx) <= fuzzSquared && (dy * dy) <= fuzzSquared) {
 			log('mouse is stable');
 			clearInterval(savedThis.showSoonStableTimer);
 			savedThis.reposition(newX + 2, newY + 2);
@@ -637,10 +637,10 @@ Navpopup.prototype.makeDraggable = function (handleName) {
 	if (!dragHandle) {
 		dragHandle = this.mainDiv;
 	}
-	const np = this;
+	const navpop = this;
 	drag.endHook = function (x, y) {
 		Navpopup.tracker.dirty = true;
-		np.reposition(x, y);
+		navpop.reposition(x, y);
 	};
 	drag.init(dragHandle, this.mainDiv);
 };
@@ -740,9 +740,9 @@ Navpopup.prototype.addDownload = function (download) {
  */
 Navpopup.prototype.abortDownloads = function () {
 	for (let i = 0; i < this.downloads.length; ++i) {
-		const d = this.downloads[i];
-		if (d && d.abort) {
-			d.abort();
+		const download = this.downloads[i];
+		if (download && download.abort) {
+			download.abort();
 		}
 	}
 	this.downloads = [];

@@ -54,11 +54,28 @@ function loadDiff(article, oldid, diff, navpop) {
 			navpop.diffData.oldRev.revid = data.compare.fromrevid;
 			navpop.diffData.newRev.revid = data.compare.torevid;
 
+			// The API leaves out the revision ID if there is no newer or older revision.
+			if (!navpop.diffData.newRev.revid) {
+				showDiffMessage(navpop, 'There is no newer revision');
+				return;
+			}
+
+			// These only need the newer revision, so they also work for the first revision of a page.
 			updateThankLink(navpop, article);
-			addReviewLink(navpop, 'popupMiscTools');
 			addPatrolLink(navpop, 'popupMiscTools');
 
-			const go = function () {
+			if (!navpop.diffData.oldRev.revid) {
+				showDiffMessage(navpop, 'This is the first revision');
+				return;
+			}
+			if (navpop.diffData.oldRev.revid === navpop.diffData.newRev.revid) {
+				showDiffMessage(navpop, 'The revisions are the same');
+				return;
+			}
+
+			addReviewLink(navpop, 'popupMiscTools');
+
+			const downloadDiffs = function () {
 				pendingNavpopTask(navpop);
 				let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
 
@@ -70,12 +87,32 @@ function loadDiff(article, oldid, diff, navpop) {
 				return true; // remove hook once run
 			};
 			if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-				go();
+				downloadDiffs();
 			} else {
-				navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS');
+				navpop.addHook(downloadDiffs, 'unhide', 'before', 'DOWNLOAD_DIFFS');
+			}
+		}, (code) => {
+			errlog('Could not compare revisions: ' + code);
+			switch (code) {
+				case 'missingcontent':
+					showDiffMessage(navpop, 'The text of a revision is hidden or missing');
+					break;
+				case 'nosuchrevid':
+					showDiffMessage(navpop, 'A revision does not exist or was deleted');
+					break;
+				default:
+					showDiffMessage(navpop, 'Could not get diff');
+					break;
 			}
 		});
 	});
+}
+
+/**
+ * Show a message where the diff would be
+ */
+function showDiffMessage(navpop, message) {
+	setPopupHTML('<hr />' + popupString(message), 'popupPreview', navpop.idNumber);
 }
 
 /**
@@ -120,10 +157,10 @@ function addReviewLink(navpop, target) {
 			//  * old version is patrolled and the new version is not patrolled
 			//  * old version is patrolled and the new version is more recent than the last reviewed version
 			if (stableRevId === navpop.diffData.oldRev.revid) {
-				const a = document.createElement('a');
-				a.innerHTML = popupString('mark patrolled');
-				a.title = popupString('markpatrolledHint');
-				a.onclick = function () {
+				const anchor = document.createElement('a');
+				anchor.innerHTML = popupString('mark patrolled');
+				anchor.title = popupString('markpatrolledHint');
+				anchor.onclick = function () {
 					const params = {
 						action: 'review',
 						revid: navpop.diffData.newRev.revid,
@@ -135,13 +172,13 @@ function addReviewLink(navpop, target) {
 					getMwApi()
 						.postWithToken('csrf', params)
 						.then(() => {
-							a.style.display = 'none';
+							anchor.style.display = 'none';
 							// TODO: Update current page and other already constructed popups
 						}, () => {
 							alert(popupString('Could not marked this edit as patrolled'));
 						});
 				};
-				setPopupHTML(a, target, navpop.idNumber, null, true);
+				setPopupHTML(anchor, target, navpop.idNumber, null, true);
 			}
 		});
 }
@@ -159,12 +196,12 @@ function addPatrolLink(navpop, target) {
 	}
 	const revid = navpop.diffData.newRev.revid;
 	log('addPatrolLink: adding patrol link for revid=' + revid);
-	const a = document.createElement('a');
-	a.textContent = popupString('patrol');
-	a.title = popupString('patrolHint');
-	a.style.cursor = 'pointer';
+	const anchor = document.createElement('a');
+	anchor.textContent = popupString('patrol');
+	anchor.title = popupString('patrolHint');
+	anchor.style.cursor = 'pointer';
 	let busy = false;
-	a.onclick = function () {
+	anchor.onclick = function () {
 		if (busy) {
 			return;
 		}
@@ -174,25 +211,25 @@ function addPatrolLink(navpop, target) {
 			.postWithToken('patrol', { action: 'patrol', revid: revid })
 			.then(() => {
 				log('addPatrolLink: revid=' + revid + ' patrolled');
-				a.textContent = popupString('patrolled');
-				a.title = '';
-				a.style.cursor = 'default';
-				a.onclick = null;
+				anchor.textContent = popupString('patrolled');
+				anchor.title = '';
+				anchor.style.cursor = 'default';
+				anchor.onclick = null;
 			}, (code) => {
 				log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
 				busy = false;
 				if (String(code).includes('alreadypatrolled')) {
 					// Nothing was submitted by us here: the edit was already patrolled (or autopatrolled) before
-					a.textContent = popupString('alreadyPatrolled');
-					a.title = '';
-					a.style.cursor = 'default';
-					a.onclick = null;
+					anchor.textContent = popupString('alreadyPatrolled');
+					anchor.title = '';
+					anchor.style.cursor = 'default';
+					anchor.onclick = null;
 					return;
 				}
 				alert(popupString('Could not patrol this edit') + ' (' + code + ')');
 			});
 	};
-	setPopupHTML(a, target, navpop.idNumber, null, true);
+	setPopupHTML(anchor, target, navpop.idNumber, null, true);
 }
 
 function doneDiff(download) {
@@ -217,112 +254,112 @@ function doneDiff(download) {
 				navpop.diffData.newRev.revision = revisions[i];
 			}
 		}
+		insertDiff(navpop);
 	} catch (someError) {
-		// TODO: possible bug: insertDiff() still runs after this and throws an error, because the revisions are missing. The try/catch in newDownload() hides that error, so the popup has no diff and no error message.
-		errlog('Could not get diff');
+		// loadDiff() handles the expected problems, so this is for unexpected data.
+		errlog('Could not get diff: ' + someError);
+		showDiffMessage(navpop, 'Could not get diff');
 	}
-
-	insertDiff(navpop);
 }
 
-function rmBoringLines(a, b, context) {
+function rmBoringLines(oldRows, newRows, context) {
 	if (typeof context === 'undefined') {
 		context = 2;
 	}
 	// this is fairly slow... i think it's quicker than doing a word-based diff from the off, though
-	const aa = [],
-		aaa = [];
-	const bb = [],
-		bbb = [];
+	const oldScores = [],
+		keptOldLines = [];
+	const newScores = [],
+		keptNewLines = [];
 	let i, j;
 
-	// first, gather all disconnected nodes in a and all crossing nodes in a and b
-	for (i = 0; i < a.length; ++i) {
-		if (!a[i].paired) {
-			aa[i] = 1;
-		} else if (countCrossings(b, a, i, true)) {
-			aa[i] = 1;
-			bb[a[i].row] = 1;
+	// first, gather all disconnected nodes in oldRows and all crossing nodes in oldRows and newRows
+	for (i = 0; i < oldRows.length; ++i) {
+		if (!oldRows[i].paired) {
+			oldScores[i] = 1;
+		} else if (countCrossings(newRows, oldRows, i, true)) {
+			oldScores[i] = 1;
+			newScores[oldRows[i].row] = 1;
 		}
 	}
 
-	// pick up remaining disconnected nodes in b
-	for (i = 0; i < b.length; ++i) {
-		if (bb[i] === 1) {
+	// pick up remaining disconnected nodes in newRows
+	for (i = 0; i < newRows.length; ++i) {
+		if (newScores[i] === 1) {
 			continue;
 		}
-		if (!b[i].paired) {
-			bb[i] = 1;
+		if (!newRows[i].paired) {
+			newScores[i] = 1;
 		}
 	}
 
 	// another pass to gather context: we want the neighbours of included nodes which are not
 	// yet included we have to add in partners of these nodes, but we don't want to add context
 	// for *those* nodes in the next pass
-	for (i = 0; i < b.length; ++i) {
-		if (bb[i] === 1) {
-			for (j = Math.max(0, i - context); j < Math.min(b.length, i + context + 1); ++j) {
-				if (!bb[j]) {
+	for (i = 0; i < newRows.length; ++i) {
+		if (newScores[i] === 1) {
+			for (j = Math.max(0, i - context); j < Math.min(newRows.length, i + context + 1); ++j) {
+				if (!newScores[j]) {
 					// Use 0.5 instead of 1, so that context lines don't get their own context.
-					bb[j] = 0.5;
-					aa[b[j].row] = 0.5;
+					newScores[j] = 0.5;
+					oldScores[newRows[j].row] = 0.5;
 				}
 			}
 		}
 	}
 
-	for (i = 0; i < a.length; ++i) {
-		if (aa[i] === 1) {
-			for (j = Math.max(0, i - context); j < Math.min(a.length, i + context + 1); ++j) {
-				if (!aa[j]) {
-					aa[j] = 0.5;
-					bb[a[j].row] = 0.5;
+	for (i = 0; i < oldRows.length; ++i) {
+		if (oldScores[i] === 1) {
+			for (j = Math.max(0, i - context); j < Math.min(oldRows.length, i + context + 1); ++j) {
+				if (!oldScores[j]) {
+					oldScores[j] = 0.5;
+					newScores[oldRows[j].row] = 0.5;
 				}
 			}
 		}
 	}
 
-	for (i = 0; i < bb.length; ++i) {
-		if (bb[i] > 0) {
+	for (i = 0; i < newScores.length; ++i) {
+		if (newScores[i] > 0) {
 			// it's a row we need
-			if (b[i].paired) {
-				// in both versions; its partner should be in aa
-				bbb.push(b[i].text);
+			if (newRows[i].paired) {
+				// in both versions; its partner should be in oldScores
+				keptNewLines.push(newRows[i].text);
 			} else {
-				bbb.push(b[i]);
+				keptNewLines.push(newRows[i]);
 			}
 		}
 	}
-	for (i = 0; i < aa.length; ++i) {
-		if (aa[i] > 0) {
+	for (i = 0; i < oldScores.length; ++i) {
+		if (oldScores[i] > 0) {
 			// it's a row we need
-			if (a[i].paired) {
-				// in both versions; its partner should be in bb
-				aaa.push(a[i].text);
+			if (oldRows[i].paired) {
+				// in both versions; its partner should be in newScores
+				keptOldLines.push(oldRows[i].text);
 			} else {
-				aaa.push(a[i]);
+				keptOldLines.push(oldRows[i]);
 			}
 		}
 	}
 
-	return { a: aaa, b: bbb };
+	return { oldLines: keptOldLines, newLines: keptNewLines };
 }
 
-function stripOuterCommonLines(a, b, context) {
-	let i = 0;
-	while (i < a.length && i < b.length && a[i] === b[i]) {
-		++i;
+function stripOuterCommonLines(oldLines, newLines, context) {
+	let start = 0;
+	while (start < oldLines.length && start < newLines.length && oldLines[start] === newLines[start]) {
+		++start;
 	}
-	let j = a.length - 1;
-	let k = b.length - 1;
-	while (j >= 0 && k >= 0 && a[j] === b[k]) {
-		--j;
-		--k;
+	let oldEnd = oldLines.length - 1;
+	let newEnd = newLines.length - 1;
+	while (oldEnd >= 0 && newEnd >= 0 && oldLines[oldEnd] === newLines[newEnd]) {
+		--oldEnd;
+		--newEnd;
 	}
 
 	return {
-		a: a.slice(Math.max(0, i - 1 - context), Math.min(a.length + 1, j + context + 1)),
-		b: b.slice(Math.max(0, i - 1 - context), Math.min(b.length + 1, k + context + 1)),
+		oldLines: oldLines.slice(Math.max(0, start - 1 - context), Math.min(oldLines.length + 1, oldEnd + context + 1)),
+		newLines: newLines.slice(Math.max(0, start - 1 - context), Math.min(newLines.length + 1, newEnd + context + 1)),
 	};
 }
 
@@ -333,8 +370,8 @@ function insertDiff(navpop) {
 	let oldlines = navpop.diffData.oldRev.revision.slots.main.content.split('\n');
 	let newlines = navpop.diffData.newRev.revision.slots.main.content.split('\n');
 	let inner = stripOuterCommonLines(oldlines, newlines, getValueOf('popupDiffContextLines'));
-	oldlines = inner.a;
-	newlines = inner.b;
+	oldlines = inner.oldLines;
+	newlines = inner.newLines;
 	let truncated = false;
 	getValueOf('popupDiffMaxLines');
 	if (
@@ -348,14 +385,12 @@ function insertDiff(navpop) {
 			newlines.slice(0, pg.option.popupDiffMaxLines),
 			pg.option.popupDiffContextLines
 		);
-		oldlines = inner.a;
-		newlines = inner.b;
+		oldlines = inner.oldLines;
+		newlines = inner.newLines;
 	}
 
 	const lineDiff = diff(oldlines, newlines);
-	const lines2 = rmBoringLines(lineDiff.o, lineDiff.n);
-	const oldlines2 = lines2.a;
-	const newlines2 = lines2.b;
+	const shownLines = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
 
 	let html = '<hr />';
 	if (getValueOf('popupDiffDates')) {
@@ -363,7 +398,7 @@ function insertDiff(navpop) {
 		html += '<hr />';
 	}
 	html += shortenDiffString(
-		diffString(oldlines2.join('\n'), newlines2.join('\n')),
+		diffString(shownLines.oldLines.join('\n'), shownLines.newLines.join('\n')),
 		getValueOf('popupDiffContextCharacters')
 	).join('<hr />');
 	setPopupTipsAndHTML(

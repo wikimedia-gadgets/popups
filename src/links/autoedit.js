@@ -175,19 +175,19 @@ function autoEdit() {
 				pg.wiki.apiwikibase +
 				'?action=query&format=json&formatversion=2&prop=revisions&revids=' +
 				rvid;
-			startDownload(url, null, autoEdit2);
+			startDownload(url, null, autoEditSetSummary);
 		} else {
-			autoEdit2();
+			autoEditSetSummary();
 		}
 	});
 }
 
-function autoEdit2(d) {
+function autoEditSetSummary(download) {
 	let summary = mw.util.getParamValue('autosummary');
 	let summaryprompt = mw.util.getParamValue('autosummaryprompt');
 	let summarynotice = '';
-	if (d && d.data && mw.util.getParamValue('autorv')) {
-		const s = getRvSummary(summary, d.data);
+	if (download && download.data && mw.util.getParamValue('autorv')) {
+		const s = getRvSummary(summary, download.data);
 		if (s === false) {
 			summaryprompt = true;
 			summarynotice = popupString(
@@ -217,14 +217,14 @@ function autoEdit2(d) {
 	}
 	// Attempt to avoid possible premature clicking of the save button
 	// (maybe delays in updates to the DOM are to blame?? or a red herring)
-	setTimeout(autoEdit3, 100);
+	setTimeout(autoEditClickButton, 100);
 }
 
 function autoClickToken() {
 	return mw.user.sessionId();
 }
 
-function autoEdit3() {
+function autoEditClickButton() {
 	if (mw.util.getParamValue('actoken') !== autoClickToken()) {
 		return;
 	}
@@ -250,11 +250,11 @@ function autoEdit3() {
 	}
 }
 
-function bannerMessage(s) {
+function bannerMessage(message) {
 	const headings = document.getElementsByTagName('h1');
 	if (headings.length) {
 		const div = document.createElement('div');
-		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(s) + '</b>';
+		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(message) + '</b>';
 		headings[0].parentNode.insertBefore(div, headings[0]);
 	}
 }
