@@ -40,8 +40,8 @@
 
 	function formatAge(age) {
 		// coerce into a number
-		let a = 0 + age;
-		const aa = a;
+		const ageMs = 0 + age;
+		let remaining = ageMs;
 
 		const seclen = 1000;
 		const minlen = 60 * seclen;
@@ -49,41 +49,41 @@
 		const daylen = 24 * hourlen;
 		const weeklen = 7 * daylen;
 
-		const numweeks = (a - (a % weeklen)) / weeklen;
-		a = a - numweeks * weeklen;
+		const numweeks = (remaining - (remaining % weeklen)) / weeklen;
+		remaining = remaining - numweeks * weeklen;
 		const sweeks = addunit(numweeks, 'week');
-		const numdays = (a - (a % daylen)) / daylen;
-		a = a - numdays * daylen;
+		const numdays = (remaining - (remaining % daylen)) / daylen;
+		remaining = remaining - numdays * daylen;
 		const sdays = addunit(numdays, 'day');
-		const numhours = (a - (a % hourlen)) / hourlen;
-		a = a - numhours * hourlen;
+		const numhours = (remaining - (remaining % hourlen)) / hourlen;
+		remaining = remaining - numhours * hourlen;
 		const shours = addunit(numhours, 'hour');
-		const nummins = (a - (a % minlen)) / minlen;
-		a = a - nummins * minlen;
+		const nummins = (remaining - (remaining % minlen)) / minlen;
+		remaining = remaining - nummins * minlen;
 		const smins = addunit(nummins, 'minute');
-		const numsecs = (a - (a % seclen)) / seclen;
-		a = a - numsecs * seclen;
+		const numsecs = (remaining - (remaining % seclen)) / seclen;
+		remaining = remaining - numsecs * seclen;
 		const ssecs = addunit(numsecs, 'second');
 
-		if (aa > 4 * weeklen) {
+		if (ageMs > 4 * weeklen) {
 			return sweeks;
 		}
-		if (aa > weeklen) {
+		if (ageMs > weeklen) {
 			return sweeks + ' ' + sdays;
 		}
-		if (aa > daylen) {
+		if (ageMs > daylen) {
 			return sdays + ' ' + shours;
 		}
-		if (aa > 6 * hourlen) {
+		if (ageMs > 6 * hourlen) {
 			return shours;
 		}
-		if (aa > hourlen) {
+		if (ageMs > hourlen) {
 			return shours + ' ' + smins;
 		}
-		if (aa > 10 * minlen) {
+		if (ageMs > 10 * minlen) {
 			return smins;
 		}
-		if (aa > minlen) {
+		if (ageMs > minlen) {
 			return smins + ' ' + ssecs;
 		}
 		return ssecs;

@@ -67,13 +67,13 @@
 	 * @private
 	 */
 	Previewmaker.prototype.kill = function (opening, closing, subopening, subclosing, repl) {
-		let oldk = this.data;
-		let k = this.killStuff(this.data, opening, closing, subopening, subclosing, repl);
-		while (k.length < oldk.length) {
-			oldk = k;
-			k = this.killStuff(k, opening, closing, subopening, subclosing, repl);
+		let previousData = this.data;
+		let newData = this.killStuff(this.data, opening, closing, subopening, subclosing, repl);
+		while (newData.length < previousData.length) {
+			previousData = newData;
+			newData = this.killStuff(newData, opening, closing, subopening, subclosing, repl);
 		}
-		this.data = k;
+		this.data = newData;
 	};
 
 	/**
@@ -87,33 +87,33 @@
 		subclosing,
 		repl
 	) {
-		const op = this.makeRegexp(opening);
-		const cl = this.makeRegexp(closing, '^');
-		const sb = subopening ? this.makeRegexp(subopening, '^') : null;
-		const sc = subclosing ? this.makeRegexp(subclosing, '^') : cl;
-		if (!op || !cl) {
-			alert('Navigation Popups error: op or cl is null! something is wrong.');
+		const openingRe = this.makeRegexp(opening);
+		const closingRe = this.makeRegexp(closing, '^');
+		const subOpeningRe = subopening ? this.makeRegexp(subopening, '^') : null;
+		const subClosingRe = subclosing ? this.makeRegexp(subclosing, '^') : closingRe;
+		if (!openingRe || !closingRe) {
+			alert('Navigation Popups error: openingRe or closingRe is null! something is wrong.');
 			return;
 		}
-		if (!op.test(txt)) {
+		if (!openingRe.test(txt)) {
 			return txt;
 		}
 		let ret = '';
-		const opResult = op.exec(txt);
-		ret = txt.slice(0, opResult.index);
-		txt = txt.slice(opResult.index + opResult[0].length);
+		const openingMatch = openingRe.exec(txt);
+		ret = txt.slice(0, openingMatch.index);
+		txt = txt.slice(openingMatch.index + openingMatch[0].length);
 		let depth = 1;
 		while (txt.length > 0) {
 			let removal = 0;
-			if (depth === 1 && cl.test(txt)) {
+			if (depth === 1 && closingRe.test(txt)) {
 				depth--;
-				removal = cl.exec(txt)[0].length;
-			} else if (depth > 1 && sc.test(txt)) {
+				removal = closingRe.exec(txt)[0].length;
+			} else if (depth > 1 && subClosingRe.test(txt)) {
 				depth--;
-				removal = sc.exec(txt)[0].length;
-			} else if (sb && sb.test(txt)) {
+				removal = subClosingRe.exec(txt)[0].length;
+			} else if (subOpeningRe && subOpeningRe.test(txt)) {
 				depth++;
-				removal = sb.exec(txt)[0].length;
+				removal = subOpeningRe.exec(txt)[0].length;
 			}
 			if (!removal) {
 				removal = 1;
@@ -266,7 +266,7 @@
 	Previewmaker.prototype.firstBit = function () {
 		// dont't be givin' me no subsequent paragraphs, you hear me?
 		// first we "normalize" section headings, removing whitespace after, adding before
-		let d = this.data;
+		let text = this.data;
 
 		if (getValueOf('popupPreviewCutHeadings')) {
 			this.data = this.data.replace(/\s*(==+[^=]*==+)\s*/g, '\n\n$1 ');
@@ -276,35 +276,35 @@
 			this.data = this.data.replace(/^[\s\n]*/, '');
 			const stuff = /^([^\n]|\n[^\n\s])*/.exec(this.data);
 			if (stuff) {
-				d = stuff[0];
+				text = stuff[0];
 			}
 			if (!getValueOf('popupPreviewFirstParOnly')) {
-				d = this.data;
+				text = this.data;
 			}
 
 			// now put \n\n after sections so that bullets and numbered lists work
-			d = d.replace(/(==+[^=]*==+)\s*/g, '$1\n\n');
+			text = text.replace(/(==+[^=]*==+)\s*/g, '$1\n\n');
 		}
 
 		// Split sentences. Superfluous sentences are RIGHT OUT.
 		// note: exactly 1 set of parens here needed to make the slice work
-		d = d.split(/([!?.]+["']*\s)/g);
+		text = text.split(/([!?.]+["']*\s)/g);
 		// leading space is bad, mmkay?
-		d[0] = d[0].replace(/^\s*/, '');
+		text[0] = text[0].replace(/^\s*/, '');
 
 		const notSentenceEnds = /([^.][a-z][.] *[a-z]|\b(?:etc|sic|Dr|Mr|Mrs|Ms|St|no|op|cit)|\[[^\]]*|\s[A-Zvclm])$/i;
-		d = this.fixSentenceEnds(d, notSentenceEnds);
+		text = this.fixSentenceEnds(text, notSentenceEnds);
 
-		this.fullLength = d.join('').length;
-		let n = this.maxSentences;
-		let dd = this.firstSentences(d, n);
+		this.fullLength = text.join('').length;
+		let sentenceCount = this.maxSentences;
+		let preview = this.firstSentences(text, sentenceCount);
 
 		do {
-			dd = this.firstSentences(d, n);
-			--n;
-		} while (dd.length > this.maxCharacters && n !== 0);
+			preview = this.firstSentences(text, sentenceCount);
+			--sentenceCount;
+		} while (preview.length > this.maxCharacters && sentenceCount !== 0);
 
-		this.data = dd;
+		this.data = preview;
 	};
 
 	/**
