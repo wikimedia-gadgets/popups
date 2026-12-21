@@ -41,4 +41,10 @@ describe( 'tools.js', () => {
 		expect( popups.zeroFill( 12 ) ).toBe( '12' );
 		expect( popups.zeroFill( 5, 3 ) ).toBe( '005' );
 	} );
+
+	test( 'map() works with arrays and objects', () => {
+		const double = ( number ) => number * 2;
+		expect( popups.map( double, [ 1, 2 ] ) ).toEqual( [ 2, 4 ] );
+		expect( popups.map( double, { a: 1, b: 2 } ) ).toEqual( { a: 2, b: 4 } );
+	} );
 } );
