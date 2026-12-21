@@ -175,6 +175,10 @@ html.skin-theme-clientpref-night a.external:active {
   }
 }
 
+.popup_shortdesc {
+  font-style: italic;
+}
+
 .popup_diff_dates {
   font-style: italic;
   background: none;

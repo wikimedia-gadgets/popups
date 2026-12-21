@@ -61,7 +61,9 @@ function loadAPIPreview(queryType, article, navpop) {
 				url += 'titles=' + article.removeAnchor().urlString();
 			}
 			url +=
-				'&prop=revisions|pageprops|info|images|categories&meta=wikibase&rvslots=main&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max';
+				'&prop=revisions|pageprops|info|images|categories' +
+				(getValueOf('popupShortDescription') ? '|description' : '') +
+				'&meta=wikibase&rvslots=main&rvprop=ids|timestamp|flags|comment|user|content&cllimit=max&imlimit=max';
 			htmlGenerator = APIrevisionPreviewHTML;
 			break;
 	}
@@ -478,6 +480,7 @@ function APIrevisionPreviewHTML(article, download) {
 		}
 		download.data = content;
 		download.lastModified = new Date(page.revisions[0].timestamp);
+		download.shortDescription = page.description;
 		if (page.pageprops.wikibase_item) {
 			download.wikibaseItem = page.pageprops.wikibase_item;
 			download.wikibaseRepo = jsObj.query.wikibase.repo.url.base +

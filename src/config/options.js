@@ -119,6 +119,7 @@ function setOptions() {
 	// previews etc
 	newOption('popupPreviews', true);
 	newOption('popupSummaryData', true);
+	newOption('popupShortDescription', false);
 	newOption('popupMaxPreviewSentences', 5);
 	newOption('popupMaxPreviewCharacters', 600);
 	newOption('popupLastModified', true);
