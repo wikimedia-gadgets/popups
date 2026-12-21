@@ -57,6 +57,12 @@ describe( 'titles.js', () => {
 		expect( new Title( 'User talk:Foo' ).articleFromTalkPage().toString() ).toBe( 'User:Foo' );
 	} );
 
+	test( 'uses spaces in the titles of talk pages, and underscores in their URLs', () => {
+		const talkPage = new Title( 'User:Foo bar' ).talkPage();
+		expect( talkPage.toString() ).toBe( 'User talk:Foo bar' );
+		expect( talkPage.urlString() ).toBe( 'User_talk:Foo_bar' );
+	} );
+
 	test( 'gets the username from user pages only', () => {
 		expect( new Title( 'User talk:Example/Archive 1' ).userName().toString() ).toBe( 'Example' );
 		expect( new Title( 'User talk:Example' ).userName( true ).toString() ).toBe( 'User:Example' );
@@ -97,5 +103,13 @@ describe( 'titles.js', () => {
 		expect( isPopupLink( '/wiki/Special:Contributions/Example' ) ).toBe( true );
 		expect( isPopupLink( '/wiki/Special:RecentChanges' ) ).toBe( false );
 		expect( isPopupLink( 'https://example.org/wiki/Foo' ) ).toBe( false );
+	} );
+
+	test( 'only gives popups to link elements', () => {
+		const isPopupLink = ( html ) => popups.isPopupLink( parseHTML( html ) );
+		expect( isPopupLink( '<a href="/wiki/abc">abc</a>' ) ).toBe( true );
+		expect( isPopupLink( '<span>abc</span>' ) ).toBe( false );
+		expect( isPopupLink( '<input type=button value=abc>' ) ).toBe( false );
+		expect( isPopupLink( 'text' ) ).toBe( false );
 	} );
 } );
