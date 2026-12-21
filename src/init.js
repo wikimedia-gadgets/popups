@@ -295,6 +295,7 @@
 				Navpopup.tracker.enable();
 
 				setupPopups.completed = true;
+				mw.hook('userjs.popups.completed').fire(pg);
 				if (typeof callback === 'function') {
 					callback();
 				}
