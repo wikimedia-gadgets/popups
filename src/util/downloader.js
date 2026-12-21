@@ -192,7 +192,7 @@
 		if (!onfailure) {
 			onfailure = 2;
 		}
-		const f = function () {
+		const onReadyStateChange = function () {
 			if (d.getReadyState() === 4) {
 				// A popup can have several downloads with the same ID, so make sure that this is the right one.
 				if (pg.misc.downloadsInProgress[d.id] === d) {
@@ -220,7 +220,7 @@
 				}
 			}
 		};
-		d.setCallback(f);
+		d.setCallback(onReadyStateChange);
 		return d;
 	}
 	/**

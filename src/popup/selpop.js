@@ -39,7 +39,7 @@
 		}
 		const a = document.createElement('a');
 		a.href = pg.wiki.titlebase + article.urlString();
-		mouseOverWikiLink2(a);
+		showPopupForLink(a);
 		if (a.navpopup) {
 			a.navpopup.addHook(
 				() => {

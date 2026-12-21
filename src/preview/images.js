@@ -18,14 +18,14 @@
 		const callback = function (d) {
 			popupsInsertImage(navpop.idNumber, navpop, d);
 		};
-		const go = function () {
+		const downloadImageInfo = function () {
 			getPageWithCaching(url, callback, navpop);
 			return true;
 		};
 		if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-			go();
+			downloadImageInfo();
 		} else {
-			navpop.addHook(go, 'unhide', 'after', 'DOWNLOAD_IMAGE_QUERY_DATA');
+			navpop.addHook(downloadImageInfo, 'unhide', 'after', 'DOWNLOAD_IMAGE_QUERY_DATA');
 		}
 	}
 

@@ -166,12 +166,12 @@
 			const key = action === 'disable' ? 'keyup' : 'keydown';
 			const a = this;
 			a.modifierKeyHandler = function (evt) {
-				mouseOverWikiLink2(a, evt);
+				showPopupForLink(a, evt);
 			};
 			document.addEventListener(key, a.modifierKeyHandler, false);
 		}
 
-		return mouseOverWikiLink2(this, evt);
+		return showPopupForLink(this, evt);
 	}
 
 	/**
@@ -258,7 +258,7 @@ function footnotePreview(x, navpop) {
 		);
 	}
 
-	function mouseOverWikiLink2(a, evt) {
+	function showPopupForLink(a, evt) {
 		if (!isCorrectModifier(a, evt)) {
 			return;
 		}
