@@ -3,8 +3,8 @@
 
 	// check for existing value, else use default
 	function defaultize(x) {
-		if (pg.option[x] === null || typeof pg.option[x] == 'undefined') {
-			if (typeof window[x] != 'undefined') {
+		if (pg.option[x] === null || typeof pg.option[x] === 'undefined') {
+			if (typeof window[x] !== 'undefined') {
 				pg.option[x] = window[x];
 			} else {
 				pg.option[x] = pg.optionDefault[x];
@@ -25,24 +25,12 @@
 		return pg.option[varName];
 	}
 
-	/*eslint-disable */
-	function useDefaultOptions() {
-		// for testing
-		for (var p in pg.optionDefault) {
-			pg.option[p] = pg.optionDefault[p];
-			if (typeof window[p] != 'undefined') {
-				delete window[p];
-			}
-		}
-	}
-	/*eslint-enable */
-
 	function setOptions() {
 		// user-settable parameters and defaults
 		let userIsSysop = false;
 		if (mw.config.get('wgUserGroups')) {
 			for (let g = 0; g < mw.config.get('wgUserGroups').length; ++g) {
-				if (mw.config.get('wgUserGroups')[g] == 'sysop') {
+				if (mw.config.get('wgUserGroups')[g] === 'sysop') {
 					userIsSysop = true;
 				}
 			}
@@ -65,7 +53,7 @@
 		newOption('popupAppendRedirNavLinks', true);
 		newOption('popupTocLinks', false);
 		newOption('popupSubpopups', true);
-		newOption('popupDragHandle', false /* 'popupTopLinks'*/);
+		newOption('popupDragHandle', false);
 		newOption('popupLazyPreviews', true);
 		newOption('popupLazyDownloads', true);
 		newOption('popupAllDabsStubs', false);
@@ -102,8 +90,7 @@
 		newOption('popupImages', true);
 		newOption('imagePopupsForImages', true);
 		newOption('popupNeverGetThumbs', false);
-		//newOption('popupImagesToggleSize',       true);
-		newOption('popupThumbAction', 'imagepage'); //'sizetoggle');
+		newOption('popupThumbAction', 'imagepage');
 		newOption('popupImageSize', 60);
 		newOption('popupImageSizeLarge', 200);
 
@@ -199,7 +186,7 @@
 			'popupDabRegexp',
 			'disambiguation\\}\\}|\\{\\{\\s*(d(ab|isamb(ig(uation)?)?)|(((geo|hn|road?|school|number)dis)|[234][lc][acw]|(road|ship)index))\\s*(\\|[^}]*)?\\}\\}|is a .*disambiguation.*page'
 		);
-		newOption('popupAnchorRegexp', 'anchors?'); //how to identify an anchors template
+		newOption('popupAnchorRegexp', 'anchors?'); // how to identify an anchors template
 		newOption('popupStubRegexp', '(sect)?stub[}][}]|This .*-related article is a .*stub');
 		newOption(
 			'popupImageVarsRegexp',

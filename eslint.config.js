@@ -68,6 +68,9 @@ module.exports = defineConfig( [
 			// For the same reason, these functions aren't really global.
 			'no-implicit-globals': 'off',
 
+			// Allow divider comments made only of slashes, such as //////////
+			'spaced-comment': [ 'error', 'always', { exceptions: [ '/' ] } ],
+
 			// Related to MediaWiki's WordPress-style spacing
 			'array-bracket-spacing': 'off',
 			'computed-property-spacing': 'off',
@@ -76,11 +79,8 @@ module.exports = defineConfig( [
 
 			// Fix someday
 			'comma-dangle': 'off',
-			eqeqeq: 'off',
 			'jsdoc/check-param-names': 'off',
-			'no-jquery/no-done-fail': 'off',
 			'no-undef': 'off',
-			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off'
 		}
 	},

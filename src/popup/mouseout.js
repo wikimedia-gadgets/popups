@@ -7,7 +7,7 @@
 		}
 		const uls = parent.getElementsByTagName('ul');
 		for (let i = 0; i < uls.length; ++i) {
-			if (uls[i].className == 'popup_menu') {
+			if (uls[i].className === 'popup_menu') {
 				if (uls[i].offsetWidth > 0) {
 					return false;
 				}
@@ -25,7 +25,6 @@
 	}
 
 	function mouseOutWikiLink() {
-		//console ('mouseOutWikiLink');
 		const a = this;
 
 		removeModifierKeyHandler(a);

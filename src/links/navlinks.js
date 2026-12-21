@@ -59,7 +59,6 @@
 	}
 
 	function navLinksHTML(article, hint, params) {
-		//oldid, rcid) {
 		const str = '<span class="popupNavLinks">' + defaultNavlinkSpec() + '</span>';
 		// BAM
 		return navlinkStringToHTML(str, article, params);
@@ -70,10 +69,10 @@
 			rcid = z.rcid,
 			diff = z.diff;
 		// nested conditionals (up to 10 deep) are ok, hopefully! (work from the inside out)
-		if (typeof recursionCount != typeof 0) {
+		if (typeof recursionCount !== typeof 0) {
 			recursionCount = 0;
 		}
-		//(1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
+		// (1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
 		const conditionalSplitRegex = /(;?\s*if\s*\(\s*([\w]*)\s*\)\s*\{([^{}]*)\}(\s*else\s*\{([^{}]*?)\}|))/i;
 		const splitted = s.split(conditionalSplitRegex);
 		// $1: whole conditional
@@ -87,7 +86,7 @@
 			const testString = splitted[i + 2 - 1];
 			const trueString = splitted[i + 3 - 1];
 			let falseString = splitted[i + 5 - 1];
-			if (typeof falseString == 'undefined' || !falseString) {
+			if (typeof falseString === 'undefined' || !falseString) {
 				falseString = '';
 			}
 			let testResult = null;
@@ -103,22 +102,22 @@
 					testResult = !!getValueOf('popupAdminLinks');
 					break;
 				case 'oldid':
-					testResult = !!(typeof oldid != 'undefined' && oldid);
+					testResult = !!(typeof oldid !== 'undefined' && oldid);
 					break;
 				case 'rcid':
-					testResult = !!(typeof rcid != 'undefined' && rcid);
+					testResult = !!(typeof rcid !== 'undefined' && rcid);
 					break;
 				case 'ipuser':
 					testResult = !!article.isIpUser();
 					break;
 				case 'mainspace_en':
-					testResult = isInMainNamespace(article) && pg.wiki.hostname == 'en.wikipedia.org';
+					testResult = isInMainNamespace(article) && pg.wiki.hostname === 'en.wikipedia.org';
 					break;
 				case 'wikimedia':
 					testResult = !!pg.wiki.wikimedia;
 					break;
 				case 'diff':
-					testResult = !!(typeof diff != 'undefined' && diff);
+					testResult = !!(typeof diff !== 'undefined' && diff);
 					break;
 			}
 
@@ -211,13 +210,12 @@
 	//              if(test){...} and if(test){...}else{...} work too (nested ok)
 
 	function navlinkStringToHTML(s, article, params) {
-		//limitAlert(navlinkStringToHTML, 5, 'navlinkStringToHTML\n' + article + '\n' + (typeof article));
 		const p = navlinkStringToArray(s, article, params);
 		let html = '';
 		let menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
 		let menurowdepth = 0;
 		for (let i = 0; i < p.length; ++i) {
-			if (typeof p[i] == typeof '') {
+			if (typeof p[i] === typeof '') {
 				html += navlinkSubstituteHTML(p[i]);
 				menudepth += navlinkDepth('menu', p[i]);
 				menurowdepth += navlinkDepth('menurow', p[i]);
@@ -228,7 +226,7 @@
 				//          } else {
 				//              tagType = null;
 				//          }
-			} else if (typeof p[i].type != 'undefined' && p[i].type == 'navlinkTag') {
+			} else if (typeof p[i].type !== 'undefined' && p[i].type === 'navlinkTag') {
 				if (menudepth > 0 && menurowdepth === 0) {
 					html += '<li class="popup_menu_item">' + p[i].html() + '</li>';
 				} else {
@@ -256,13 +254,13 @@
 			opening = '<' + tagType + ' class="popup_' + this.id + '">';
 			closing = '</' + tagType + '>';
 		}
-		if (typeof this.print != 'function') {
+		if (typeof this.print !== 'function') {
 			errlog('Oh dear - invalid print function for a navlinkTag, id=' + this.id);
 		} else {
 			html = this.print(this);
-			if (typeof html != typeof '') {
+			if (typeof html !== typeof '') {
 				html = '';
-			} else if (typeof this.shortcut != 'undefined') {
+			} else if (typeof this.shortcut !== 'undefined') {
 				html = addPopupShortcut(html, this.shortcut);
 			}
 		}
@@ -279,9 +277,9 @@
 	};
 
 	NavlinkTag.prototype.getPrintFunction = function () {
-		//think about this some more
+		// think about this some more
 		// this.id and this.article should already be defined
-		if (typeof this.id != typeof '' || typeof this.article != typeof {}) {
+		if (typeof this.id !== typeof '' || typeof this.article !== typeof {}) {
 			return;
 		}
 
@@ -296,6 +294,10 @@
 			case 'talk':
 			case 'article':
 			case 'lastEdit':
+			case 'templatePage':
+			case 'templateSandbox':
+			case 'templateTestcases':
+			case 'templateDoc':
 				this.noPopup = null;
 		}
 		switch (this.id) {
@@ -325,11 +327,11 @@
 				delete this.oldid;
 		}
 
-		if (this.id == 'editMonobook' || this.id == 'monobook') {
+		if (this.id === 'editMonobook' || this.id === 'monobook') {
 			this.article.append('/monobook.js');
 		}
 
-		if (this.id != 'mainlink') {
+		if (this.id !== 'mainlink') {
 			// FIXME anchor handling should be done differently with Title object
 			this.article = this.article.removeAnchor();
 			// if (typeof this.text=='undefined') this.text=popupString(this.id);
@@ -363,7 +365,7 @@
 				break;
 			case 'email':
 				this.print = specialLink;
-				this.specialpage = 'EmailUser';
+				this.specialpage = 'Emailuser';
 				this.sep = '/';
 				break;
 			case 'block':
@@ -412,10 +414,11 @@
 				this.sep = '&fulltext=Search&search=';
 				break;
 			case 'thank':
-				this.print = specialLink;
 				this.specialpage = 'Thanks';
 				this.sep = '/';
 				this.article.value = this.diff !== 'prev' ? this.diff : this.oldid;
+				// Special:Thanks only accepts revision IDs, not words like "cur" and "next". If the ID isn't known yet, leave the link out. updateThankLink() adds it later.
+				this.print = /^[1-9][0-9]*$/.test(this.article.value) ? specialLink : () => '';
 				break;
 			case 'unwatch':
 			case 'watch':
@@ -438,7 +441,7 @@
 			case 'delete':
 				this.print = wikiLink;
 				this.action = 'delete';
-				if (this.article.namespaceId() == pg.nsImageId) {
+				if (this.article.namespaceId() === pg.nsImageId) {
 					const img = this.article.stripNamespace();
 					this.action += '&image=' + img;
 				}
@@ -463,7 +466,7 @@
 				this.action = 'edit&section=new';
 				break;
 			case 'mainlink':
-				if (typeof this.text == 'undefined') {
+				if (typeof this.text === 'undefined') {
 					this.text = entify(this.article.toString());
 				}
 				if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
@@ -495,9 +498,7 @@
 			case 'editMonobook':
 			case 'editArticle':
 				delete this.oldid;
-				//alert(this.id+'\n'+this.article + '\n'+ typeof this.article);
 				this.article = this.article.articleFromTalkOrArticle();
-				//alert(this.id+'\n'+this.article + '\n'+ typeof this.article);
 				this.print = wikiLink;
 				if (this.id.indexOf('edit') === 0) {
 					this.action = 'edit';
@@ -512,6 +513,17 @@
 				this.print = wikiLink;
 				this.action = 'view';
 				break;
+			case 'templatePage':
+			case 'templateSandbox':
+			case 'templateTestcases':
+			case 'templateDoc': {
+				const suffixes = { templatePage: '', templateSandbox: '/sandbox', templateTestcases: '/testcases', templateDoc: '/doc' };
+				this.article = new Title(splitTemplateTitle(this.article).base + suffixes[this.id]);
+				delete this.oldid;
+				this.print = wikiLink;
+				this.action = 'view';
+				break;
+			}
 			case 'arin':
 				this.print = arinLink;
 				break;

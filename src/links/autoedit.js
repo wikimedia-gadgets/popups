@@ -71,7 +71,7 @@
 
 		flags = '';
 		if (str.length) {
-			tmp = skipOver(str, ';') || skipToEnd(str, ';');
+			tmp = skipOver(str, ';') || skipToEnd(str);
 			if (tmp) {
 				flags = tmp.segment;
 				str = tmp.remainder;
@@ -96,19 +96,16 @@
 		return { segment: segment, remainder: str.slice(endSegment + 1) };
 	}
 
-	/*eslint-disable*/
-	function skipToEnd(str, sep) {
+	function skipToEnd(str) {
 		return { segment: str, remainder: '' };
 	}
-	/*eslint-enable */
 
 	function findNext(str, ch) {
 		for (let i = 0; i < str.length; ++i) {
-			if (str.charAt(i) == '\\') {
-				// TODO: possible bug: This skips an escaped character but doesn't check if the next character is another backslash, so two escaped characters in a row aren't handled correctly.
-				i += 2;
-			}
-			if (str.charAt(i) == ch) {
+			if (str.charAt(i) === '\\') {
+				// Skip the escaped character.
+				++i;
+			} else if (str.charAt(i) === ch) {
 				return i;
 			}
 		}
@@ -162,7 +159,7 @@
 					return;
 				}
 				// wikEd user script compatibility
-				if (typeof wikEdUseWikEd != 'undefined') {
+				if (typeof wikEdUseWikEd !== 'undefined') {
 					if (wikEdUseWikEd === true) {
 						WikEdUpdateFrame();
 					}
@@ -227,7 +224,7 @@
 	}
 
 	function autoEdit3() {
-		if (mw.util.getParamValue('actoken') != autoClickToken()) {
+		if (mw.util.getParamValue('actoken') !== autoClickToken()) {
 			return;
 		}
 
@@ -254,10 +251,9 @@
 
 	function bannerMessage(s) {
 		const headings = document.getElementsByTagName('h1');
-		// TODO: possible bug: This is always true, even if there are no headings, so headings[0].parentNode throws an error on pages without an h1.
-		if (headings) {
+		if (headings.length) {
 			const div = document.createElement('div');
-			div.innerHTML = '<font size=+1><b>' + pg.escapeQuotesHTML(s) + '</b></font>';
+			div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(s) + '</b>';
 			headings[0].parentNode.insertBefore(div, headings[0]);
 		}
 	}

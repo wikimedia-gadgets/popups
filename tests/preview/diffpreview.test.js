@@ -18,11 +18,20 @@ describe( 'diffpreview.js', () => {
 
 	afterEach( () => {
 		element.remove();
+		document.querySelectorAll( '.navpopup' ).forEach( ( popup ) => popup.remove() );
 	} );
 
 	test( 'stripOuterCommonLines() removes unchanged lines at the start and end', () => {
 		const result = popups.stripOuterCommonLines( [ '1', '2', '3', 'old', '5', '6', '7' ], [ '1', '2', '3', 'new', '5', '6', '7' ], 1 );
 		expect( result ).toEqual( { a: [ '2', '3', 'old', '5' ], b: [ '2', '3', 'new', '5' ] } );
+	} );
+
+	test( 'rmBoringLines() only keeps two lines of context around each change', () => {
+		const getLines = ( changes ) => Array.from( { length: 20 }, ( value, i ) => changes[ i ] || 'line ' + i );
+		const { o, n } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
+		const result = popups.rmBoringLines( o, n );
+		expect( result.a ).toEqual( [ 'line 3', 'line 4', 'old', 'line 6', 'line 7', 'line 13', 'line 14', 'line 15', 'line 16', 'line 17' ] );
+		expect( result.b ).toEqual( [ 'line 3', 'line 4', 'new', 'line 6', 'line 7', 'line 13', 'line 14', 'added', 'line 16', 'line 17' ] );
 	} );
 
 	test( 'downloads both revisions and shows the changes', async () => {
@@ -46,7 +55,38 @@ describe( 'diffpreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
-	test( 'only shows a patrol link to users who can patrol', () => {
+	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Thanks_to_latest_edit_does_not_work
+	test.each( [
+		// The "most recent edit" link
+		[ 'diff=cur&oldid=prev' ],
+		[ 'diff=cur&oldid=123' ],
+		[ 'diff=next&oldid=123' ],
+		[ 'diff=0&oldid=123' ]
+	] )( 'the thank link uses the real revision ID for %s', async ( query ) => {
+		const compare = $.Deferred();
+		pg.api.client.get = jest.fn( () => compare.promise() );
+		const link = parseHTML( `<a href="https://en.wikipedia.org/w/index.php?title=Foo&${ query }">last edit</a>` );
+		const article = new popups.Title().fromAnchor( link );
+		// The elements from beforeEach() already use ID 1.
+		pg.idNumber = 1;
+		pg.current.link = link;
+		link.navpopup = popups.newNavpopup( link, article );
+		const getThankLinks = () => [ ...link.navpopup.mainDiv.querySelectorAll( '.popup_thank a' ) ].map( ( a ) => a.href );
+
+		popups.simplePopupContent( link, article );
+		popups.nonsimplePopupContent( link, article );
+		await Promise.resolve();
+		// The revision ID isn't known yet, so there must not be a broken link.
+		expect( getThankLinks() ).toEqual( [] );
+
+		compare.resolve( { compare: { fromrevid: 123, torevid: 456 } } );
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
+		expect( getThankLinks() ).toEqual( [ 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/456' ] );
+	} );
+
+	test( 'only shows a patrol link to users who can patrol', async () => {
 		const navpopup = { idNumber: 1, diffData: { oldRev: { revid: 123 }, newRev: { revid: 456 } } };
 		const tools = document.getElementById( 'popupMiscTools1' );
 		pg.user.canPatrol = false;
@@ -57,7 +97,7 @@ describe( 'diffpreview.js', () => {
 		pg.api.client.postWithToken = jest.fn( () => $.Deferred().resolve().promise() );
 		popups.addPatrolLink( navpopup, 'popupMiscTools' );
 		const link = tools.querySelector( 'a' );
-		link.onclick();
+		await link.onclick();
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'patrol', { action: 'patrol', revid: 456 } );
 		expect( link.textContent ).toBe( popups.popupString( 'patrolled' ) );
 		expect( link.onclick ).toBeNull();

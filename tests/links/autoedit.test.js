@@ -1,6 +1,6 @@
 'use strict';
 
-const { createEditForm, loadPopups } = require( '../helper.js' );
+const { createEditForm, loadPopups, parseHTML } = require( '../helper.js' );
 
 describe( 'autoedit.js', () => {
 	let popups;
@@ -15,6 +15,12 @@ describe( 'autoedit.js', () => {
 		expect( commands[ 0 ] ).toMatchObject( { from: 'a', to: 'b', flags: 'g' } );
 		expect( popups.execCmds( 'aa c/d c/d', commands ) ).toBe( 'bb e c/d' );
 		expect( popups.parseCmd( 'invalid' ) ).toBe( false );
+	} );
+
+	test( 'parses commands that contain several escaped characters in a row', () => {
+		const commands = popups.parseCmd( 's/\\.\\//x/g;s/b/c/' );
+		expect( commands ).toHaveLength( 2 );
+		expect( popups.execCmds( 'a./b', commands ) ).toBe( 'axc' );
 	} );
 
 	test( 'fills in the edit form using the parameters in the URL', () => {
@@ -42,5 +48,20 @@ describe( 'autoedit.js', () => {
 		const response = { query: { pages: [ { revisions: [ { revid: 123, timestamp: '2024-01-02T03:04:05Z', user: 'Example' } ] } ] } };
 		expect( popups.getRvSummary( 'Revert to revision $1 dated $2 by $3', JSON.stringify( response ) ) ).toBe( 'Revert to revision 123 dated 2024-01-02 03:04:05 by Example' );
 		expect( popups.getRvSummary( 'Revert to revision $1', '{}' ) ).toBe( false );
+	} );
+
+	test( 'bannerMessage() shows a message above the page heading', () => {
+		const page = parseHTML( '<div><h1>Heading</h1></div>' );
+		document.body.appendChild( page );
+		popups.bannerMessage( 'Some message' );
+		page.remove();
+		const message = page.firstElementChild.firstElementChild;
+		expect( message.outerHTML ).toBe( '<b style="font-size: large">Some message</b>' );
+		expect( page.lastElementChild.tagName ).toBe( 'H1' );
+	} );
+
+	test( "bannerMessage() doesn't throw an error on pages without a heading", () => {
+		expect( document.querySelector( 'h1' ) ).toBeNull();
+		expect( () => popups.bannerMessage( 'Some message' ) ).not.toThrow();
 	} );
 } );

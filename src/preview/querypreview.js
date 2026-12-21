@@ -1,7 +1,7 @@
 	function loadAPIPreview(queryType, article, navpop) {
 		const art = new Title(article).urlString();
 		let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
-		let htmlGenerator = function (/*a, d*/) {
+		let htmlGenerator = function () {
 			alert('invalid html generator');
 		};
 		let usernameart = '';
@@ -90,7 +90,7 @@
 	}
 
 	function linkList(list) {
-		list.sort((x, y) => x == y ? 0 : x < y ? -1 : 1);
+		list.sort((x, y) => x === y ? 0 : x < y ? -1 : 1);
 		const buf = [];
 		for (let i = 0; i < list.length; ++i) {
 			buf.push(
@@ -193,6 +193,7 @@
 	/**
 	 * Creates a HTML table that's shown in the history and user-contribs popups.
 	 *
+	 * @param {Title} article
 	 * @param {Object[]} h - a list of revisions, returned from the API
 	 * @param {boolean} reallyContribs - true only if we're displaying user contributions
 	 */
@@ -268,7 +269,7 @@
 			const editDate = new Date(h[i].timestamp);
 			let thisDay = formattedDate(editDate);
 			const thisTime = formattedTime(editDate);
-			if (thisDay == day) {
+			if (thisDay === day) {
 				thisDay = '';
 			} else {
 				day = thisDay;
@@ -417,8 +418,8 @@
 		const queryObj = getJsObj(userinfoResponse).query;
 		const user = anyChild(queryObj.users);
 		const messages = [];
-		// TODO: possible bug: user is null for IP addresses, because that API request doesn't include list=users. This throws an error, which the try/catch in newDownload() hides, so "IP user" and information about blocks are never shown for IP addresses.
-		if (user.groups) {
+		// There is no user for IP addresses, because that API request doesn't include list=users.
+		if (user && user.groups) {
 			user.groups.forEach((groupName) => {
 				if (!['*', 'user', 'autoconfirmed', 'extendedconfirmed', 'oathauth-twofactorauth'].includes(groupName)) {
 					messages.push('group-' + groupName + '-member');
@@ -468,11 +469,13 @@
 				page.revisions[0].slots.main.contentmodel === 'wikitext' ?
 					page.revisions[0].slots.main.content :
 					null;
-			// TODO: possible bug: If the page isn't wikitext, such as a .js or .css page, download.data is still the JSON of the API response, and that gets shown as the preview.
-			if (typeof content === 'string') {
-				download.data = content;
-				download.lastModified = new Date(page.revisions[0].timestamp);
+			if (typeof content !== 'string') {
+				// The page isn't wikitext, or its text is hidden. Don't show a preview, because download.data is still the JSON of the API response.
+				download.owner = null;
+				return;
 			}
+			download.data = content;
+			download.lastModified = new Date(page.revisions[0].timestamp);
 			if (page.pageprops.wikibase_item) {
 				download.wikibaseItem = page.pageprops.wikibase_item;
 				download.wikibaseRepo = jsObj.query.wikibase.repo.url.base +
@@ -483,7 +486,7 @@
 		}
 	}
 
-	function APIbacklinksPreviewHTML(article, download /*, navpop*/) {
+	function APIbacklinksPreviewHTML(article, download) {
 		try {
 			const jsObj = getJsObj(download.data);
 			const list = jsObj.query.backlinks;
@@ -568,7 +571,7 @@
 					setPopupTrailer(info, navpop.idNumber);
 				}
 			}
-			if (page && page.imagerepository == 'shared') {
+			if (page && page.imagerepository === 'shared') {
 				const art = new Title(article);
 				const encart = encodeURIComponent('File:' + art.stripNamespace());
 				const sharedUrl =
@@ -659,18 +662,19 @@
 		const user = anyChild(queryobj.users);
 		if (user) {
 			const globaluserinfo = queryobj.globaluserinfo;
-			// TODO: possible bug: With formatversion=2, invalid and missing are true instead of '', so these messages are never shown.
-			if (user.invalid === '') {
-				ret.push(popupString('Invalid user'));
-			} else if (user.missing === '') {
+			if (user.invalid) {
+				ret.push(popupString('Invalid or IP user'));
+			} else if (user.missing) {
 				ret.push(popupString('Not a registered username'));
 			}
-			if (user.blockedby) {
-				if (user.blockpartial) {
-					ret.push('<b>' + popupString('Has blocks') + '</b>');
-				} else {
-					ret.push('<b>' + popupString('BLOCKED') + '</b>');
+			// Don't check blockedby here, because it's an empty string if the user has multiple blocks.
+			if (user.blockpartial !== undefined) {
+				// If there are multiple blocks, blockpartial is only true if all of them are partial.
+				let blockStatus = popupString(user.blockpartial ? 'Has blocks' : 'BLOCKED');
+				if (user.blockcomponents) {
+					blockStatus += popupString(' (multiple blocks)');
 				}
+				ret.push('<b>' + blockStatus + '</b>');
 			}
 			if (globaluserinfo && ('locked' in globaluserinfo || 'hidden' in globaluserinfo)) {
 				let lockedSulAccountIsAttachedToThis = true;
@@ -745,7 +749,7 @@
 		}
 
 		if (queryobj.blocks) {
-			ret.push(popupString('IP user')); //we only request list=blocks for IPs
+			ret.push(popupString('IP user')); // we only request list=blocks for IPs
 			for (let l = 0; l < queryobj.blocks.length; l++) {
 				let rbstr =
 					queryobj.blocks[l].rangestart === queryobj.blocks[l].rangeend ? 'BLOCK' : 'RANGEBLOCK';

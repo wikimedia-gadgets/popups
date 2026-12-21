@@ -72,7 +72,6 @@
 		if (!this.hooks || !this.hooks.length) {
 			return;
 		}
-		//log('Mousetracker.runHooks; we got some hooks to run');
 		let remove = false;
 		const removeObj = {};
 		// this method gets called a LOT -
@@ -127,7 +126,7 @@
 			if (e.pageX) {
 				x = e.pageX;
 				y = e.pageY;
-			} else if (typeof e.clientX != 'undefined') {
+			} else if (typeof e.clientX !== 'undefined') {
 				let left, top;
 				const docElt = document.documentElement;
 
@@ -164,13 +163,11 @@
 			this.dirty = false;
 			return;
 		}
-		if (typeof this.lastHookX != 'number') {
+		if (typeof this.lastHookX !== 'number') {
 			this.lastHookX = -100;
 			this.lastHookY = -100;
 		}
-		// TODO: possible bug: This is 0 if the mouse moves exactly horizontally or vertically, so the hooks don't run. The effect is small, because a timer also runs the hooks.
-		let diff = (this.lastHookX - x) * (this.lastHookY - y);
-		diff = diff >= 0 ? diff : -diff;
+		const diff = Math.max(Math.abs(this.lastHookX - x), Math.abs(this.lastHookY - y));
 		if (diff > 1) {
 			this.lastHookX = x;
 			this.lastHookY = y;
@@ -202,7 +199,6 @@
 		};
 		if (this.loopDelay) {
 			this.timer = setInterval(() => {
-				//log('loop delay in mousetracker is working');
 				savedThis.runHooks();
 			}, this.loopDelay);
 		}
@@ -218,8 +214,7 @@
 		if (typeof this.savedHandler === 'function') {
 			document.onmousemove = this.savedHandler;
 		} else {
-			// TODO: possible bug: This doesn't remove the event handler, because onmousemove is inherited from the prototype. Setting it to null would. Nothing calls disable() at the moment.
-			delete document.onmousemove;
+			document.onmousemove = null;
 		}
 		if (this.timer) {
 			clearInterval(this.timer);
@@ -235,8 +230,7 @@
 	 * @constructor
 	 * @class The Navpopup class. This generates popup hints, and does some management of them.
 	 */
-	function Navpopup(/*init*/) {
-		//alert('new Navpopup(init)');
+	function Navpopup() {
 
 		/**
 		 * UID for each Navpopup instance.
@@ -369,21 +363,19 @@
 	 */
 	Navpopup.prototype.reposition = function (x, y, noLimitHor) {
 		log('reposition(' + x + ',' + y + ',' + noLimitHor + ')');
-		if (typeof x != 'undefined' && x !== null) {
+		if (typeof x !== 'undefined' && x !== null) {
 			this.left = x;
 		}
-		if (typeof y != 'undefined' && y !== null) {
+		if (typeof y !== 'undefined' && y !== null) {
 			this.top = y;
 		}
-		if (typeof this.left != 'undefined' && typeof this.top != 'undefined') {
+		if (typeof this.left !== 'undefined' && typeof this.top !== 'undefined') {
 			this.mainDiv.style.left = this.left + 'px';
 			this.mainDiv.style.top = this.top + 'px';
 		}
 		if (!noLimitHor) {
 			this.limitHorizontalPosition();
 		}
-		//console.log('navpop'+this.uid+' - (left,top)=(' + this.left + ',' + this.top + '), css=('
-		//+ this.mainDiv.style.left + ',' + this.mainDiv.style.top + ')');
 	};
 
 	/**
@@ -466,11 +458,9 @@
 	 * Updates the position, brings the popup to the top of the z-order and unhides it.
 	 */
 	Navpopup.prototype.show = function () {
-		//document.title+='s';
 		if (this.noshow) {
 			return;
 		}
-		//document.title+='t';
 		this.reposition();
 		this.raise();
 		this.unhide();
@@ -547,7 +537,7 @@
 		const keyHooks = this.hooks[key];
 		const len = keyHooks.length;
 		for (let i = 0; i < len; ++i) {
-			if (keyHooks[i] && keyHooks[i].when == when) {
+			if (keyHooks[i] && keyHooks[i].when === when) {
 				if (keyHooks[i].hook.apply(this, [])) {
 					// remove the hook
 					if (keyHooks[i].hookId) {
@@ -624,7 +614,7 @@
 	 *
 	 * @private
 	 */
-	Navpopup.prototype.onclickHandler = function (/*e*/) {
+	Navpopup.prototype.onclickHandler = function () {
 		this.raise();
 	};
 
@@ -675,7 +665,7 @@
 	Navpopup.prototype.hide = function () {
 		this.runHooks('hide', 'before');
 		this.abortDownloads();
-		if (typeof this.visible != 'undefined' && this.visible) {
+		if (typeof this.visible !== 'undefined' && this.visible) {
 			this.mainDiv.style.display = 'none';
 			this.visible = false;
 		}
@@ -690,7 +680,7 @@
 	 */
 	Navpopup.prototype.unhide = function () {
 		this.runHooks('unhide', 'before');
-		if (typeof this.visible != 'undefined' && !this.visible) {
+		if (typeof this.visible !== 'undefined' && !this.visible) {
 			this.mainDiv.style.display = 'inline';
 			this.visible = true;
 		}

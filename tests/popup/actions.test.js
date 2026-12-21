@@ -24,6 +24,13 @@ describe( 'actions.js', () => {
 		expect( link.onmouseover ).toBeNull();
 	} );
 
+	test( 'logs the index of links without a URL', () => {
+		const log = jest.spyOn( window, 'log' );
+		const link = parseHTML( '<a href="/wiki/Example">Example</a>' );
+		popups.setupTooltipsLoop( [ link, parseHTML( '<a>No URL</a>' ) ], 0, 250, 100 );
+		expect( log ).toHaveBeenCalledWith( 'got null anchor at index 1' );
+	} );
+
 	test( 'shows a popup and downloads a preview after hovering over a link', () => {
 		jest.useFakeTimers();
 		FakeXHR.requests = [];
@@ -48,6 +55,14 @@ describe( 'actions.js', () => {
 		expect( popups.anchorize( wikitext, 'Missing' ) ).toBe( wikitext );
 	} );
 
+	test( 'shows the wikitext of templates with its line breaks', () => {
+		const element = parseHTML( '<div id="popupPreview21"></div>' );
+		document.body.appendChild( element );
+		popups.insertArticlePreview( { data: '{{a\n| b = \\n\n}}' }, new popups.Title( 'Template:Example' ), { idNumber: 21 } );
+		element.remove();
+		expect( element.querySelector( 'span' ).innerHTML ).toBe( '{{a<br>\n| b = \\n<br>\n}}' );
+	} );
+
 	test( 'can require a modifier key to be pressed, or to not be pressed', () => {
 		const link = parseHTML( '<a href="/wiki/Example">Example</a>' );
 		expect( popups.isCorrectModifier( link, { ctrlKey: false } ) ).toBe( true );
@@ -57,5 +72,29 @@ describe( 'actions.js', () => {
 		pg.option.popupModifierAction = 'disable';
 		expect( popups.isCorrectModifier( link, { ctrlKey: true } ) ).toBe( false );
 		expect( popups.isCorrectModifier( link, { ctrlKey: false } ) ).toBe( true );
+	} );
+
+	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Fix_NPE_in_Title_class
+	test( 'ignores links that lost their href after the popup was attached', () => {
+		const link = parseHTML( '<a href="/wiki/Foo" title="Subscribe">Subscribe</a>' );
+		document.body.appendChild( link );
+		popups.addTooltip( link );
+		expect( link.hasPopup ).toBe( true );
+		popups.pg.current.link = null;
+
+		// OOUI does this when a button is disabled.
+		link.removeAttribute( 'href' );
+		expect( () => link.onmouseover( {} ) ).not.toThrow();
+		expect( link.navpopup ).toBeUndefined();
+		expect( link.title ).toBe( 'Subscribe' );
+		expect( popups.pg.current.link ).toBeNull();
+
+		// The popup works again when the button is enabled.
+		link.setAttribute( 'href', '/wiki/Foo' );
+		link.onmouseover( {} );
+		expect( link.navpopup.article.toString() ).toBe( 'Foo' );
+		link.onmousedown();
+		link.navpopup.mainDiv.remove();
+		link.remove();
 	} );
 } );

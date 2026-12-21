@@ -11,7 +11,7 @@
 	 * @param {string} url The url to download. This can be omitted and supplied later.
 	 */
 	function Downloader(url) {
-		if (typeof XMLHttpRequest != 'undefined') {
+		if (typeof XMLHttpRequest !== 'undefined') {
 			this.http = new XMLHttpRequest();
 		}
 
@@ -193,19 +193,24 @@
 			onfailure = 2;
 		}
 		const f = function () {
-			if (d.getReadyState() == 4) {
-				// TODO: possible bug: "this" is the XMLHttpRequest here, not the Downloader, so this.id is undefined and finished downloads are never removed from downloadsInProgress.
-				delete pg.misc.downloadsInProgress[this.id];
+			if (d.getReadyState() === 4) {
+				// A popup can have several downloads with the same ID, so make sure that this is the right one.
+				if (pg.misc.downloadsInProgress[d.id] === d) {
+					delete pg.misc.downloadsInProgress[d.id];
+				}
 				try {
-					if (d.getStatus() == 200) {
+					if (d.getStatus() === 200) {
 						d.data = d.getData();
 						d.lastModified = d.getLastModifiedDate();
 						callback(d);
-					} else if (typeof onfailure == typeof 1) {
-						if (onfailure > 0) {
-							// retry
-							// TODO: possible bug: start() is never called on the new download, so failed downloads aren't actually retried.
-							newDownload(url, id, callback, onfailure - 1);
+					} else if (typeof onfailure === typeof 1) {
+						// Only retry network and server errors. Errors such as 404 and 429 (too many requests) would just happen again.
+						const canRetry = d.getStatus() === 0 || d.getStatus() >= 500;
+						if (onfailure > 0 && canRetry && !d.aborted) {
+							--onfailure;
+							// Use the same Downloader again, so that it keeps its owner and can still be aborted.
+							d.setTarget();
+							d.start();
 						}
 					} else if (typeof onfailure === 'function') {
 						onfailure(d, url, id, callback);
@@ -230,10 +235,8 @@
 	 * @param {Date} lastModified The (cached) last modified date.
 	 */
 	function fakeDownload(url, id, callback, data, lastModified, owner) {
-		// TODO: possible bug: The id argument is missing, so callback is passed as the ID. This is harmless, because d.id is set to the correct value below.
-		const d = newDownload(url, callback);
+		const d = newDownload(url, id, callback);
 		d.owner = owner;
-		d.id = id;
 		d.data = data;
 		d.lastModified = lastModified;
 		return callback(d);
@@ -249,7 +252,7 @@
 	 */
 	function startDownload(url, id, callback) {
 		const d = newDownload(url, id, callback);
-		if (typeof d == typeof '') {
+		if (typeof d === typeof '') {
 			return d;
 		}
 		d.start();

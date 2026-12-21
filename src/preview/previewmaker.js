@@ -37,8 +37,8 @@
 	Previewmaker.prototype.killComments = function () {
 		// this also kills one trailing newline, eg [[diamyo]]
 		this.data = this.data.replace(
-			// TODO: possible bug: [^$] doesn't match dollar signs, so comments that contain one aren't removed here. It was probably meant to match any character. killHTML() removes most of these comments later, but not if they also contain a tag, such as <!-- $5 <b>bold</b> text -->. Part of that comment is shown in the preview.
-			/^<!--[^$]*?-->\n|\n<!--[^$]*?-->(?=\n)|<!--[^$]*?-->/g,
+			// (?:(?!-->)[\s\S])* matches everything up to the end of the comment, but not past it.
+			/^<!--(?:(?!-->)[\s\S])*-->\n|\n<!--(?:(?!-->)[\s\S])*-->(?=\n)|<!--(?:(?!-->)[\s\S])*-->/g,
 			''
 		);
 	};
@@ -47,9 +47,13 @@
 	 * @private
 	 */
 	Previewmaker.prototype.killDivs = function () {
-		// say goodbye, divs (can be nested, so use * not *?)
-		// TODO: possible bug: This uses *? even though the comment above says not to, so part of the text of nested divs is left behind.
-		this.data = this.data.replace(/< *div[^>]* *>[\s\S]*?< *\/ *div *>/gi, '');
+		// say goodbye, divs. They can be nested, so remove the ones that don't contain another div until there are none left.
+		const innermostDiv = /< *div[^>]*>(?:(?!< *div[^>]*>)[\s\S])*?< *\/ *div *>/gi;
+		let previousData;
+		do {
+			previousData = this.data;
+			this.data = this.data.replace(innermostDiv, '');
+		} while (this.data !== previousData);
 	};
 
 	/**
@@ -101,7 +105,7 @@
 		let depth = 1;
 		while (txt.length > 0) {
 			let removal = 0;
-			if (depth == 1 && cl.test(txt)) {
+			if (depth === 1 && cl.test(txt)) {
 				depth--;
 				removal = cl.exec(txt)[0].length;
 			} else if (depth > 1 && sc.test(txt)) {
@@ -187,10 +191,10 @@
 	Previewmaker.prototype.killImages = function () {
 		const forbiddenNamespaceAliases = [];
 		Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
-			if (_namespaceId != pg.nsImageId && _namespaceId != pg.nsCategoryId) {
+			if (_namespaceId !== pg.nsImageId && _namespaceId !== pg.nsCategoryId) {
 				return;
 			}
-			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); //todo: escape regexp fragments!
+			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); // TODO: escape regexp fragments!
 		});
 
 		// images and categories are a nono
@@ -207,8 +211,8 @@
 	 */
 	Previewmaker.prototype.killHTML = function () {
 		// kill <ref ...>...</ref>
-		// TODO: possible bug: This doesn't match tags with a slash in an attribute, such as <ref name="a/b">, so the text of those references is left behind.
-		this.kill(/<ref\b[^/>]*?>/i, /<\/ref>/i);
+		// The slash can be part of an attribute, such as <ref name="a/b">, but <ref name="a" /> has no closing tag.
+		this.kill(/<ref\b(?:[^>]*[^>\s/])?\s*>/i, /<\/ref>/i);
 
 		// let's also delete entire lines starting with <. it's worth a try.
 		this.data = this.data.replace(/(^|\n) *<.*/g, '\n');
@@ -261,12 +265,12 @@
 	 */
 	Previewmaker.prototype.firstBit = function () {
 		// dont't be givin' me no subsequent paragraphs, you hear me?
-		/// first we "normalize" section headings, removing whitespace after, adding before
+		// first we "normalize" section headings, removing whitespace after, adding before
 		let d = this.data;
 
 		if (getValueOf('popupPreviewCutHeadings')) {
 			this.data = this.data.replace(/\s*(==+[^=]*==+)\s*/g, '\n\n$1 ');
-			/// then we want to get rid of paragraph breaks whose text ends badly
+			// then we want to get rid of paragraph breaks whose text ends badly
 			this.data = this.data.replace(/([:;]) *\n{2,}/g, '$1\n');
 
 			this.data = this.data.replace(/^[\s\n]*/, '');
@@ -278,7 +282,7 @@
 				d = this.data;
 			}
 
-			/// now put \n\n after sections so that bullets and numbered lists work
+			// now put \n\n after sections so that bullets and numbered lists work
 			d = d.replace(/(==+[^=]*==+)\s*/g, '$1\n\n');
 		}
 
@@ -288,8 +292,7 @@
 		// leading space is bad, mmkay?
 		d[0] = d[0].replace(/^\s*/, '');
 
-		// TODO: possible bug: There is no word boundary before the abbreviations, so any word that ends with one of them counts, such as "first" (St), "music" (sic) and "piano" (no).
-		const notSentenceEnds = /([^.][a-z][.] *[a-z]|etc|sic|Dr|Mr|Mrs|Ms|St|no|op|cit|\[[^\]]*|\s[A-Zvclm])$/i;
+		const notSentenceEnds = /([^.][a-z][.] *[a-z]|\b(?:etc|sic|Dr|Mr|Mrs|Ms|St|no|op|cit)|\[[^\]]*|\s[A-Zvclm])$/i;
 		d = this.fixSentenceEnds(d, notSentenceEnds);
 
 		this.fullLength = d.join('').length;
@@ -318,7 +321,7 @@
 					if (j < i) {
 						a[j] = strs[j];
 					}
-					if (j == i) {
+					if (j === i) {
 						a[i] = strs[i] + strs[i + 1] + strs[i + 2];
 					}
 					if (j > i + 2) {
@@ -355,8 +358,8 @@
 	 */
 	Previewmaker.prototype.makePreview = function () {
 		if (
-			this.owner.article.namespaceId() != pg.nsTemplateId &&
-			this.owner.article.namespaceId() != pg.nsImageId
+			this.owner.article.namespaceId() !== pg.nsTemplateId &&
+			this.owner.article.namespaceId() !== pg.nsImageId
 		) {
 			this.killComments();
 			this.killDivs();
@@ -400,15 +403,15 @@
 	 * @private
 	 */
 	Previewmaker.prototype.esWiki2HtmlPart = function (data) {
-		const reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]]([a-z]*))/gi; //match a wikilink
-		reLinks.lastIndex = 0; //reset regex
+		const reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]]([a-z]*))/gi; // match a wikilink
+		reLinks.lastIndex = 0; // reset regex
 
 		let match;
 		let result = '';
 		let postfixIndex = 0;
 		while ((match = reLinks.exec(data))) {
-			//match all wikilinks
-			//FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
+			// match all wikilinks
+			// FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
 			result +=
 				pg.escapeHtmlAllowEntities(data.slice(postfixIndex, match.index)) +
 				'<a href="' +
@@ -419,20 +422,19 @@
 				'</a>';
 			postfixIndex = reLinks.lastIndex;
 		}
-		//append the rest
+		// append the rest
 		result += pg.escapeHtmlAllowEntities(data.slice(postfixIndex));
 
 		return result;
 	};
 	Previewmaker.prototype.editSummaryPreview = function () {
-		const reAes = /\/\* *(.*?) *\*\//g; //match the first section marker
-		reAes.lastIndex = 0; //reset regex
+		const reAes = /\/\* *(.*?) *\*\//g; // match the first section marker
+		reAes.lastIndex = 0; // reset regex
 
 		const match = reAes.exec(this.data);
 		if (match) {
-			//we have a section link. Split it, process it, combine it.
-			// TODO: possible bug: This assumes that there is a space before the section marker. If there isn't, the last character of the prefix is lost.
-			const prefix = this.data.slice(0, Math.max(0, match.index - 1));
+			// we have a section link. Split it, process it, combine it.
+			const prefix = this.data.slice(0, match.index).trimEnd();
 			const section = match[1];
 			const postfix = this.data.slice(reAes.lastIndex);
 
@@ -457,99 +459,9 @@
 			);
 		}
 
-		//else there's no section link, htmlify the whole thing.
+		// else there's no section link, htmlify the whole thing.
 		return this.esWiki2HtmlPart(this.data);
 	};
-
-	/** Test function for debugging preview problems one step at a time. */
-	/*eslint-disable */
-	function previewSteps(txt) {
-		try {
-			txt = txt || document.editform.wpTextbox1.value;
-		} catch (err) {
-			if (pg.cache.pages.length > 0) {
-				txt = pg.cache.pages[pg.cache.pages.length - 1].data;
-			} else {
-				alert('provide text or use an edit page');
-			}
-		}
-		txt = txt.slice(0, 10000);
-		var base = pg.wiki.articlebase + Title.fromURL(document.location.href).urlString();
-		var p = new Previewmaker(txt, base, pg.current.link.navpopup);
-		// TODO: possible bug: This isn't a method, so this.owner is undefined. It should probably be p.owner. Nothing calls previewSteps(), so it could also be removed.
-		if (this.owner.article.namespaceId() != pg.nsTemplateId) {
-			p.killComments();
-			if (!confirm('done killComments(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killDivs();
-			if (!confirm('done killDivs(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killGalleries();
-			if (!confirm('done killGalleries(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killBoxTemplates();
-			if (!confirm('done killBoxTemplates(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-
-			if (getValueOf('popupPreviewKillTemplates')) {
-				p.killTemplates();
-				if (!confirm('done killTemplates(). Continue?\n---\n' + p.data)) {
-					return;
-				}
-			} else {
-				p.killMultilineTemplates();
-				if (!confirm('done killMultilineTemplates(). Continue?\n---\n' + p.data)) {
-					return;
-				}
-			}
-
-			p.killTables();
-			if (!confirm('done killTables(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killImages();
-			if (!confirm('done killImages(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killHTML();
-			if (!confirm('done killHTML(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killChunks();
-			if (!confirm('done killChunks(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.mopup();
-			if (!confirm('done mopup(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-
-			p.firstBit();
-			if (!confirm('done firstBit(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-			p.killBadWhitespace();
-			if (!confirm('done killBadWhitespace(). Continue?\n---\n' + p.data)) {
-				return;
-			}
-		}
-
-		p.html = wiki2html(p.data, base); // needs livepreview
-		p.fixHTML();
-		if (!confirm('done fixHTML(). Continue?\n---\n' + p.html)) {
-			return;
-		}
-		p.stripLongTemplates();
-		if (!confirm('done stripLongTemplates(). Continue?\n---\n' + p.html)) {
-			return;
-		}
-		alert('finished preview - end result follows.\n---\n' + p.html);
-	}
-	/*eslint-enable */
 
 	/**
 	 * Works around livepreview bugs.
@@ -586,7 +498,7 @@
 	 */
 	Previewmaker.prototype.showPreview = function () {
 		this.makePreview();
-		if (typeof this.html != typeof '') {
+		if (typeof this.html !== typeof '') {
 			return;
 		}
 		if (/^\s*$/.test(this.html)) {

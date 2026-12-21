@@ -4,6 +4,8 @@
 	//
 	// See instructions at
 	// https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups/Translation
+	//
+	// Avoid renaming keys that are in use, because that breaks translations on other wikis.
 
 	pg.string = {
 		/////////////////////////////////////
@@ -39,7 +41,7 @@
 		// article-related actions and info
 		// (some actions also apply to user pages)
 		/////////////////////////////////////
-		actions: 'actions', ///// view articles and view talk
+		actions: 'actions', // view articles and view talk
 		popupsMenu: 'popups',
 		togglePreviewsHint: 'Toggle preview generation in popups on this page',
 		'enable previews': 'enable previews',
@@ -64,7 +66,7 @@
 		'Revision %s of %s': 'Revision %s of %s',
 		'the revision prior to revision %s of %s': 'the revision prior to revision %s of %s',
 		'Toggle image size': 'Click to toggle image size',
-		del: 'del', ///// delete, protect, move
+		del: 'del', // delete, protect, move
 		delete: 'delete',
 		deleteHint: 'Delete %s',
 		undeleteShort: 'un',
@@ -78,16 +80,21 @@
 		move: 'move',
 		'move page': 'move page',
 		MovepageHint: 'Change the title of %s',
-		edit: 'edit', ///// edit articles and talk
+		edit: 'edit', // edit articles and talk
 		'edit article': 'edit article',
 		editHint: 'Change the content of %s',
 		'edit talk': 'edit talk',
+		'template page': 'template page',
+		sandbox: 'sandbox',
+		testcases: 'testcases',
+		documentation: 'documentation',
 		new: 'new',
 		'new topic': 'new topic',
 		newSectionHint: 'Start a new section on %s',
 		'null edit': 'null edit',
 		nullEditHint: 'Submit an edit to %s, making no changes ',
-		hist: 'hist', ///// history, diffs, editors, related
+		hist: 'hist', // history, diffs, editors, related
+		diff: 'diff',
 		history: 'history',
 		historyHint: 'List the changes made to %s',
 		'History preview failed': 'History preview failed :-(',
@@ -130,7 +137,7 @@
 		relatedChanges: 'relatedChanges',
 		'related changes': 'related changes',
 		RecentchangeslinkedHint: 'Show changes in articles related to %s',
-		editOld: 'editOld', ///// edit old version, or revert
+		editOld: 'editOld', // edit old version, or revert
 		rv: 'rv',
 		revert: 'revert',
 		revertHint: 'Revert to %s',
@@ -157,8 +164,14 @@
 		Redirects: 'Redirects', // as in Redirects to ...
 		' to ': ' to ', // as in Redirects to ...
 		'Bypass redirect': 'Bypass redirect',
-		'Fix this redirect': 'Fix this redirect',
-		disambig: 'disambig', ///// add or remove dab etc.
+		// %s and %s are the links "target" and "target & label"
+		'Redirects to: (Fix %s or %s)': 'Redirects to: (Fix %s or %s)',
+		target: 'target', // as in Redirects to: (Fix target or target & label)
+		'Fix this redirect, changing just the link target': 'Fix this redirect, changing just the link target',
+		'target & label': 'target & label', // as in Redirects to: (Fix target or target & label)
+		'Fix this redirect, changing the link target and label':
+			'Fix this redirect, changing the link target and label',
+		disambig: 'disambig', // add or remove dab etc.
 		disambigHint: 'Disambiguate this link to [[%s]]',
 		'Click to disambiguate this link to:': 'Click to disambiguate this link to:',
 		'remove this link': 'remove this link',
@@ -166,7 +179,7 @@
 			'remove all links to this page from this article',
 		'remove all links to this disambig page from this article':
 			'remove all links to this disambig page from this article',
-		mainlink: 'mainlink', ///// links, watch, unwatch
+		mainlink: 'mainlink', // links, watch, unwatch
 		wikiLink: 'wikiLink',
 		wikiLinks: 'wikiLinks',
 		'links here': 'links here',
@@ -205,7 +218,7 @@
 		/////////////////////////////////////
 		// user-related actions and info
 		/////////////////////////////////////
-		user: 'user', ///// user page, talk, email, space
+		user: 'user', // user page, talk, email, space
 		'user&nbsp;page': 'user&nbsp;page',
 		'user talk': 'user talk',
 		'edit user talk': 'edit user talk',
@@ -215,7 +228,7 @@
 		EmailuserHint: 'Send an email to %s',
 		space: 'space', // short form for userSpace link
 		PrefixIndexHint: 'Show pages in the userspace of %s',
-		count: 'count', ///// contributions, log
+		count: 'count', // contributions, log
 		'edit counter': 'edit counter',
 		editCounterLinkHint: 'Count the contributions made by %s',
 		contribs: 'contribs',
@@ -226,7 +239,7 @@
 		log: 'log',
 		'user log': 'user log',
 		userLogHint: "Show %s's user log",
-		arin: 'ARIN lookup', ///// ARIN lookup, block user or IP
+		arin: 'ARIN lookup', // ARIN lookup, block user or IP
 		'Look up %s in ARIN whois database': 'Look up %s in the ARIN whois database',
 		unblockShort: 'un',
 		block: 'block',
@@ -246,8 +259,14 @@
 		'Download preview data': 'Download preview data',
 		'Invalid or IP user': 'Invalid or IP user',
 		'Not a registered username': 'Not a registered username',
+		'IP user': 'IP user',
 		BLOCKED: 'BLOCKED',
-		'Has blocks': 'Has blocks',
+		RANGEBLOCKED: 'RANGEBLOCKED',
+		'Has blocks': 'Partially blocked',
+		'Has rangeblocks': 'Partially rangeblocked',
+		LOCKED: 'LOCKED',
+		HIDDEN: 'HIDDEN',
+		' (multiple blocks)': ' (multiple blocks)',
 		' edits since: ': ' edits since: ',
 		'last edit on ': 'last edit on ',
 		'he/him': 'he/him',
@@ -274,7 +293,7 @@
 	};
 
 	function popupString(str) {
-		if (typeof popupStrings != 'undefined' && popupStrings && popupStrings[str]) {
+		if (typeof popupStrings !== 'undefined' && popupStrings && popupStrings[str]) {
 			return popupStrings[str];
 		}
 		if (pg.string[str]) {
@@ -284,7 +303,7 @@
 	}
 
 	function tprintf(str, subs) {
-		if (typeof subs != typeof []) {
+		if (typeof subs !== typeof []) {
 			subs = [subs];
 		}
 		return simplePrintf(popupString(str), subs);

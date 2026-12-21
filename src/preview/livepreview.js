@@ -88,7 +88,6 @@
 			'|' +
 			Insta.conf.user.name +
 			']]';
-		//Insta.conf.paths.images = '//upload.wikimedia.org/wikipedia/' + Insta.conf.wiki.lang + '/';
 
 		// define constants
 		Insta.BLOCK_IMAGE = new RegExp(
@@ -100,17 +99,17 @@
 	}
 
 	Insta.dump = function (from, to) {
-		if (typeof from == 'string') {
+		if (typeof from === 'string') {
 			from = document.getElementById(from);
 		}
-		if (typeof to == 'string') {
+		if (typeof to === 'string') {
 			to = document.getElementById(to);
 		}
 		to.innerHTML = this.convert(from.value);
 	};
 
 	Insta.convert = function (wiki) {
-		const ll = typeof wiki == 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki; // lines of wikicode
+		const ll = typeof wiki === 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki; // lines of wikicode
 		let o = '', // output
 			p = 0, // para flag
 			r; // result of passing a regexp to compareLineStringOrReg()
@@ -137,7 +136,7 @@
 			for (; i < a.length; i++) {
 				if ((p = f.indexOf('?')) + 1) {
 					// allow character escaping
-					i -= c = f.charAt(p + 1) == '?' ? 1 : 0;
+					i -= c = f.charAt(p + 1) === '?' ? 1 : 0;
 					o += f.slice(0, p) + (c ? '?' : a[i]);
 					f = f.slice(p + 1 + c);
 				} else {
@@ -174,7 +173,7 @@
 			const l = Math.min(a.length, b.length);
 			let i;
 			for (i = 0; i < l; i++) {
-				if (a.charAt(i) != b.charAt(i)) {
+				if (a.charAt(i) !== b.charAt(i)) {
 					break;
 				}
 			}
@@ -185,13 +184,13 @@
 		// if passed a string it will compare only the first string.length characters
 		// if passed a regexp the result is stored in r
 		function compareLineStringOrReg(c) {
-			return typeof c == 'string' ?
-				ll[0] && ll[0].slice(0, c.length) == c :
+			return typeof c === 'string' ?
+				ll[0] && ll[0].slice(0, c.length) === c :
 				(r = ll[0] && ll[0].match(c));
 		}
 
 		function compareLineString(c) {
-			return ll[0] == c;
+			return ll[0] === c;
 		} // compare current line against a string
 		function charAtPoint(p) {
 			return ll[0].charAt(p);
@@ -216,9 +215,9 @@
 				for (let prevPos = prev.length - 1; prevPos >= ipos; prevPos--) {
 					const pi = prev.charAt(prevPos);
 
-					if (pi == '*') {
+					if (pi === '*') {
 						ps('</ul>');
-					} else if (pi == '#') {
+					} else if (pi === '#') {
 						ps('</ol>');
 					} else if (['', '*', '#'].indexOf(listMatch[1].charAt(prevPos))) {
 						// close a dl only if the new item is not a dl item (:, ; or empty)
@@ -231,9 +230,9 @@
 				for (let matchPos = ipos; matchPos < listMatch[1].length; matchPos++) {
 					const li = listMatch[1].charAt(matchPos);
 
-					if (li == '*') {
+					if (li === '*') {
 						ps('<ul>');
-					} else if (li == '#') {
+					} else if (li === '#') {
 						ps('<ol>');
 					} else if (['', '*', '#'].indexOf(prev.charAt(matchPos))) {
 						// open a new dl only if the prev item is not a dl item (:, ; or empty)
@@ -271,7 +270,7 @@
 
 			// close remaining lists
 			for (let i = prev.length - 1; i >= 0; i--) {
-				ps(f('</?>', prev.charAt(i) == '*' ? 'ul' : prev.charAt(i) == '#' ? 'ol' : 'dl'));
+				ps(f('</?>', prev.charAt(i) === '*' ? 'ul' : prev.charAt(i) === '#' ? 'ol' : 'dl'));
 			}
 		}
 
@@ -307,14 +306,13 @@
 			// TODO: finish commenting this regexp
 			const tdMatch = sh().match(/^(\|\+|\||!)((?:([^[|]*?)\|(?!\|))?(.*))$/);
 
-			if (tdMatch[1] == '|+') {
+			if (tdMatch[1] === '|+') {
 				ps('<caption');
 			} else {
-				ps('<t' + (tdMatch[1] == '|' ? 'd' : 'h'));
+				ps('<t' + (tdMatch[1] === '|' ? 'd' : 'h'));
 			}
 
-			if (typeof tdMatch[3] != 'undefined') {
-				//ps(' ' + tdMatch[3])
+			if (typeof tdMatch[3] !== 'undefined') {
 				matchI = 4;
 			} else {
 				matchI = 2;
@@ -322,10 +320,10 @@
 
 			ps('>');
 
-			if (tdMatch[1] != '|+') {
+			if (tdMatch[1] !== '|+') {
 				// use || or !! as a cell separator depending on context
 				// NOTE: when split() is passed a regexp make sure to use non-capturing brackets
-				tdLine = tdMatch[matchI].split(tdMatch[1] == '|' ? '||' : /(?:\|\||!!)/);
+				tdLine = tdMatch[matchI].split(tdMatch[1] === '|' ? '||' : /(?:\|\||!!)/);
 
 				ps(parseInlineNowiki(tdLine.shift()));
 
@@ -345,7 +343,7 @@
 					if (!tc) {
 						// we're at the outer-most level (no nested tables), skip to td parse
 						break;
-					} else if (charAtPoint(1) == '}') {
+					} else if (charAtPoint(1) === '}') {
 						tc--;
 					}
 				} else if (!tc && compareLineStringOrReg('!')) {
@@ -391,7 +389,7 @@
 				let nesting = 0;
 				let lastAttr;
 				for (let i = tag.length - 1; i > 0; i--) {
-					if (tag.charAt(i) == '|' && !nesting) {
+					if (tag.charAt(i) === '|' && !nesting) {
 						lastAttr = tag.slice(i + 1);
 						tag = tag.slice(0, i);
 						break;
@@ -439,7 +437,7 @@
 								align = 'none';
 								break;
 							default:
-								if (attr.length == 1) {
+								if (attr.length === 1) {
 									caption = attr[0];
 								}
 						}
@@ -463,7 +461,7 @@
 				subloop;
 			let html = '';
 
-			while ((start = str.indexOf('<nowiki>', substart)) != -1) {
+			while ((start = str.indexOf('<nowiki>', substart)) !== -1) {
 				html += parseInlineWiki(str.slice(lastend, start));
 				start += 8;
 				substart = start;
@@ -471,8 +469,8 @@
 				do {
 					open = str.indexOf('<nowiki>', substart);
 					close = str.indexOf('</nowiki>', substart);
-					if (close <= open || open == -1) {
-						if (close == -1) {
+					if (close <= open || open === -1) {
+						if (close === -1) {
 							return html + htmlEntities(str.slice(start));
 						}
 						substart = close + 9;
@@ -499,7 +497,7 @@
 				nestlev = 0;
 			let loop, close, open, wiki, html;
 
-			while ((start = str.indexOf('[[', substart)) != -1) {
+			while ((start = str.indexOf('[[', substart)) !== -1) {
 				if (
 					str.slice(start + 2).match(RegExp('^(Image|File|' + Insta.conf.locale.image + '):', 'i'))
 				) {
@@ -509,8 +507,8 @@
 						substart += 2;
 						close = str.indexOf(']]', substart);
 						open = str.indexOf('[[', substart);
-						if (close <= open || open == -1) {
-							if (close == -1) {
+						if (close <= open || open === -1) {
+							if (close === -1) {
 								return str;
 							}
 							substart = close;
@@ -547,7 +545,7 @@
 			while ((i = str.indexOf("''", li)) + 1) {
 				o += str.slice(li, i);
 				li = i + 2;
-				if (str.charAt(i + 2) == "'") {
+				if (str.charAt(i + 2) === "'") {
 					li++;
 					bold = !bold;
 					o += bold ? '<b>' : '</b>';

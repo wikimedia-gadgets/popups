@@ -27,6 +27,21 @@ describe( 'querypreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
+	test( 'shows whether an IP address is blocked', async () => {
+		FakeXHR.requests = [];
+		popups.pg.api.client.loadMessagesIfMissing = jest.fn( () => $.Deferred().resolve().promise() );
+		const element = parseHTML( '<div id="popupUserData2"></div>' );
+		document.body.appendChild( element );
+		popups.loadAPIPreview( 'userinfo', new popups.Title( 'User:192.0.2.1' ), { idNumber: 2, visible: true, pending: 0 } );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( 'list=blocks' );
+		FakeXHR.requests[ 0 ].respond( { query: { blocks: [ { rangestart: '192.0.2.1', rangeend: '192.0.2.1', restrictions: [] } ] } } );
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
+		element.remove();
+		expect( element.textContent ).toBe( 'IP user, BLOCKED' );
+	} );
+
 	test( 'shows a table for page histories', () => {
 		const html = popups.APIhistoryPreviewHTML( article, download( { query: { pages: [ { revisions: [
 			{ revid: 3, user: 'Example', timestamp: '2024-01-02T12:30:00Z', comment: 'third', minor: true },
@@ -42,13 +57,54 @@ describe( 'querypreview.js', () => {
 		expect( rows[ 2 ].children[ 2 ].textContent ).toBe( popups.popupString( 'revdel' ) );
 	} );
 
+	test.each( [
+		[ 'wikitext', 'Some text', 'Some text' ],
+		[ 'javascript', 'alert( 1 );', '' ],
+		// The text is hidden.
+		[ 'wikitext', undefined, '' ]
+	] )( 'only shows a preview for wikitext pages: %s, %j', ( contentmodel, content, expected ) => {
+		FakeXHR.requests = [];
+		const element = parseHTML( '<div><div id="popupPreview3"></div><div id="popupData3"></div></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 3, visible: true, pending: 0, redir: 0, article, originalArticle: article, addDownload: jest.fn() };
+		popups.pg.cache.pages = [];
+		popups.loadAPIPreview( 'revision', article, navpopup );
+		FakeXHR.requests[ 0 ].respond( { query: { pages: [ { pageprops: {}, revisions: [ { timestamp: '2024-01-02T00:00:00Z', slots: { main: { contentmodel, content } } } ] } ] } } );
+		element.remove();
+		expect( element.firstElementChild.textContent.trim() ).toBe( expected );
+		expect( element.lastElementChild.textContent === '' ).toBe( expected === '' );
+		expect( navpopup.pending ).toBe( 0 );
+	} );
+
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {
-			users: [ { name: 'Example', groups: [ '*', 'user', 'sysop' ], gender: 'female', editcount: 42, registration: '2020-05-06T00:00:00Z', blockedby: 'Admin' } ],
+			users: [ { name: 'Example', groups: [ '*', 'user', 'sysop' ], gender: 'female', editcount: 42, registration: '2020-05-06T00:00:00Z', blockedby: 'Admin', blockpartial: false } ],
 			usercontribs: [ { timestamp: '2024-01-02T00:00:00Z' } ]
 		} } ) );
 		expect( parse( html ).textContent ).toBe( 'BLOCKED, she/her · administrator, 42 edits since: 2020-05-06, last edit on 2024-01-02' );
+	} );
+
+	test.each( [
+		[ { invalid: true }, 'Invalid or IP user' ],
+		[ { missing: true }, 'Not a registered username' ],
+		[ {}, '' ]
+	] )( 'shows whether the user exists: %j', ( properties, expected ) => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...properties } ] } } ) );
+		expect( parse( html ).textContent ).toBe( expected );
+	} );
+
+	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Multiblocks_are_not_shown_properly
+	test.each( [
+		[ 'no blocks', {}, '' ],
+		[ 'one sitewide block', { blockedby: 'Admin', blockpartial: false }, 'BLOCKED' ],
+		[ 'one partial block', { blockedby: 'Admin', blockpartial: true }, 'Partially blocked' ],
+		// The API leaves blockedby empty if there are multiple blocks.
+		[ 'multiple blocks', { blockedby: '', blockpartial: false, blockcomponents: [ { blockedby: 'Admin', blockpartial: true }, { blockedby: 'Admin 2', blockpartial: false } ] }, 'BLOCKED (multiple blocks)' ],
+		[ 'multiple partial blocks', { blockedby: '', blockpartial: true, blockcomponents: [ { blockedby: 'Admin', blockpartial: true }, { blockedby: 'Admin 2', blockpartial: true } ] }, 'Partially blocked (multiple blocks)' ]
+	] )( 'shows the block status of a user with %s', ( name, blockInfo, expected ) => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...blockInfo } ] } } ) );
+		expect( parse( html ).textContent ).toBe( expected );
 	} );
 
 	test( 'lists the members of a category in alphabetical order', () => {

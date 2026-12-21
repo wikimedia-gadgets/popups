@@ -47,49 +47,23 @@
 	}
 
 	function upcaseFirst(str) {
-		if (typeof str != typeof '' || str === '') {
+		if (typeof str !== typeof '' || str === '') {
 			return '';
 		}
 		return str.charAt(0).toUpperCase() + str.slice(1);
 	}
-
-	function findInArray(arr, foo) {
-		if (!arr || !arr.length) {
-			return -1;
-		}
-		const len = arr.length;
-		for (let i = 0; i < len; ++i) {
-			if (arr[i] == foo) {
-				return i;
-			}
-		}
-		return -1;
-	}
-
-	/* eslint-disable no-unused-vars */
-	function nextOne(array, value) {
-		// NB if the array has two consecutive entries equal
-		//  then this will loop on successive calls
-		const i = findInArray(array, value);
-		if (i < 0) {
-			return null;
-		}
-		return array[i + 1];
-	}
-	/* eslint-enable no-unused-vars */
 
 	function literalizeRegex(str) {
 		return mw.util.escapeRegExp(str);
 	}
 
 	function entify(str) {
-		//var shy='&shy;';
 		return str.split('&')
 			.join('&amp;')
 			.split('<')
 			.join('&lt;')
 			.split('>')
-			.join('&gt;' /*+shy*/)
+			.join('&gt;')
 			.split('"')
 			.join('&quot;');
 	}
@@ -116,7 +90,7 @@
 				break;
 			}
 			const cmd = s.shift();
-			if (cmd == '%s') {
+			if (cmd === '%s') {
 				if (i < subs.length) {
 					ret.push(subs[i]);
 				} else {
@@ -135,13 +109,8 @@
 		return ret.join('');
 	}
 
-	/* eslint-disable no-unused-vars */
 	function isString(x) {
 		return typeof x === 'string' || x instanceof String;
-	}
-
-	function isNumber(x) {
-		return typeof x === 'number' || x instanceof Number;
 	}
 
 	function isRegExp(x) {
@@ -151,15 +120,6 @@
 	function isArray(x) {
 		return x instanceof Array;
 	}
-
-	function isObject(x) {
-		return x instanceof Object;
-	}
-
-	function isFunction(x) {
-		return !isRegExp(x) && (typeof x === 'function' || x instanceof Function);
-	}
-	/* eslint-enable no-unused-vars */
 
 	function repeatString(s, mult) {
 		let ret = '';
@@ -191,8 +151,7 @@
 	function mapObject(f, o) {
 		const ret = {};
 		for (const i in o) {
-			// TODO: possible bug: This should probably be ret[i]. Every result is saved under the same key, "[object Object]". This never runs, because map() is only called with arrays, so mapObject() could also be removed.
-			ret[o] = f(o[i]);
+			ret[i] = f(o[i]);
 		}
 		return ret;
 	}
