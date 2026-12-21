@@ -4,7 +4,11 @@ const { loadPopups, parseHTML } = require( '../helper.js' );
 const fs = require( 'fs' );
 const path = require( 'path' );
 
-// Finds the string literals that are the first argument of popupString() and tprintf() in src/.
+/**
+ * Finds the string literals that are the first argument of popupString() and tprintf() in src/.
+ *
+ * @return {string[]}
+ */
 function getStringKeysInSource() {
 	const srcDir = path.join( __dirname, '../../src' );
 	const callPattern = /\b(?:popupString|tprintf)\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\s*[,)]/g;
