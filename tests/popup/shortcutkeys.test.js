@@ -42,6 +42,14 @@ describe( 'shortcutkeys.js', () => {
 		expect( document.onkeypress ).toBe( original );
 	} );
 
+	test( 'removes its key handler if it had saved itself as the page handler', () => {
+		document.oldPopupOnkeypress = popups.popupHandleKeypress;
+		document.onkeypress = popups.popupHandleKeypress;
+		popups.rmPopupShortcuts();
+		expect( document.onkeypress ).toBeNull();
+		delete document.oldPopupOnkeypress;
+	} );
+
 	test( 'closes the popup when the Escape key is pressed', () => {
 		const navpopup = new popups.Navpopup();
 		popups.registerHooks( navpopup );
