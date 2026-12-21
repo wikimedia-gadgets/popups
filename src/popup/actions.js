@@ -135,18 +135,18 @@ function restoreTitle(anchor) {
 	anchor.title = anchor.originalTitle;
 }
 
-function registerHooks(np) {
+function registerHooks(navpop) {
 	const popupMaxWidth = getValueOf('popupMaxWidth');
 
 	if (typeof popupMaxWidth === 'number') {
 		const setMaxWidth = function () {
-			np.mainDiv.style.maxWidth = popupMaxWidth + 'px';
-			np.maxWidth = popupMaxWidth;
+			navpop.mainDiv.style.maxWidth = popupMaxWidth + 'px';
+			navpop.maxWidth = popupMaxWidth;
 		};
-		np.addHook(setMaxWidth, 'unhide', 'before');
+		navpop.addHook(setMaxWidth, 'unhide', 'before');
 	}
-	np.addHook(addPopupShortcuts, 'unhide', 'after');
-	np.addHook(rmPopupShortcuts, 'hide', 'before');
+	navpop.addHook(addPopupShortcuts, 'unhide', 'after');
+	navpop.addHook(rmPopupShortcuts, 'hide', 'before');
 }
 
 function removeModifierKeyHandler(anchor) {
