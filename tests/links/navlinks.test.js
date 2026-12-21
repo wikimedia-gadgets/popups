@@ -36,6 +36,16 @@ describe( 'navlinks.js', () => {
 		expect( getHref( 'lastEdit', 'Foo' ) ).toBe( base + 'Foo&diff=cur&oldid=prev' );
 	} );
 
+	test.each( [
+		[ 'watch', 'Foo', 'Add Foo to my watchlist' ],
+		[ 'unwatch', 'Foo', 'Remove Foo from my watchlist' ],
+		[ 'delete', 'File:Foo.png', 'Delete File:Foo.png' ],
+		[ 'email', 'User:Example', 'Send an email to Example' ]
+	] )( 'the %s link has a tooltip', ( id, title, expected ) => {
+		const link = parseHTML( popups.navlinkStringToHTML( `<<${ id }>>`, new Title( title ), {} ) ).querySelector( 'a' );
+		expect( link.title ).toBe( expected );
+	} );
+
 	test( 'only creates a thank link if the revision ID is known', () => {
 		const getThankLink = ( query ) => {
 			const params = popups.parseParams( 'https://en.wikipedia.org/w/index.php?title=Foo&' + query );
