@@ -455,7 +455,7 @@ NavlinkTag.prototype.getPrintFunction = function () {
 			break;
 		case 'mainlink':
 			if (typeof this.text === 'undefined') {
-				this.text = entify(this.article.toString());
+				this.text = pg.escapeQuotesHTML(this.article.toString());
 			}
 			if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
 				// only show the /subpage part of the title text

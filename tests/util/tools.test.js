@@ -18,7 +18,6 @@ describe( 'tools.js', () => {
 	test( 'escapes and unescapes HTML', () => {
 		const text = '<b title="x">A & B</b>';
 		const html = '&lt;b title=&quot;x&quot;&gt;A &amp; B&lt;/b&gt;';
-		expect( popups.entify( text ) ).toBe( html );
 		expect( popups.pg.escapeQuotesHTML( text ) ).toBe( html );
 		expect( popups.pg.unescapeQuotesHTML( html ) ).toBe( text );
 	} );
@@ -46,5 +45,13 @@ describe( 'tools.js', () => {
 		const double = ( number ) => number * 2;
 		expect( popups.map( double, [ 1, 2 ] ) ).toEqual( [ 2, 4 ] );
 		expect( popups.map( double, { a: 1, b: 2 } ) ).toEqual( { a: 2, b: 4 } );
+	} );
+
+	test( 'escapeQuotesHTML() escapes ampersands once and leaves single quotes alone', () => {
+		expect( popups.pg.escapeQuotesHTML( "&amp; &lt;b&gt; &#39; ' %3C" ) ).toBe( "&amp;amp; &amp;lt;b&amp;gt; &amp;#39; ' %3C" );
+		expect( popups.pg.escapeQuotesHTML( '' ) ).toBe( '' );
+		for ( const text of [ '"><img src=x onerror=alert(1)>', '&amp;&quot;', 'Café 日本 $& \\' ] ) {
+			expect( popups.pg.unescapeQuotesHTML( popups.pg.escapeQuotesHTML( text ) ) ).toBe( text );
+		}
 	} );
 } );

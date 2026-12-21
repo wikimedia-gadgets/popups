@@ -161,4 +161,25 @@ describe( 'querypreview.js', () => {
 		mw.user.options.set( 'timecorrection', 'Offset|120' );
 		expect( popups.formattedDateTime( date ) ).toBe( '2024-01-03 01:30:00' );
 	} );
+
+	test( 'shows HTML and entities in backlink titles as text', () => {
+		FakeXHR.requests = [];
+		const element = parseHTML( '<div id="popupPreview31"></div>' );
+		document.body.appendChild( element );
+		popups.loadAPIPreview( 'backlinks', article, { idNumber: 31, visible: true, pending: 0 } );
+		FakeXHR.requests[ 0 ].respond( { query: { backlinks: [
+			{ title: '<img src=x onerror=alert(1)>' },
+			{ title: '"><b>x</b>' },
+			{ title: "O'Brien &amp; Café_日本" }
+		] } } );
+		element.remove();
+		const links = [ ...element.querySelectorAll( 'a' ) ];
+		expect( element.querySelectorAll( '*' ) ).toHaveLength( 3 );
+		expect( links.map( ( a ) => a.textContent ) ).toEqual( [ '<img src=x onerror=alert(1)>', '"><b>x</b>', "O'Brien &amp; Café 日本" ] );
+		expect( links.map( ( a ) => a.getAttribute( 'href' ) ) ).toEqual( [
+			'https://en.wikipedia.org/w/index.php?title=%3Cimg_src=x_onerror=alert(1)%3E',
+			'https://en.wikipedia.org/w/index.php?title=%22%3E%3Cb%3Ex%3C/b%3E',
+			"https://en.wikipedia.org/w/index.php?title=O'Brien_%26amp;_Caf%C3%A9_%E6%97%A5%E6%9C%AC"
+		] );
+	} );
 } );
