@@ -30,12 +30,11 @@ function popupFilterLastModified(data, download) {
 }
 
 function popupFilterWikibaseItem(data, download) {
-	return download.wikibaseItem ?
-		simplePrintf('<a href="%s">%s</a>', [
-			download.wikibaseRepo.replace(/\$1/g, download.wikibaseItem),
-			download.wikibaseItem,
-		]) :
-		'';
+	if (!download.wikibaseItem) {
+		return '';
+	}
+	const itemUrl = download.wikibaseRepo.split('$1').join(download.wikibaseItem);
+	return `<a href="${pg.escapeQuotesHTML(itemUrl)}">${pg.escapeQuotesHTML(download.wikibaseItem)}</a>`;
 }
 
 function formatAge(age) {

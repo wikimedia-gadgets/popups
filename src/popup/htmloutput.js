@@ -182,7 +182,7 @@ function emptySpanHTML(name, id, tag, classname) {
 	if (name === getValueOf('popupDragHandle')) {
 		classname += ' popupDragHandle';
 	}
-	return simplePrintf('<%s id="%s" class="%s"></%s>', [tag, name + id, classname, tag]);
+	return `<${tag} id="${name + id}" class="${classname}"></${tag}>`;
 }
 emptySpanHTML.classAliases = { popupSecondPreview: 'popupPreview' };
 
@@ -192,12 +192,9 @@ emptySpanHTML.classAliases = { popupSecondPreview: 'popupPreview' };
  * where n=idNumber
  */
 function imageHTML(article, idNumber) {
-	return simplePrintf(
-		'<a id="popupImageLink$1">' +
-			'<img align="right" valign="top" id="popupImg$1" style="display: none;"></img>' +
-			'</a>',
-		[idNumber]
-	);
+	return `<a id="popupImageLink${idNumber}">` +
+		`<img align="right" valign="top" id="popupImg${idNumber}" style="display: none;"></img>` +
+		'</a>';
 }
 
 function popTipsSoonFn(id, when, popData) {
