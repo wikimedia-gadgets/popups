@@ -19,6 +19,8 @@ pg.string = {
 	stub: 'stub',
 	'section stub': 'section stub',
 	'Empty page': 'Empty page',
+	'This page does not exist': 'This page does not exist',
+	'deletion log': 'deletion log',
 	kB: 'kB',
 	bytes: 'bytes',
 	day: 'day',

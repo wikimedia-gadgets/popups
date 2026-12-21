@@ -456,13 +456,42 @@ function showAPIPreview(queryType, html, id, navpop, download) {
 	setPopupTipsAndHTML(html, target, id);
 }
 
-function APIrevisionPreviewHTML(article, download) {
+/**
+ * Says that a page doesn't exist, with a link to its deletion log, in case it was deleted.
+ *
+ * @param {Title} article
+ * @return {string} HTML
+ */
+function missingPageHTML(article) {
+	return (
+		'<hr />' +
+		popupString('This page does not exist') +
+		' (' +
+		navlinkStringToHTML('<<deletelog|deletion log>>', article, {}) +
+		')'
+	);
+}
+
+/**
+ * Checks if the API says that a page doesn't exist. Some pages that don't exist are "known", such as MediaWiki: pages with a default message, or files on Commons, so they aren't redlinks.
+ *
+ * @param {Object} page A page from the API's query.pages
+ * @return {boolean}
+ */
+function isMissingPage(page) {
+	return !!(page && page.missing && !page.known && page.imagerepository !== 'shared');
+}
+
+function APIrevisionPreviewHTML(article, download, navpop) {
 	try {
 		const jsObj = getJsObj(download.data);
 		const page = anyChild(jsObj.query.pages);
 		if (page.missing) {
 			// TODO we need to fix this proper later on
 			download.owner = null;
+			if (isMissingPage(page)) {
+				setPopupHTML(missingPageHTML(article), 'popupPreview', navpop.idNumber);
+			}
 			return;
 		}
 		const content =
@@ -560,6 +589,9 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		} catch (e) {}
 		if (alt) {
 			ret = ret + '<hr /><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
+		}
+		if (isMissingPage(page)) {
+			ret += missingPageHTML(article);
 		}
 		if (typeof content === 'string') {
 			const previewmaker = prepPreviewmaker(content, article, navpop);

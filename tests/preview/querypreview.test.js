@@ -76,6 +76,36 @@ describe( 'querypreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
+	// https://phabricator.wikimedia.org/T138900 and https://phabricator.wikimedia.org/T138905
+	test.each( [
+		[ 'a page that does not exist', { missing: true }, 'This page does not exist (deletion log)', 'https://en.wikipedia.org/w/index.php?title=Special:Log&type=delete&page=Foo_bar' ],
+		[ 'a known page, such as a MediaWiki message', { missing: true, known: true }, '', null ]
+	] )( 'says when the popup is for %s', ( name, page, expectedText, expectedLink ) => {
+		const element = parseHTML( '<div><div id="popupPreview5"></div></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 5 };
+		const pageDownload = download( { query: { pages: [ { ns: 0, title: 'Foo bar', ...page } ] } } );
+		pageDownload.owner = navpopup;
+		popups.APIrevisionPreviewHTML( new popups.Title( 'Foo bar' ), pageDownload, navpopup );
+		element.remove();
+		expect( pageDownload.owner ).toBeNull();
+		const preview = element.firstElementChild;
+		expect( preview.textContent ).toBe( expectedText );
+		const link = preview.querySelector( 'a' );
+		expect( link && link.href ).toBe( expectedLink );
+	} );
+
+	test.each( [
+		[ 'a file that does not exist', { missing: true, imagerepository: '' }, 'This page does not exist (deletion log)' ],
+		[ 'a file on Commons', { missing: true, known: true, imagerepository: 'shared' }, '' ]
+	] )( 'says when the popup is for %s', ( name, page, expected ) => {
+		const file = new popups.Title( 'File:Example.png' );
+		const navpopup = { idNumber: 6, parentAnchor: parseHTML( '<a>File:Example.png</a>' ) };
+		const html = popups.APIimagepagePreviewHTML( file, download( { query: { pages: [ { ns: 6, title: 'File:Example.png', ...page } ] } } ), navpopup );
+		expect( parse( html ).textContent ).toContain( expected );
+		expect( html.includes( 'This page does not exist' ) ).toBe( expected !== '' );
+	} );
+
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {
