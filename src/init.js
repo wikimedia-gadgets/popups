@@ -248,8 +248,9 @@ function getMwApi() {
 	return pg.api.client;
 }
 
-// We need a callback since this might end up asynchronous because of
-// the mw.loader.using() call.
+/**
+ * We need a callback since this might end up asynchronous because of the mw.loader.using() call.
+ */
 function setupPopups(callback) {
 	if (setupPopups.completed) {
 		if (typeof callback === 'function') {

@@ -1,5 +1,4 @@
 function substitute(data, cmdBody) {
-	// alert('sub\nfrom: '+cmdBody.from+'\nto: '+cmdBody.to+'\nflags: '+cmdBody.flags);
 	const fromRe = RegExp(cmdBody.from, cmdBody.flags);
 	return data.replace(fromRe, cmdBody.to);
 }
@@ -30,8 +29,10 @@ function parseCmd(str) {
 	return false;
 }
 
-// FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
-// Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
+/**
+ * FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
+ * Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
+ */
 function unEscape(str, sep) {
 	return str
 		.split('\\\\')
