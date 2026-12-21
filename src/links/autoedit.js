@@ -1,5 +1,4 @@
 function substitute(data, cmdBody) {
-	// alert('sub\nfrom: '+cmdBody.from+'\nto: '+cmdBody.to+'\nflags: '+cmdBody.flags);
 	const fromRe = RegExp(cmdBody.from, cmdBody.flags);
 	return data.replace(fromRe, cmdBody.to);
 }
