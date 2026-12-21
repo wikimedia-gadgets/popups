@@ -98,16 +98,6 @@
 		);
 	}
 
-	Insta.dump = function (from, to) {
-		if (typeof from === 'string') {
-			from = document.getElementById(from);
-		}
-		if (typeof to === 'string') {
-			to = document.getElementById(to);
-		}
-		to.innerHTML = this.convert(from.value);
-	};
-
 	Insta.convert = function (wiki) {
 		const ll = typeof wiki === 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki; // lines of wikicode
 		let o = '', // output

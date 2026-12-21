@@ -224,9 +224,8 @@
 
 	/**
 	 * Creates a new Navpopup.
-	 * Gets a UID for the popup and
+	 * Gets a UID for the popup and creates its main div.
 	 *
-	 * @param {Object} init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
 	 * @constructor
 	 * @class The Navpopup class. This generates popup hints, and does some management of them.
 	 */
@@ -330,10 +329,6 @@
 		 */
 		this.mainDiv = null;
 		this.createMainDiv();
-
-		//  if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
-		//      this.makeDraggable(true);
-		//  }
 	}
 
 	/**
@@ -392,11 +387,6 @@
 		const x = this.left;
 		const w = this.width;
 		const cWidth = document.body.clientWidth;
-
-		//  log('limitHorizontalPosition: x='+x+
-		//          ', this.left=' + this.left +
-		//          ', this.width=' + this.width +
-		//          ', cWidth=' + cWidth);
 
 		if (
 			(x + w) >= cWidth ||

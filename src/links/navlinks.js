@@ -219,13 +219,6 @@
 				html += navlinkSubstituteHTML(p[i]);
 				menudepth += navlinkDepth('menu', p[i]);
 				menurowdepth += navlinkDepth('menurow', p[i]);
-				//          if (menudepth === 0) {
-				//              tagType='span';
-				//          } else if (menurowdepth === 0) {
-				//              tagType='li';
-				//          } else {
-				//              tagType = null;
-				//          }
 			} else if (typeof p[i].type !== 'undefined' && p[i].type === 'navlinkTag') {
 				if (menudepth > 0 && menurowdepth === 0) {
 					html += '<li class="popup_menu_item">' + p[i].html() + '</li>';
@@ -334,7 +327,6 @@
 		if (this.id !== 'mainlink') {
 			// FIXME anchor handling should be done differently with Title object
 			this.article = this.article.removeAnchor();
-			// if (typeof this.text=='undefined') this.text=popupString(this.id);
 		}
 
 		switch (this.id) {
