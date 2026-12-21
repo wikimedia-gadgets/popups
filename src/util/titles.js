@@ -268,15 +268,15 @@ Title.prototype.decodeEscapes = function (txt) {
 	}
 	return split.join('');
 };
-Title.fromAnchor = function (a) {
-	return new Title().fromAnchor(a);
+Title.fromAnchor = function (anchor) {
+	return new Title().fromAnchor(anchor);
 };
-Title.prototype.fromAnchor = function (a) {
-	if (!a) {
+Title.prototype.fromAnchor = function (anchor) {
+	if (!anchor) {
 		this.value = null;
 		return this;
 	}
-	return this.fromURL(a.href);
+	return this.fromURL(anchor.href);
 };
 Title.fromWikiText = function (txt) {
 	return new Title().fromWikiText(txt);
@@ -583,13 +583,13 @@ function splitTemplateTitle(article) {
 	return match ? { base: match[1], subpage: match[2] } : { base: title, subpage: null };
 }
 
-function anchorContainsImage(a) {
+function anchorContainsImage(anchor) {
 	// iterate over children of anchor a
 	// see if any are images
-	if (a === null) {
+	if (anchor === null) {
 		return false;
 	}
-	const kids = a.childNodes;
+	const kids = anchor.childNodes;
 	for (let i = 0; i < kids.length; ++i) {
 		if (kids[i].nodeName === 'IMG') {
 			return true;
@@ -597,8 +597,8 @@ function anchorContainsImage(a) {
 	}
 	return false;
 }
-function isPopupLink(a) {
-	if (!(a instanceof HTMLAnchorElement)) {
+function isPopupLink(anchor) {
+	if (!(anchor instanceof HTMLAnchorElement)) {
 		return false;
 	}
 	// NB for performance reasons, TOC links generally return true
@@ -607,15 +607,15 @@ function isPopupLink(a) {
 	if (!markNopopupSpanLinks.done) {
 		markNopopupSpanLinks();
 	}
-	if (a.inNopopupSpan) {
+	if (anchor.inNopopupSpan) {
 		return false;
 	}
 
 	// FIXME is this faster inline?
-	if (a.onmousedown || a.getAttribute('nopopup')) {
+	if (anchor.onmousedown || anchor.getAttribute('nopopup')) {
 		return false;
 	}
-	const h = a.href;
+	const h = anchor.href;
 	if (h === document.location.href + '#') {
 		return false;
 	}

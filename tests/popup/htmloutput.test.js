@@ -13,6 +13,16 @@ describe( 'htmloutput.js', () => {
 		expect( popups.flatten( [ 'a', [ 'b', [ 'c' ] ], 'd' ] ) ).toEqual( [ 'a', 'b', 'c', 'd' ] );
 	} );
 
+	test( 'popupHTML() uses the default popup structure if the chosen one does not exist', () => {
+		const originalStructure = popups.getValueOf( 'popupStructure' );
+		popups.pg.option.popupStructure = 'missing';
+		const element = parseHTML( '<div>' + popups.popupHTML( { navpopup: { idNumber: 12 } } ) + '</div>' );
+		const structure = popups.pg.option.popupStructure;
+		popups.pg.option.popupStructure = originalStructure;
+		expect( structure ).toBe( popups.pg.optionDefault.popupStructure );
+		expect( element.querySelector( '#popupTopLinks12' ) ).not.toBeNull();
+	} );
+
 	test( 'makeEmptySpans() nests elements like the layout is nested', () => {
 		const element = parseHTML( '<div>' + popups.makeEmptySpans( [ 'popupRedir', [ 'popupWarnRedir' ], 'popupSecondPreview' ], { idNumber: 7 } ) + '</div>' );
 		expect( element.firstElementChild.id ).toBe( 'popupRedir7' );

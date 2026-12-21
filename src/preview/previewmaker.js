@@ -129,15 +129,15 @@ Previewmaker.prototype.killStuff = function (
 /**
  * @private
  */
-Previewmaker.prototype.makeRegexp = function (x, prefix, suffix) {
+Previewmaker.prototype.makeRegexp = function (pattern, prefix, suffix) {
 	prefix = prefix || '';
 	suffix = suffix || '';
 	let reStr = '';
 	let flags = '';
-	if (isString(x)) {
-		reStr = prefix + literalizeRegex(x) + suffix;
-	} else if (isRegExp(x)) {
-		let s = x.toString().slice(1);
+	if (isString(pattern)) {
+		reStr = prefix + literalizeRegex(pattern) + suffix;
+	} else if (isRegExp(pattern)) {
+		let s = pattern.toString().slice(1);
 		const sp = s.split('/');
 		flags = sp[sp.length - 1];
 		sp[sp.length - 1] = '';
@@ -514,17 +514,17 @@ Previewmaker.prototype.showPreview = function () {
  * @private
  */
 Previewmaker.prototype.moreLink = function () {
-	const a = document.createElement('a');
-	a.className = 'popupMoreLink';
-	a.innerHTML = popupString('more...');
+	const anchor = document.createElement('a');
+	anchor.className = 'popupMoreLink';
+	anchor.innerHTML = popupString('more...');
 	const savedThis = this;
-	a.onclick = function () {
+	anchor.onclick = function () {
 		savedThis.maxCharacters += 2000;
 		savedThis.maxSentences += 20;
 		savedThis.setData();
 		savedThis.showPreview();
 	};
-	return a;
+	return anchor;
 };
 
 /**

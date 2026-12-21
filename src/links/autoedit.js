@@ -182,12 +182,12 @@ function autoEdit() {
 	});
 }
 
-function autoEdit2(d) {
+function autoEdit2(download) {
 	let summary = mw.util.getParamValue('autosummary');
 	let summaryprompt = mw.util.getParamValue('autosummaryprompt');
 	let summarynotice = '';
-	if (d && d.data && mw.util.getParamValue('autorv')) {
-		const s = getRvSummary(summary, d.data);
+	if (download && download.data && mw.util.getParamValue('autorv')) {
+		const s = getRvSummary(summary, download.data);
 		if (s === false) {
 			summaryprompt = true;
 			summarynotice = popupString(
@@ -250,11 +250,11 @@ function autoEdit3() {
 	}
 }
 
-function bannerMessage(s) {
+function bannerMessage(message) {
 	const headings = document.getElementsByTagName('h1');
 	if (headings.length) {
 		const div = document.createElement('div');
-		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(s) + '</b>';
+		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(message) + '</b>';
 		headings[0].parentNode.insertBefore(div, headings[0]);
 	}
 }
