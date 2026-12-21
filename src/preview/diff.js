@@ -6,18 +6,18 @@
  *  http://ejohn.org/projects/javascript-diff-algorithm/
  */
 
-function delFmt(x) {
-	if (!x.length) {
+function delFmt(words) {
+	if (!words.length) {
 		return '';
 	}
-	return "<del class='popupDiff'>" + x.join('') + '</del>';
+	return "<del class='popupDiff'>" + words.join('') + '</del>';
 }
 
-function insFmt(x) {
-	if (!x.length) {
+function insFmt(words) {
+	if (!words.length) {
 		return '';
 	}
-	return "<ins class='popupDiff'>" + x.join('') + '</ins>';
+	return "<ins class='popupDiff'>" + words.join('') + '</ins>';
 }
 
 function countCrossings(a, b, i, eject) {

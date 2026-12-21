@@ -4,22 +4,22 @@
 /**
  * check for existing value, else use default
  */
-function defaultize(x) {
-	if (pg.option[x] === null || typeof pg.option[x] === 'undefined') {
-		if (typeof window[x] !== 'undefined') {
-			pg.option[x] = window[x];
+function defaultize(optionName) {
+	if (pg.option[optionName] === null || typeof pg.option[optionName] === 'undefined') {
+		if (typeof window[optionName] !== 'undefined') {
+			pg.option[optionName] = window[optionName];
 		} else {
-			pg.option[x] = pg.optionDefault[x];
+			pg.option[optionName] = pg.optionDefault[optionName];
 		}
 	}
 }
 
-function newOption(x, def) {
-	pg.optionDefault[x] = def;
+function newOption(optionName, def) {
+	pg.optionDefault[optionName] = def;
 }
 
-function setDefault(x, def) {
-	return newOption(x, def);
+function setDefault(optionName, def) {
+	return newOption(optionName, def);
 }
 
 function getValueOf(varName) {
@@ -165,8 +165,8 @@ function setOptions() {
 	];
 	newOption('popupFilters', funcs);
 	// Make settable
-	for (const x of funcs) {
-		pg.fn[x.name] = x;
+	for (const filter of funcs) {
+		pg.fn[filter.name] = filter;
 	}
 	newOption('extraPopupFilters', []);
 	newOption('popupOnEditSelection', 'cursor');

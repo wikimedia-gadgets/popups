@@ -76,11 +76,11 @@ function Downloader(url) {
 }
 
 /** Submits the http request. */
-Downloader.prototype.send = function (x) {
+Downloader.prototype.send = function (body) {
 	if (!this.http) {
 		return null;
 	}
-	return this.http.send(x);
+	return this.http.send(body);
 };
 
 /** Aborts the download, setting the <code>aborted</code> field to true.  */
@@ -263,11 +263,11 @@ function startDownload(url, id, callback) {
  * Aborts all downloads which have been started.
  */
 function abortAllDownloads() {
-	for (const x in pg.misc.downloadsInProgress) {
+	for (const id in pg.misc.downloadsInProgress) {
 		try {
-			pg.misc.downloadsInProgress[x].aborted = true;
-			pg.misc.downloadsInProgress[x].abort();
-			delete pg.misc.downloadsInProgress[x];
+			pg.misc.downloadsInProgress[id].aborted = true;
+			pg.misc.downloadsInProgress[id].abort();
+			delete pg.misc.downloadsInProgress[id];
 		} catch (e) {}
 	}
 }
