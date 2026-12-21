@@ -429,5 +429,5 @@ function diffDatesTableRow(revision, label) {
 		text: label,
 		title: label,
 	});
-	return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [revlink, txt]);
+	return `<tr><td>${revlink}</td><td>${txt}</td></tr>`;
 }
