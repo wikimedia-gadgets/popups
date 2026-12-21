@@ -391,8 +391,6 @@ function insertDiff(navpop) {
 
 	const lineDiff = diff(oldlines, newlines);
 	const shownLines = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
-	const shownOldLines = shownLines.oldLines;
-	const shownNewLines = shownLines.newLines;
 
 	let html = '<hr />';
 	if (getValueOf('popupDiffDates')) {
@@ -400,7 +398,7 @@ function insertDiff(navpop) {
 		html += '<hr />';
 	}
 	html += shortenDiffString(
-		diffString(shownOldLines.join('\n'), shownNewLines.join('\n')),
+		diffString(shownLines.oldLines.join('\n'), shownLines.newLines.join('\n')),
 		getValueOf('popupDiffContextCharacters')
 	).join('<hr />');
 	setPopupTipsAndHTML(
