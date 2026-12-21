@@ -332,6 +332,10 @@ function editPreviewTable(article, edits, reallyContribs) {
 		const rawComment = edits[i].comment || ( typeof edits[i].slots !== 'undefined' ? edits[i].slots.main.content : null );
 		if (rawComment) {
 			comment = new Previewmaker(rawComment, new Title(curart).toUrl()).editSummaryPreview();
+			// Administrators can see hidden edit summaries. Strike them out, like MediaWiki does, so that it's clear that other people can't see them.
+			if (edits[i].commenthidden) {
+				comment = '<s class="history-deleted">' + comment + '</s>';
+			}
 		} else if (edits[i].commenthidden) {
 			comment = popupString('revdel');
 		}

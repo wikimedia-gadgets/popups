@@ -57,6 +57,18 @@ describe( 'querypreview.js', () => {
 		expect( rows[ 2 ].children[ 2 ].textContent ).toBe( popups.popupString( 'revdel' ) );
 	} );
 
+	// https://phabricator.wikimedia.org/T145887
+	test( 'strikes out hidden edit summaries that administrators can see', () => {
+		const html = popups.APIcontribsPreviewHTML( new popups.Title( 'User:Example' ), download( { query: { usercontribs: [
+			{ revid: 2, title: 'Foo', timestamp: '2024-01-02T12:30:00Z', comment: 'secret', commenthidden: true },
+			{ revid: 1, title: 'Foo', timestamp: '2024-01-02T11:00:00Z', comment: 'public' }
+		] } } ) );
+		const rows = parse( html ).querySelectorAll( '[class^=popup_history_row]' );
+		expect( rows[ 0 ].children[ 3 ].querySelector( 's.history-deleted' ).textContent ).toBe( 'secret' );
+		expect( rows[ 1 ].children[ 3 ].querySelector( 's' ) ).toBeNull();
+		expect( rows[ 1 ].children[ 3 ].textContent ).toBe( 'public' );
+	} );
+
 	test.each( [
 		[ 'wikitext', 'Some text', 'Some text' ],
 		[ 'javascript', 'alert( 1 );', '' ],
