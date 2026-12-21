@@ -27,9 +27,11 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 
 ### Architecture
 
+`scripts/build.js` concatenates the JavaScript files in `src/` inside one jQuery DOM-ready callback. This keeps their shared declarations local even when another wiki loads the raw script by URL.
+
 | Folder | Files | What it covers |
 |---|---|---|
-| `src/` (3) | `main`, `init`, `run` | Opening the shared function, setup and startup |
+| `src/` (3) | `main`, `init`, `run` | Shared state, setup and startup |
 | `src/popup/` (8) | `actions`, `navpopup`, `mouseout`, `domdrag`, `selpop`, `shortcutkeys`, `structures`, `htmloutput` | The popup itself: showing, hiding, dragging, layout, filling in HTML |
 | `src/preview/` (7) | `previewmaker`, `livepreview`, `querypreview`, `pageinfo`, `images`, `diff`, `diffpreview` | What's shown inside the popup |
 | `src/links/` (4) | `links`, `navlinks`, `dab`, `autoedit` | Action links and the automatic edits they trigger |
