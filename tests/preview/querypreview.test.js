@@ -161,4 +161,51 @@ describe( 'querypreview.js', () => {
 		mw.user.options.set( 'timecorrection', 'Offset|120' );
 		expect( popups.formattedDateTime( date ) ).toBe( '2024-01-03 01:30:00' );
 	} );
+
+	describe( 'cached date formatters', () => {
+		const date = new Date( '2024-01-02T23:30:00Z' );
+		const timeZone = 'Asia/Kolkata';
+
+		// The time zone, locales and formatters are cached, so clear them when the settings change.
+		const setUser = ( datePreference, userTimeZone = timeZone ) => {
+			mw.user.options.set( { date: datePreference, timecorrection: 'ZoneInfo|0|' + userTimeZone } );
+			for ( const key of [ 'timeZone', 'locales', 'dateTimeFormats', 'zonedPartsFormat' ] ) {
+				delete popups.pg.user[ key ];
+			}
+		};
+
+		afterAll( () => {
+			setUser( 'ISO 8601', 'UTC' );
+		} );
+
+		test( 'uses the time zone of the user for ISO 8601', () => {
+			setUser( 'ISO 8601' );
+			expect( popups.formattedDateTime( date ) ).toBe( '2024-01-03T05:00:00' );
+			expect( popups.formattedDate( date ) ).toBe( '2024-01-03' );
+			expect( popups.formattedTime( date ) ).toBe( '05:00:00' );
+		} );
+
+		test( 'formats like toLocale*String(), without changing the options', () => {
+			setUser( 'dmy' );
+			const locales = popups.getLocales();
+			const dateTimeOptions = { ...popups.getValueOf( 'popupDateTimeFormatterOptions' ) };
+			expect( popups.formattedDateTime( date ) ).toBe( date.toLocaleString( locales, { ...dateTimeOptions, timeZone } ) );
+			expect( popups.formattedDate( date ) ).toBe( date.toLocaleDateString( locales, { ...popups.getValueOf( 'popupDateFormatterOptions' ), timeZone } ) );
+			expect( popups.getValueOf( 'popupDateTimeFormatterOptions' ) ).toEqual( dateTimeOptions );
+		} );
+
+		test.each( [
+			[ 'no fields', {}, {}, {} ],
+			[ 'the wrong fields', { weekday: 'long' }, { hour: 'numeric' }, { month: 'short' } ]
+		] )( 'adds the default fields like toLocale*String() with %s', ( name, dateTimeOptions, dateOptions, timeOptions ) => {
+			const saved = [ 'popupDateTimeFormatterOptions', 'popupDateFormatterOptions', 'popupTimeFormatterOptions' ].map( ( option ) => popups.pg.option[ option ] );
+			Object.assign( popups.pg.option, { popupDateTimeFormatterOptions: dateTimeOptions, popupDateFormatterOptions: dateOptions, popupTimeFormatterOptions: timeOptions } );
+			setUser( 'dmy' );
+			const locales = popups.getLocales();
+			expect( popups.formattedDateTime( date ) ).toBe( date.toLocaleString( locales, { ...dateTimeOptions, timeZone } ) );
+			expect( popups.formattedDate( date ) ).toBe( date.toLocaleDateString( locales, { ...dateOptions, timeZone } ) );
+			expect( popups.formattedTime( date ) ).toBe( date.toLocaleTimeString( locales, { ...timeOptions, timeZone } ) );
+			[ popups.pg.option.popupDateTimeFormatterOptions, popups.pg.option.popupDateFormatterOptions, popups.pg.option.popupTimeFormatterOptions ] = saved;
+		} );
+	} );
 } );

@@ -354,11 +354,64 @@ function adjustDate(date, offset) {
 }
 
 /**
- * This relies on the Date parser understanding en-US dates,
- * which is pretty safe assumption, but not perfect.
+ * Intl.DateTimeFormat for one of the popup*FormatterOptions, created once and reused
+ *
+ * @param {string} optionName
+ * @param {string} required - 'date', 'time' or 'any', like toLocaleDateString(),
+ *  toLocaleTimeString() and toLocaleString()
+ * @return {Intl.DateTimeFormat}
  */
-function convertTimeZone(date, timeZone) {
-	return new Date(date.toLocaleString('en-US', { timeZone: timeZone }));
+function getDateTimeFormat(optionName, required) {
+	if (!pg.user.dateTimeFormats) {
+		pg.user.dateTimeFormats = {};
+	}
+	if (!pg.user.dateTimeFormats[optionName]) {
+		const options = Object.assign({}, getValueOf(optionName), { timeZone: getTimeZone() });
+		const dateFields = ['weekday', 'year', 'month', 'day'];
+		const timeFields = ['dayPeriod', 'hour', 'minute', 'second', 'fractionalSecondDigits'];
+		let fields = required === 'date' ? dateFields : timeFields;
+		if (required === 'any') {
+			fields = dateFields.concat(timeFields);
+		}
+		// The toLocale*String() methods add these defaults, the Intl.DateTimeFormat constructor does not
+		const hasField = fields.some((field) => options[field] !== undefined);
+		if (!hasField && options.dateStyle === undefined && options.timeStyle === undefined) {
+			if (required !== 'time') {
+				options.year = options.month = options.day = 'numeric';
+			}
+			if (required !== 'date') {
+				options.hour = options.minute = options.second = 'numeric';
+			}
+		}
+		pg.user.dateTimeFormats[optionName] = new Intl.DateTimeFormat(getLocales(), options);
+	}
+	return pg.user.dateTimeFormats[optionName];
+}
+
+/**
+ * Date and time components of a date in the user's time zone, zero-filled
+ */
+function getZonedDateParts(date) {
+	if (!pg.user.zonedPartsFormat) {
+		// en-GB uses a 24-hour clock by default, also in browsers without hourCycle.
+		// Only the parts are read, so its date order does not matter.
+		pg.user.zonedPartsFormat = new Intl.DateTimeFormat('en-GB', {
+			timeZone: getTimeZone(),
+			// Hours 00-23. Old browsers (Chrome < 73, Firefox < 58, Safari < 13) ignore this option.
+			hourCycle: 'h23',
+			year: 'numeric',
+			month: '2-digit',
+			day: '2-digit',
+			hour: '2-digit',
+			minute: '2-digit',
+			second: '2-digit',
+		});
+	}
+	const parts = {};
+	pg.user.zonedPartsFormat.formatToParts(date).forEach((part) => {
+		parts[part.type] = part.value;
+	});
+	return parts;
 }
 
 function formattedDateTime(date) {
@@ -368,17 +421,10 @@ function formattedDateTime(date) {
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const localDate = convertTimeZone(date, getTimeZone());
-		return (
-			map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-') +
-			'T' +
-			map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':')
-		);
+		return formattedDate(date) + 'T' + formattedTime(date);
 	}
 
-	const options = getValueOf('popupDateTimeFormatterOptions');
-	options.timeZone = getTimeZone();
-	return date.toLocaleString(getLocales(), options);
+	return getDateTimeFormat('popupDateTimeFormatterOptions', 'any').format(date);
 }
 
 function formattedDate(date) {
@@ -390,13 +436,11 @@ function formattedDate(date) {
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const localDate = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-');
+		const dateParts = getZonedDateParts(date);
+		return dateParts.year + '-' + dateParts.month + '-' + dateParts.day;
 	}
 
-	const options = getValueOf('popupDateFormatterOptions');
-	options.timeZone = getTimeZone();
-	return date.toLocaleDateString(getLocales(), options);
+	return getDateTimeFormat('popupDateFormatterOptions', 'date').format(date);
 }
 
 function formattedTime(date) {
@@ -408,13 +452,11 @@ function formattedTime(date) {
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const localDate = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':');
+		const dateParts = getZonedDateParts(date);
+		return dateParts.hour + ':' + dateParts.minute + ':' + dateParts.second;
 	}
 
-	const options = getValueOf('popupTimeFormatterOptions');
-	options.timeZone = getTimeZone();
-	return date.toLocaleTimeString(getLocales(), options);
+	return getDateTimeFormat('popupTimeFormatterOptions', 'time').format(date);
 }
 
 /**
