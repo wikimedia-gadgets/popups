@@ -638,6 +638,10 @@ function saneLinkCheck(link) {
 	}
 	return true;
 }
+
+// The links to XTools identify the wiki by its database name, such as enwiki, because XTools can't find the wiki from a mobile domain, such as en.m.wikipedia.org.
+const xtoolsBaseUrl = 'https://xtools.wmcloud.org';
+
 function editCounterLink(link) {
 	if (!saneLinkCheck(link)) {
 		return null;
@@ -646,26 +650,15 @@ function editCounterLink(link) {
 		return null;
 	}
 	const uN = link.article.userName();
-	const tool = getValueOf('popupEditCounterTool');
 	let url;
-	const defaultToolUrl = 'https://xtools.wmflabs.org/ec?user=$1&project=$2.$3&uselang=' + mw.config.get('wgUserLanguage');
-
-	switch (tool) {
-		case 'custom':
-			url = simplePrintf(getValueOf('popupEditCounterUrl'), [
-				encodeURIComponent(uN),
-				toolDbName(),
-			]);
-			break;
-		case 'soxred': // no longer available
-		case 'kate': // no longer available
-		case 'interiot': // no longer available
-		/* fall through */
-		case 'supercount':
-		default: {
-			const theWiki = pg.wiki.hostname.split('.');
-			url = simplePrintf(defaultToolUrl, [encodeURIComponent(uN), theWiki[0], theWiki[1]]);
-		}
+	if (getValueOf('popupEditCounterTool') === 'custom') {
+		url = simplePrintf(getValueOf('popupEditCounterUrl'), [
+			encodeURIComponent(uN),
+			toolDbName(),
+		]);
+	} else {
+		// Any other value of popupEditCounterTool, such as the default 'supercount', means XTools. The other edit counters that it used to choose from no longer exist.
+		url = xtoolsBaseUrl + '/ec?user=' + encodeURIComponent(uN) + '&project=' + encodeURIComponent(mw.config.get('wgDBname')) + '&uselang=' + encodeURIComponent(mw.config.get('wgUserLanguage'));
 	}
 	return generalLink({
 		url: url,
@@ -716,12 +709,13 @@ function editorListLink(link) {
 	}
 	const article = link.article.articleFromTalkPage() || link.article;
 	const url =
-		'https://xtools.wmflabs.org/articleinfo/' +
-		encodeURI(pg.wiki.hostname) +
+		xtoolsBaseUrl +
+		'/articleinfo/' +
+		encodeURIComponent(mw.config.get('wgDBname')) +
 		'/' +
 		article.urlString() +
 		'?uselang=' +
-		mw.config.get('wgUserLanguage');
+		encodeURIComponent(mw.config.get('wgUserLanguage'));
 	return generalLink({
 		url: url,
 		title: tprintf('editorListHint', [article]),
