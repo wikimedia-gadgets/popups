@@ -358,8 +358,8 @@ function templateLinks(article) {
 		(subpage !== 'doc' ? '<<templateDoc|documentation>>' : '');
 }
 
-function menuTitle(dropclass, s) {
-	const text = popupString(s); // i18n
+function menuTitle(dropclass, label) {
+	const text = popupString(label); // i18n
 	const len = text.length;
 	return '<div class="' + dropclass + '" style="--navpop-m-len:' + len + 'ch"><a href="#" noPopup=1>' + text + '</a>';
 }

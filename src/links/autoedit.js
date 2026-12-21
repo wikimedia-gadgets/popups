@@ -250,11 +250,11 @@ function autoEdit3() {
 	}
 }
 
-function bannerMessage(s) {
+function bannerMessage(message) {
 	const headings = document.getElementsByTagName('h1');
 	if (headings.length) {
 		const div = document.createElement('div');
-		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(s) + '</b>';
+		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(message) + '</b>';
 		headings[0].parentNode.insertBefore(div, headings[0]);
 	}
 }
