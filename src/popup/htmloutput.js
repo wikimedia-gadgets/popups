@@ -42,7 +42,7 @@
 		if (typeof args !== 'object' || typeof args.redir === 'undefined' || !args.redir) {
 			redir = false;
 		}
-		const a = args.navpopup.parentAnchor;
+		const anchor = args.navpopup.parentAnchor;
 
 		let article,
 			hint = null,
@@ -51,9 +51,9 @@
 		if (redir && typeof args.redirTarget === typeof {}) {
 			article = args.redirTarget;
 		} else {
-			article = new Title().fromAnchor(a);
-			hint = a.originalTitle || article.hintValue();
-			params = parseParams(a.href);
+			article = new Title().fromAnchor(anchor);
+			hint = anchor.originalTitle || article.hintValue();
+			params = parseParams(anchor.href);
 			oldid = getValueOf('popupHistoricalLinks') ? params.oldid : null;
 			rcid = params.rcid;
 		}
@@ -139,13 +139,13 @@
 	}
 
 	// Generate html for whole popup
-	function popupHTML(a) {
+	function popupHTML(anchor) {
 		getValueOf('popupStructure');
 		const structure = pg.structures[pg.option.popupStructure];
 		if (typeof structure !== 'object') {
 			// override user choice
 			pg.option.popupStructure = pg.optionDefault.popupStructure;
-			return popupHTML(a);
+			return popupHTML(anchor);
 		}
 		if (typeof structure.popupLayout !== 'function') {
 			return 'Bad layout';
@@ -156,7 +156,7 @@
 		} else {
 			pg.misc.redirSpans = [];
 		}
-		return makeEmptySpans(pg.misc.layout, a.navpopup);
+		return makeEmptySpans(pg.misc.layout, anchor.navpopup);
 	}
 
 	function makeEmptySpans(list, navpop) {

@@ -57,12 +57,12 @@
 		// try a faster (?) loop construct
 		if (j > 0) {
 			do {
-				const a = anchors[loopend - j];
-				if (typeof a === 'undefined' || !a || !a.href) {
+				const anchor = anchors[loopend - j];
+				if (typeof anchor === 'undefined' || !anchor || !anchor.href) {
 					log('got null anchor at index ' + (loopend - j));
 					continue;
 				}
-				doTooltip(a, popData);
+				doTooltip(anchor, popData);
 			} while (--j);
 		}
 		if (finish < anchors.length) {
@@ -92,45 +92,45 @@
 	/**
 	 * Add Popups to an anchor.
 	 *
-	 * @param {Element} a Anchor. Note that the link should be a wiki link.
+	 * @param {Element} anchor The link, which should be a wiki link.
 	 * @param {Object} [popData] Optional popup data.
 	 */
-	function addTooltip(a, popData) {
-		if (!isPopupLink(a)) {
+	function addTooltip(anchor, popData) {
+		if (!isPopupLink(anchor)) {
 			return;
 		}
-		a.onmouseover = mouseOverWikiLink;
-		a.onmouseout = mouseOutWikiLink;
-		a.onmousedown = killPopup;
-		a.hasPopup = true;
-		a.popData = popData;
+		anchor.onmouseover = mouseOverWikiLink;
+		anchor.onmouseout = mouseOutWikiLink;
+		anchor.onmousedown = killPopup;
+		anchor.hasPopup = true;
+		anchor.popData = popData;
 	}
 	pg.fn.addTooltip = addTooltip;
 
-	function removeTooltip(a) {
-		if (!a.hasPopup) {
+	function removeTooltip(anchor) {
+		if (!anchor.hasPopup) {
 			return;
 		}
-		a.onmouseover = null;
-		a.onmouseout = null;
-		if (a.originalTitle) {
-			a.title = a.originalTitle;
+		anchor.onmouseover = null;
+		anchor.onmouseout = null;
+		if (anchor.originalTitle) {
+			anchor.title = anchor.originalTitle;
 		}
-		a.hasPopup = false;
+		anchor.hasPopup = false;
 	}
 
-	function removeTitle(a) {
-		if (!a.originalTitle) {
-			a.originalTitle = a.title;
+	function removeTitle(anchor) {
+		if (!anchor.originalTitle) {
+			anchor.originalTitle = anchor.title;
 		}
-		a.title = '';
+		anchor.title = '';
 	}
 
-	function restoreTitle(a) {
-		if (a.title || !a.originalTitle) {
+	function restoreTitle(anchor) {
+		if (anchor.title || !anchor.originalTitle) {
 			return;
 		}
-		a.title = a.originalTitle;
+		anchor.title = anchor.originalTitle;
 	}
 
 	function registerHooks(np) {
@@ -147,10 +147,10 @@
 		np.addHook(rmPopupShortcuts, 'hide', 'before');
 	}
 
-	function removeModifierKeyHandler(a) {
+	function removeModifierKeyHandler(anchor) {
 		// remove listeners for modifier key if any that were added in mouseOverWikiLink
-		document.removeEventListener('keydown', a.modifierKeyHandler, false);
-		document.removeEventListener('keyup', a.modifierKeyHandler, false);
+		document.removeEventListener('keydown', anchor.modifierKeyHandler, false);
+		document.removeEventListener('keyup', anchor.modifierKeyHandler, false);
 	}
 
 	function mouseOverWikiLink(evt) {
@@ -178,11 +178,11 @@
 	 * Gets the references list item that the provided footnote link targets. This
 	 * is typically a li element within the ol.references element inside the reflist.
 	 *
-	 * @param {Element} a - A footnote link.
+	 * @param {Element} anchor - A footnote link.
 	 * @return {Element|boolean} The targeted element, or false if one can't be found.
 	 */
-	function footnoteTarget(a) {
-		const aTitle = Title.fromAnchor(a);
+	function footnoteTarget(anchor) {
+		const aTitle = Title.fromAnchor(anchor);
 		// We want ".3A" rather than "%3A" or "?" here, so use the anchor property directly.
 		const anch = aTitle.anchor;
 		if (!/^(cite_note-|_note-|endnote)/.test(anch)) {
@@ -246,7 +246,7 @@ function footnotePreview(x, navpop) {
 	}
 
 	// Checks if the correct modifier pressed/unpressed if needed
-	function isCorrectModifier(a, evt) {
+	function isCorrectModifier(anchor, evt) {
 		if (!getValueOf('popupModifier')) {
 			return true;
 		}
@@ -321,23 +321,23 @@ function footnotePreview(x, navpop) {
 
 	// simplePopupContent: the content that do not require additional download
 	// (it is shown even when simplePopups is true)
-	function simplePopupContent(a, article) {
-		/* FIXME hack */ a.navpopup.hasPopupMenu = false;
-		a.navpopup.setInnerHTML(popupHTML(a));
-		fillEmptySpans({ navpopup: a.navpopup });
+	function simplePopupContent(anchor, article) {
+		/* FIXME hack */ anchor.navpopup.hasPopupMenu = false;
+		anchor.navpopup.setInnerHTML(popupHTML(anchor));
+		fillEmptySpans({ navpopup: anchor.navpopup });
 
 		if (getValueOf('popupDraggable')) {
 			let dragHandle = getValueOf('popupDragHandle') || null;
 			if (dragHandle && dragHandle !== 'all') {
-				dragHandle += a.navpopup.idNumber;
+				dragHandle += anchor.navpopup.idNumber;
 			}
 			setTimeout(() => {
-				a.navpopup.makeDraggable(dragHandle);
+				anchor.navpopup.makeDraggable(dragHandle);
 			}, 150);
 		}
 
-		if (getValueOf('popupRedlinkRemoval') && a.className === 'new') {
-			setPopupHTML('<br>' + popupRedlinkHTML(article), 'popupRedlink', a.navpopup.idNumber);
+		if (getValueOf('popupRedlinkRemoval') && anchor.className === 'new') {
+			setPopupHTML('<br>' + popupRedlinkHTML(article), 'popupRedlink', anchor.navpopup.idNumber);
 		}
 	}
 
@@ -351,14 +351,14 @@ function footnotePreview(x, navpop) {
 		}
 	}
 
-	function newNavpopup(a, article) {
+	function newNavpopup(anchor, article) {
 		const navpopup = new Navpopup();
 		navpopup.fuzz = 5;
 		navpopup.delay = getValueOf('popupDelay') * 1000;
 		// increment global counter now
 		navpopup.idNumber = ++pg.idNumber;
-		navpopup.parentAnchor = a;
-		navpopup.parentPopup = a.popData && a.popData.owner;
+		navpopup.parentAnchor = anchor;
+		navpopup.parentPopup = anchor.popData && anchor.popData.owner;
 		navpopup.article = article;
 		registerHooks(navpopup);
 		return navpopup;
@@ -367,62 +367,62 @@ function footnotePreview(x, navpop) {
 	// Should we show nonsimple context?
 	// If simplePopups is set to true, then we do not show nonsimple context,
 	// but if a bottom "show preview" was clicked we do show nonsimple context
-	function shouldShowNonSimple(a) {
-		return !getValueOf('simplePopups') || a.simpleNoMore;
+	function shouldShowNonSimple(anchor) {
+		return !getValueOf('simplePopups') || anchor.simpleNoMore;
 	}
 
 	// Should we show nonsimple context govern by the option (e.g. popupUserInfo)?
 	// If the user explicitly asked for nonsimple context by setting the option to true,
 	// then we show it even in nonsimple mode.
-	function shouldShow(a, option) {
-		if (shouldShowNonSimple(a)) {
+	function shouldShow(anchor, option) {
+		if (shouldShowNonSimple(anchor)) {
 			return getValueOf(option);
 		} else {
 			return typeof window[option] !== 'undefined' && window[option];
 		}
 	}
 
-	function nonsimplePopupContent(a, article) {
+	function nonsimplePopupContent(anchor, article) {
 		let diff = null,
 			history = null;
-		const params = parseParams(a.href);
+		const params = parseParams(anchor.href);
 		const oldid = typeof params.oldid === 'undefined' ? null : params.oldid;
-		if (shouldShow(a, 'popupPreviewDiffs')) {
+		if (shouldShow(anchor, 'popupPreviewDiffs')) {
 			diff = params.diff;
 		}
-		if (shouldShow(a, 'popupPreviewHistory')) {
+		if (shouldShow(anchor, 'popupPreviewHistory')) {
 			history = params.action === 'history';
 		}
-		a.navpopup.pending = 0;
-		const referenceElement = footnoteTarget(a);
+		anchor.navpopup.pending = 0;
+		const referenceElement = footnoteTarget(anchor);
 		if (referenceElement) {
-			footnotePreview(referenceElement, a.navpopup);
+			footnotePreview(referenceElement, anchor.navpopup);
 		} else if (diff || diff === 0) {
-			loadDiff(article, oldid, diff, a.navpopup);
+			loadDiff(article, oldid, diff, anchor.navpopup);
 		} else if (history) {
-			loadAPIPreview('history', article, a.navpopup);
-		} else if (shouldShowNonSimple(a) && pg.re.contribs.test(a.href)) {
-			loadAPIPreview('contribs', article, a.navpopup);
-		} else if (shouldShowNonSimple(a) && pg.re.backlinks.test(a.href)) {
-			loadAPIPreview('backlinks', article, a.navpopup);
+			loadAPIPreview('history', article, anchor.navpopup);
+		} else if (shouldShowNonSimple(anchor) && pg.re.contribs.test(anchor.href)) {
+			loadAPIPreview('contribs', article, anchor.navpopup);
+		} else if (shouldShowNonSimple(anchor) && pg.re.backlinks.test(anchor.href)) {
+			loadAPIPreview('backlinks', article, anchor.navpopup);
 		} else if (
 			// FIXME should be able to get all preview combinations with options
 			article.namespaceId() === pg.nsImageId &&
-			(shouldShow(a, 'imagePopupsForImages') || !anchorContainsImage(a))
+			(shouldShow(anchor, 'imagePopupsForImages') || !anchorContainsImage(anchor))
 		) {
-			loadAPIPreview('imagepagepreview', article, a.navpopup);
-			loadImage(article, a.navpopup);
+			loadAPIPreview('imagepagepreview', article, anchor.navpopup);
+			loadImage(article, anchor.navpopup);
 		} else {
-			if (article.namespaceId() === pg.nsCategoryId && shouldShow(a, 'popupCategoryMembers')) {
-				loadAPIPreview('category', article, a.navpopup);
+			if (article.namespaceId() === pg.nsCategoryId && shouldShow(anchor, 'popupCategoryMembers')) {
+				loadAPIPreview('category', article, anchor.navpopup);
 			} else if (
 				(article.namespaceId() === pg.nsUserId || article.namespaceId() === pg.nsUsertalkId) &&
-				shouldShow(a, 'popupUserInfo')
+				shouldShow(anchor, 'popupUserInfo')
 			) {
-				loadAPIPreview('userinfo', article, a.navpopup);
+				loadAPIPreview('userinfo', article, anchor.navpopup);
 			}
-			if (shouldShowNonSimple(a)) {
-				startArticlePreview(article, oldid, a.navpopup);
+			if (shouldShowNonSimple(anchor)) {
+				startArticlePreview(article, oldid, anchor.navpopup);
 			}
 		}
 	}
