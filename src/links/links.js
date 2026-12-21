@@ -740,8 +740,8 @@ function getHistoryInfo(wikipage, whatNext) {
 	getHistory(
 		wikipage,
 		whatNext ?
-			(d) => {
-				whatNext(processHistory(d));
+			(download) => {
+				whatNext(processHistory(download));
 			} :
 			processHistory
 	);

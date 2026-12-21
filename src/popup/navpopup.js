@@ -740,9 +740,9 @@ Navpopup.prototype.addDownload = function (download) {
  */
 Navpopup.prototype.abortDownloads = function () {
 	for (let i = 0; i < this.downloads.length; ++i) {
-		const d = this.downloads[i];
-		if (d && d.abort) {
-			d.abort();
+		const download = this.downloads[i];
+		if (download && download.abort) {
+			download.abort();
 		}
 	}
 	this.downloads = [];

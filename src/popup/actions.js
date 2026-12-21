@@ -553,18 +553,18 @@ function insertArticlePreview(download, art, navpop) {
 
 function prepPreviewmaker(data, article, navpop) {
 	// deal with tricksy anchors
-	const d = anchorize(data, article.anchorString());
+	const wikitext = anchorize(data, article.anchorString());
 	const urlBase = joinPath([pg.wiki.articlebase, article.urlString()]);
-	const p = new Previewmaker(d, urlBase, navpop);
+	const p = new Previewmaker(wikitext, urlBase, navpop);
 	return p;
 }
 
 /**
  * Try to imitate the way mediawiki generates HTML anchors from section titles
  */
-function anchorize(d, anch) {
+function anchorize(wikitext, anch) {
 	if (!anch) {
-		return d;
+		return wikitext;
 	}
 	const anchRe = RegExp(
 		'(?:=+\\s*' +
@@ -575,23 +575,23 @@ function anchorize(d, anch) {
 			literalizeRegex(anch) +
 			'\\s*(?:\\|[^}]*)?}})'
 	);
-	const match = d.match(anchRe);
+	const match = wikitext.match(anchRe);
 	if (match && match.length > 0 && match[0]) {
-		return d.slice(d.indexOf(match[0]));
+		return wikitext.slice(wikitext.indexOf(match[0]));
 	}
 
 	// now try to deal with == foo [[bar|baz]] boom == -> #foo_baz_boom
-	const lines = d.split('\n');
+	const lines = wikitext.split('\n');
 	for (let i = 0; i < lines.length; ++i) {
 		lines[i] = lines[i]
 			.replace(/[[]{2}([^|\]]*?[|])?(.*?)[\]]{2}/g, '$2')
 			.replace(/'''([^'])/g, '$1')
 			.replace(/''([^'])/g, '$1');
 		if (lines[i].match(anchRe)) {
-			return d.split('\n').slice(i).join('\n').replace(/^[^=]*/, '');
+			return wikitext.split('\n').slice(i).join('\n').replace(/^[^=]*/, '');
 		}
 	}
-	return d;
+	return wikitext;
 }
 
 function killPopup() {

@@ -182,12 +182,12 @@ function autoEdit() {
 	});
 }
 
-function autoEdit2(d) {
+function autoEdit2(download) {
 	let summary = mw.util.getParamValue('autosummary');
 	let summaryprompt = mw.util.getParamValue('autosummaryprompt');
 	let summarynotice = '';
-	if (d && d.data && mw.util.getParamValue('autorv')) {
-		const s = getRvSummary(summary, d.data);
+	if (download && download.data && mw.util.getParamValue('autorv')) {
+		const s = getRvSummary(summary, download.data);
 		if (s === false) {
 			summaryprompt = true;
 			summarynotice = popupString(
