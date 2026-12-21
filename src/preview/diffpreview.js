@@ -54,9 +54,26 @@ function loadDiff(article, oldid, diff, navpop) {
 			navpop.diffData.oldRev.revid = data.compare.fromrevid;
 			navpop.diffData.newRev.revid = data.compare.torevid;
 
+			// The API leaves out the revision ID if there is no newer or older revision.
+			if (!navpop.diffData.newRev.revid) {
+				showDiffMessage(navpop, 'There is no newer revision');
+				return;
+			}
+
+			// These only need the newer revision, so they also work for the first revision of a page.
 			updateThankLink(navpop, article);
-			addReviewLink(navpop, 'popupMiscTools');
 			addPatrolLink(navpop, 'popupMiscTools');
+
+			if (!navpop.diffData.oldRev.revid) {
+				showDiffMessage(navpop, 'This is the first revision');
+				return;
+			}
+			if (navpop.diffData.oldRev.revid === navpop.diffData.newRev.revid) {
+				showDiffMessage(navpop, 'The revisions are the same');
+				return;
+			}
+
+			addReviewLink(navpop, 'popupMiscTools');
 
 			const go = function () {
 				pendingNavpopTask(navpop);
@@ -74,8 +91,28 @@ function loadDiff(article, oldid, diff, navpop) {
 			} else {
 				navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS');
 			}
+		}, (code) => {
+			errlog('Could not compare revisions: ' + code);
+			switch (code) {
+				case 'missingcontent':
+					showDiffMessage(navpop, 'The text of a revision is hidden or missing');
+					break;
+				case 'nosuchrevid':
+					showDiffMessage(navpop, 'A revision does not exist or was deleted');
+					break;
+				default:
+					showDiffMessage(navpop, 'Could not get diff');
+					break;
+			}
 		});
 	});
+}
+
+/**
+ * Show a message where the diff would be
+ */
+function showDiffMessage(navpop, message) {
+	setPopupHTML('<hr />' + popupString(message), 'popupPreview', navpop.idNumber);
 }
 
 /**
@@ -217,12 +254,12 @@ function doneDiff(download) {
 				navpop.diffData.newRev.revision = revisions[i];
 			}
 		}
+		insertDiff(navpop);
 	} catch (someError) {
-		// TODO: possible bug: insertDiff() still runs after this and throws an error, because the revisions are missing. The try/catch in newDownload() hides that error, so the popup has no diff and no error message.
-		errlog('Could not get diff');
+		// loadDiff() handles the expected problems, so this is for unexpected data.
+		errlog('Could not get diff: ' + someError);
+		showDiffMessage(navpop, 'Could not get diff');
 	}
-
-	insertDiff(navpop);
 }
 
 function rmBoringLines(a, b, context) {
