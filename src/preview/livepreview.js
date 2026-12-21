@@ -366,11 +366,6 @@
 			ps('</pre>');
 		}
 
-		// Images are removed, so skip the line.
-		function parseBlockImage() {
-			sh();
-		}
-
 		function parseInlineNowiki(str) {
 			let start,
 				lastend = 0;
@@ -643,7 +638,8 @@
 				endl('<hr />');
 			} else if (compareLineStringOrReg(Insta.BLOCK_IMAGE)) {
 				p = 0;
-				parseBlockImage();
+				// Images are removed, so skip the line.
+				sh();
 			} else {
 				// handle paragraphs
 				if (compareLineString('')) {
