@@ -348,7 +348,7 @@
 		}
 
 		const lineDiff = diff(oldlines, newlines);
-		const lines2 = rmBoringLines(lineDiff.o, lineDiff.n);
+		const lines2 = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
 		const oldlines2 = lines2.a;
 		const newlines2 = lines2.b;
 
