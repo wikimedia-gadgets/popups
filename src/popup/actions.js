@@ -515,9 +515,11 @@ function insertPreviewNow(download) {
 	const art = navpop.redirTarget || navpop.originalArticle;
 
 	makeFixDabs(wikiText, navpop);
+	const shortDescription = shortDescriptionHTML(download);
 	if (getValueOf('popupSummaryData')) {
-		getPageInfo(wikiText, download);
-		setPopupTrailer(getPageInfo(wikiText, download), navpop.idNumber);
+		setPopupTrailer(shortDescription + getPageInfo(wikiText, download), navpop.idNumber);
+	} else if (shortDescription) {
+		setPopupTrailer(shortDescription, navpop.idNumber);
 	}
 
 	let imagePage = '';
@@ -533,6 +535,19 @@ function insertPreviewNow(download) {
 	if (getValueOf('popupPreviews')) {
 		insertArticlePreview(download, art, navpop);
 	}
+}
+
+/**
+ * The page's short description, if the popupShortDescription option is on and the page has one.
+ *
+ * @param {Object} download
+ * @return {string} HTML, or an empty string
+ */
+function shortDescriptionHTML(download) {
+	if (!getValueOf('popupShortDescription') || !download.shortDescription) {
+		return '';
+	}
+	return '<div class="popup_shortdesc">' + pg.escapeQuotesHTML(download.shortDescription) + '</div>';
 }
 
 function insertArticlePreview(download, art, navpop) {

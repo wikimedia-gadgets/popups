@@ -76,6 +76,31 @@ describe( 'querypreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
+	// https://phabricator.wikimedia.org/T368231
+	test.each( [
+		[ 'on', true ],
+		[ 'off', false ]
+	] )( 'shows the short description if the popupShortDescription option is %s', ( name, option ) => {
+		FakeXHR.requests = [];
+		popups.pg.option.popupShortDescription = option;
+		const element = parseHTML( '<div><div id="popupPreview4"></div><div id="popupData4"></div></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 4, visible: true, pending: 0, redir: 0, article, originalArticle: article, addDownload: jest.fn() };
+		popups.pg.cache.pages = [];
+		popups.loadAPIPreview( 'revision', article, navpopup );
+		expect( FakeXHR.requests[ 0 ].url.includes( '|description' ) ).toBe( option );
+		FakeXHR.requests[ 0 ].respond( { query: { pages: [ {
+			pageprops: {},
+			description: option ? 'A <b>word</b>' : undefined,
+			revisions: [ { timestamp: '2024-01-02T00:00:00Z', slots: { main: { contentmodel: 'wikitext', content: 'Some text' } } } ]
+		} ] } } );
+		element.remove();
+		popups.pg.option.popupShortDescription = false;
+		const description = element.querySelector( '#popupData4 .popup_shortdesc' );
+		expect( description && description.textContent ).toBe( option ? 'A <b>word</b>' : null );
+		expect( element.querySelector( '#popupData4' ).textContent ).toMatch( /9\sbytes/ );
+	} );
+
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {
