@@ -69,4 +69,16 @@ describe( 'htmloutput.js', () => {
 		element.remove();
 		expect( element.innerHTML ).toBe( 'old new' );
 	} );
+
+	test( 'emptySpanHTML() makes an empty element with the id and class', () => {
+		const span = parseHTML( popups.emptySpanHTML( 'popupTitle', 3 ) );
+		expect( span.outerHTML ).toBe( '<span id="popupTitle3" class="popupTitle"></span>' );
+		expect( parseHTML( popups.emptySpanHTML( 'popupSecondPreview', 3, 'div' ) ).outerHTML ).toBe( '<div id="popupSecondPreview3" class="popupPreview"></div>' );
+	} );
+
+	test( 'imageHTML() makes a link and an image with the popup number', () => {
+		const link = parseHTML( popups.imageHTML( null, 5 ) );
+		expect( link.id ).toBe( 'popupImageLink5' );
+		expect( link.firstElementChild.id ).toBe( 'popupImg5' );
+	} );
 } );

@@ -1,6 +1,6 @@
 'use strict';
 
-const { loadPopups } = require( '../helper.js' );
+const { loadPopups, parseHTML } = require( '../helper.js' );
 
 describe( 'pageinfo.js', () => {
 	const minute = 60 * 1000;
@@ -85,5 +85,18 @@ describe( 'pageinfo.js', () => {
 	test( 'formatBytes() switches to kilobytes for larger pages', () => {
 		expect( popups.formatBytes( 949 ) ).toBe( '949&nbsp;bytes' );
 		expect( popups.formatBytes( 12345 ) ).toBe( '12.3kB' );
+	} );
+
+	test( 'popupFilterWikibaseItem() links to the item on the repository', () => {
+		const link = parseHTML( popups.popupFilterWikibaseItem( '', { wikibaseItem: 'Q42', wikibaseRepo: 'https://www.wikidata.org/wiki/$1' } ) );
+		expect( link.getAttribute( 'href' ) ).toBe( 'https://www.wikidata.org/wiki/Q42' );
+		expect( link.textContent ).toBe( 'Q42' );
+		expect( popups.popupFilterWikibaseItem( '', {} ) ).toBe( '' );
+	} );
+
+	test( 'popupFilterWikibaseItem() escapes the item and the repository URL', () => {
+		const container = parseHTML( '<div>' + popups.popupFilterWikibaseItem( '', { wikibaseItem: 'Q1"><b>x</b>', wikibaseRepo: 'https://repo.example/?a=1&title=$1' } ) + '</div>' );
+		expect( container.querySelector( 'b' ) ).toBeNull();
+		expect( container.querySelector( 'a' ).getAttribute( 'href' ) ).toBe( 'https://repo.example/?a=1&title=Q1"><b>x</b>' );
 	} );
 } );
