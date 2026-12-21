@@ -1,0 +1,4 @@
+# Commits for git blame to skip. GitHub's blame view uses this file automatically. To use it locally, run: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# build: Indent the gadget source files at build time (#90)
+2b53cfe74116028a6d29e330b49564922022daea

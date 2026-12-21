@@ -25,19 +25,19 @@ function checkPopupPosition() {
 }
 
 function mouseOutWikiLink() {
-	const a = this;
+	const anchor = this;
 
-	removeModifierKeyHandler(a);
+	removeModifierKeyHandler(anchor);
 
-	if (a.navpopup === null || typeof a.navpopup === 'undefined') {
+	if (anchor.navpopup === null || typeof anchor.navpopup === 'undefined') {
 		return;
 	}
-	if (!a.navpopup.isVisible()) {
-		a.navpopup.banish();
+	if (!anchor.navpopup.isVisible()) {
+		anchor.navpopup.banish();
 		return;
 	}
-	restoreTitle(a);
-	Navpopup.tracker.addHook(posCheckerHook(a.navpopup));
+	restoreTitle(anchor);
+	Navpopup.tracker.addHook(posCheckerHook(anchor.navpopup));
 }
 
 function posCheckerHook(navpop) {

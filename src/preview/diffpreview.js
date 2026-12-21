@@ -54,9 +54,26 @@ function loadDiff(article, oldid, diff, navpop) {
 			navpop.diffData.oldRev.revid = data.compare.fromrevid;
 			navpop.diffData.newRev.revid = data.compare.torevid;
 
+			// The API leaves out the revision ID if there is no newer or older revision.
+			if (!navpop.diffData.newRev.revid) {
+				showDiffMessage(navpop, 'There is no newer revision');
+				return;
+			}
+
+			// These only need the newer revision, so they also work for the first revision of a page.
 			updateThankLink(navpop, article);
-			addReviewLink(navpop, 'popupMiscTools');
 			addPatrolLink(navpop, 'popupMiscTools');
+
+			if (!navpop.diffData.oldRev.revid) {
+				showDiffMessage(navpop, 'This is the first revision');
+				return;
+			}
+			if (navpop.diffData.oldRev.revid === navpop.diffData.newRev.revid) {
+				showDiffMessage(navpop, 'The revisions are the same');
+				return;
+			}
+
+			addReviewLink(navpop, 'popupMiscTools');
 
 			const go = function () {
 				pendingNavpopTask(navpop);
@@ -74,11 +91,33 @@ function loadDiff(article, oldid, diff, navpop) {
 			} else {
 				navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS');
 			}
+		}, (code) => {
+			errlog('Could not compare revisions: ' + code);
+			switch (code) {
+				case 'missingcontent':
+					showDiffMessage(navpop, 'The text of a revision is hidden or missing');
+					break;
+				case 'nosuchrevid':
+					showDiffMessage(navpop, 'A revision does not exist or was deleted');
+					break;
+				default:
+					showDiffMessage(navpop, 'Could not get diff');
+					break;
+			}
 		});
 	});
 }
 
-// Point the "send thanks" link at the newer revision of the diff. The URL of the diff doesn't always contain its revision ID. For example, the "most recent edit" link uses diff=cur&oldid=prev.
+/**
+ * Show a message where the diff would be
+ */
+function showDiffMessage(navpop, message) {
+	setPopupHTML('<hr />' + popupString(message), 'popupPreview', navpop.idNumber);
+}
+
+/**
+ * Point the "send thanks" link at the newer revision of the diff. The URL of the diff doesn't always contain its revision ID. For example, the "most recent edit" link uses diff=cur&oldid=prev.
+ */
 function updateThankLink(navpop, article) {
 	const thank = navpop.mainDiv.querySelector('.popup_thank');
 	// Some popup structures don't have this link.
@@ -90,8 +129,10 @@ function updateThankLink(navpop, article) {
 	});
 }
 
-// Put a "mark patrolled" link to an element target
-// TODO: Allow patrol a revision, as well as a diff
+/**
+ * Put a "mark patrolled" link to an element target
+ * TODO: Allow patrol a revision, as well as a diff
+ */
 function addReviewLink(navpop, target) {
 	if (!pg.user.canReview) {
 		return;
@@ -116,10 +157,10 @@ function addReviewLink(navpop, target) {
 			//  * old version is patrolled and the new version is not patrolled
 			//  * old version is patrolled and the new version is more recent than the last reviewed version
 			if (stableRevId === navpop.diffData.oldRev.revid) {
-				const a = document.createElement('a');
-				a.innerHTML = popupString('mark patrolled');
-				a.title = popupString('markpatrolledHint');
-				a.onclick = function () {
+				const anchor = document.createElement('a');
+				anchor.innerHTML = popupString('mark patrolled');
+				anchor.title = popupString('markpatrolledHint');
+				anchor.onclick = function () {
 					const params = {
 						action: 'review',
 						revid: navpop.diffData.newRev.revid,
@@ -131,19 +172,20 @@ function addReviewLink(navpop, target) {
 					getMwApi()
 						.postWithToken('csrf', params)
 						.then(() => {
-							a.style.display = 'none';
+							anchor.style.display = 'none';
 							// TODO: Update current page and other already constructed popups
 						}, () => {
 							alert(popupString('Could not marked this edit as patrolled'));
 						});
 				};
-				setPopupHTML(a, target, navpop.idNumber, null, true);
+				setPopupHTML(anchor, target, navpop.idNumber, null, true);
 			}
 		});
 }
 
-// Put a "patrol" link to an element target, which marks the newer revision of the diff as patrolled
-// (action=patrol with the revid of the newer revision; the patrol token is fetched once and cached by mw.Api)
+/**
+ * Put a "patrol" link to an element target, which marks the newer revision of the diff as patrolled (action=patrol with the revid of the newer revision; the patrol token is fetched once and cached by mw.Api)
+ */
 function addPatrolLink(navpop, target) {
 	if (!pg.user.canPatrol) {
 		return;
@@ -154,12 +196,12 @@ function addPatrolLink(navpop, target) {
 	}
 	const revid = navpop.diffData.newRev.revid;
 	log('addPatrolLink: adding patrol link for revid=' + revid);
-	const a = document.createElement('a');
-	a.textContent = popupString('patrol');
-	a.title = popupString('patrolHint');
-	a.style.cursor = 'pointer';
+	const anchor = document.createElement('a');
+	anchor.textContent = popupString('patrol');
+	anchor.title = popupString('patrolHint');
+	anchor.style.cursor = 'pointer';
 	let busy = false;
-	a.onclick = function () {
+	anchor.onclick = function () {
 		if (busy) {
 			return;
 		}
@@ -169,25 +211,25 @@ function addPatrolLink(navpop, target) {
 			.postWithToken('patrol', { action: 'patrol', revid: revid })
 			.then(() => {
 				log('addPatrolLink: revid=' + revid + ' patrolled');
-				a.textContent = popupString('patrolled');
-				a.title = '';
-				a.style.cursor = 'default';
-				a.onclick = null;
+				anchor.textContent = popupString('patrolled');
+				anchor.title = '';
+				anchor.style.cursor = 'default';
+				anchor.onclick = null;
 			}, (code) => {
 				log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
 				busy = false;
 				if (String(code).includes('alreadypatrolled')) {
 					// Nothing was submitted by us here: the edit was already patrolled (or autopatrolled) before
-					a.textContent = popupString('alreadyPatrolled');
-					a.title = '';
-					a.style.cursor = 'default';
-					a.onclick = null;
+					anchor.textContent = popupString('alreadyPatrolled');
+					anchor.title = '';
+					anchor.style.cursor = 'default';
+					anchor.onclick = null;
 					return;
 				}
 				alert(popupString('Could not patrol this edit') + ' (' + code + ')');
 			});
 	};
-	setPopupHTML(a, target, navpop.idNumber, null, true);
+	setPopupHTML(anchor, target, navpop.idNumber, null, true);
 }
 
 function doneDiff(download) {
@@ -212,12 +254,12 @@ function doneDiff(download) {
 				navpop.diffData.newRev.revision = revisions[i];
 			}
 		}
+		insertDiff(navpop);
 	} catch (someError) {
-		// TODO: possible bug: insertDiff() still runs after this and throws an error, because the revisions are missing. The try/catch in newDownload() hides that error, so the popup has no diff and no error message.
-		errlog('Could not get diff');
+		// loadDiff() handles the expected problems, so this is for unexpected data.
+		errlog('Could not get diff: ' + someError);
+		showDiffMessage(navpop, 'Could not get diff');
 	}
-
-	insertDiff(navpop);
 }
 
 function rmBoringLines(oldRows, newRows, context) {
@@ -348,7 +390,7 @@ function insertDiff(navpop) {
 	}
 
 	const lineDiff = diff(oldlines, newlines);
-	const shownLines = rmBoringLines(lineDiff.o, lineDiff.n);
+	const shownLines = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
 	const shownOldLines = shownLines.oldLines;
 	const shownNewLines = shownLines.newLines;
 
