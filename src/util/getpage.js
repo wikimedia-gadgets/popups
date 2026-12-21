@@ -16,7 +16,7 @@
 function getPageWithCaching(url, onComplete, owner) {
 	log('getPageWithCaching, url=' + url);
 	const i = findInPageCache(url);
-	let d;
+	let download;
 	if (i > -1) {
 		const cached = pg.cache.pages[i];
 		// Async like a real download. Called inside the 'unhide' hooks, a redirect's target never loads (T348606)
@@ -24,20 +24,20 @@ function getPageWithCaching(url, onComplete, owner) {
 			fakeDownload(url, owner.idNumber, onComplete, cached.data, cached.lastModified, owner);
 		}, 0);
 	} else {
-		d = getPage(url, onComplete, owner);
-		if (d && owner && owner.addDownload) {
-			owner.addDownload(d);
-			d.owner = owner;
+		download = getPage(url, onComplete, owner);
+		if (download && owner && owner.addDownload) {
+			owner.addDownload(download);
+			download.owner = owner;
 		}
 	}
 }
 
 function getPage(url, onComplete, owner) {
 	log('getPage');
-	const callback = function (d) {
-		if (!d.aborted) {
-			addPageToCache(d);
-			onComplete(d);
+	const callback = function (download) {
+		if (!download.aborted) {
+			addPageToCache(download);
+			onComplete(download);
 		}
 	};
 	return startDownload(url, owner.idNumber, callback);
