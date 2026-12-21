@@ -58,13 +58,12 @@
 	}
 
 	function entify(str) {
-		//var shy='&shy;';
 		return str.split('&')
 			.join('&amp;')
 			.split('<')
 			.join('&lt;')
 			.split('>')
-			.join('&gt;' /*+shy*/)
+			.join('&gt;')
 			.split('"')
 			.join('&quot;');
 	}

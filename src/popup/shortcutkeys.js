@@ -56,7 +56,7 @@
 		try {
 			if (document.oldPopupOnkeypress && document.oldPopupOnkeypress === popupHandleKeypress) {
 				// panic
-				document.onkeypress = null; //function () {};
+				document.onkeypress = null;
 				return;
 			}
 			document.onkeypress = document.oldPopupOnkeypress;

@@ -215,7 +215,7 @@
 			return this;
 		}
 
-		//A dummy title object for a Special:Diff link.
+		// A dummy title object for a Special:Diff link.
 		const specialdiff = pg.re.specialdiff.exec(h);
 		if (specialdiff) {
 			this.setUtf(
@@ -322,7 +322,7 @@
 
 		const namespaceId = this.namespaceId();
 		if (namespaceId >= 0 && namespaceId % 2 === 0) {
-			//non-special and subject namespace
+			// non-special and subject namespace
 			const localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId + 1];
 			if (typeof localizedNamespace !== 'undefined') {
 				if (localizedNamespace === '') {
@@ -345,14 +345,14 @@
 		const n = this.value.indexOf(':');
 		if (n < 0) {
 			return 0;
-		} //mainspace
+		} // mainspace
 		const namespaceId =
 			mw.config.get('wgNamespaceIds')[
 				this.value.slice(0, n).split(' ').join('_').toLowerCase()
 			];
 		if (typeof namespaceId === 'undefined') {
 			return 0;
-		} //mainspace
+		} // mainspace
 		return namespaceId;
 	};
 	Title.prototype.talkPage = function () {
@@ -370,14 +370,14 @@
 		return false;
 	};
 	Title.prototype.toArticleFromTalkPage = function () {
-		//largely copy/paste from toTalkPage above.
+		// largely copy/paste from toTalkPage above.
 		if (this.value === null) {
 			return null;
 		}
 
 		const namespaceId = this.namespaceId();
 		if (namespaceId >= 0 && namespaceId % 2 === 1) {
-			//non-special and talk namespace
+			// non-special and talk namespace
 			const localizedNamespace = mw.config.get('wgFormattedNamespaces')[namespaceId - 1];
 			if (typeof localizedNamespace !== 'undefined') {
 				if (localizedNamespace === '') {
@@ -483,12 +483,12 @@
 			z.push(null);
 			ret[z[0]] = z[1];
 		}
-		//Diff revision with no oldid is interpreted as a diff to the previous revision by MediaWiki
+		// Diff revision with no oldid is interpreted as a diff to the previous revision by MediaWiki
 		if (ret.diff && typeof ret.oldid === 'undefined') {
 			ret.oldid = 'prev';
 		}
-		//Documentation seems to say something different, but oldid can also accept prev/next, and
-		//Echo is emitting such URLs. Simple fixup during parameter decoding:
+		// Documentation seems to say something different, but oldid can also accept prev/next, and
+		// Echo is emitting such URLs. Simple fixup during parameter decoding:
 		if (ret.oldid && (ret.oldid === 'prev' || ret.oldid === 'next' || ret.oldid === 'cur')) {
 			const helper = ret.diff;
 			ret.diff = ret.oldid;

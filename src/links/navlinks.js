@@ -59,7 +59,6 @@
 	}
 
 	function navLinksHTML(article, hint, params) {
-		//oldid, rcid) {
 		const str = '<span class="popupNavLinks">' + defaultNavlinkSpec() + '</span>';
 		// BAM
 		return navlinkStringToHTML(str, article, params);
@@ -73,7 +72,7 @@
 		if (typeof recursionCount !== typeof 0) {
 			recursionCount = 0;
 		}
-		//(1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
+		// (1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
 		const conditionalSplitRegex = /(;?\s*if\s*\(\s*([\w]*)\s*\)\s*\{([^{}]*)\}(\s*else\s*\{([^{}]*?)\}|))/i;
 		const splitted = s.split(conditionalSplitRegex);
 		// $1: whole conditional
@@ -211,7 +210,6 @@
 	//              if(test){...} and if(test){...}else{...} work too (nested ok)
 
 	function navlinkStringToHTML(s, article, params) {
-		//limitAlert(navlinkStringToHTML, 5, 'navlinkStringToHTML\n' + article + '\n' + (typeof article));
 		const p = navlinkStringToArray(s, article, params);
 		let html = '';
 		let menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
@@ -279,7 +277,7 @@
 	};
 
 	NavlinkTag.prototype.getPrintFunction = function () {
-		//think about this some more
+		// think about this some more
 		// this.id and this.article should already be defined
 		if (typeof this.id !== typeof '' || typeof this.article !== typeof {}) {
 			return;
@@ -500,9 +498,7 @@
 			case 'editMonobook':
 			case 'editArticle':
 				delete this.oldid;
-				//alert(this.id+'\n'+this.article + '\n'+ typeof this.article);
 				this.article = this.article.articleFromTalkOrArticle();
-				//alert(this.id+'\n'+this.article + '\n'+ typeof this.article);
 				this.print = wikiLink;
 				if (this.id.indexOf('edit') === 0) {
 					this.action = 'edit';

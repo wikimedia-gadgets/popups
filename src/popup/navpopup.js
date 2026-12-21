@@ -72,7 +72,6 @@
 		if (!this.hooks || !this.hooks.length) {
 			return;
 		}
-		//log('Mousetracker.runHooks; we got some hooks to run');
 		let remove = false;
 		const removeObj = {};
 		// this method gets called a LOT -
@@ -200,7 +199,6 @@
 		};
 		if (this.loopDelay) {
 			this.timer = setInterval(() => {
-				//log('loop delay in mousetracker is working');
 				savedThis.runHooks();
 			}, this.loopDelay);
 		}
@@ -232,8 +230,7 @@
 	 * @constructor
 	 * @class The Navpopup class. This generates popup hints, and does some management of them.
 	 */
-	function Navpopup(/*init*/) {
-		//alert('new Navpopup(init)');
+	function Navpopup() {
 
 		/**
 		 * UID for each Navpopup instance.
@@ -379,8 +376,6 @@
 		if (!noLimitHor) {
 			this.limitHorizontalPosition();
 		}
-		//console.log('navpop'+this.uid+' - (left,top)=(' + this.left + ',' + this.top + '), css=('
-		//+ this.mainDiv.style.left + ',' + this.mainDiv.style.top + ')');
 	};
 
 	/**
@@ -463,11 +458,9 @@
 	 * Updates the position, brings the popup to the top of the z-order and unhides it.
 	 */
 	Navpopup.prototype.show = function () {
-		//document.title+='s';
 		if (this.noshow) {
 			return;
 		}
-		//document.title+='t';
 		this.reposition();
 		this.raise();
 		this.unhide();
@@ -621,7 +614,7 @@
 	 *
 	 * @private
 	 */
-	Navpopup.prototype.onclickHandler = function (/*e*/) {
+	Navpopup.prototype.onclickHandler = function () {
 		this.raise();
 	};
 

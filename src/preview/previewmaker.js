@@ -194,7 +194,7 @@
 			if (_namespaceId !== pg.nsImageId && _namespaceId !== pg.nsCategoryId) {
 				return;
 			}
-			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); //todo: escape regexp fragments!
+			forbiddenNamespaceAliases.push(_localizedNamespaceLc.split(' ').join('[ _]')); // TODO: escape regexp fragments!
 		});
 
 		// images and categories are a nono
@@ -265,12 +265,12 @@
 	 */
 	Previewmaker.prototype.firstBit = function () {
 		// dont't be givin' me no subsequent paragraphs, you hear me?
-		/// first we "normalize" section headings, removing whitespace after, adding before
+		// first we "normalize" section headings, removing whitespace after, adding before
 		let d = this.data;
 
 		if (getValueOf('popupPreviewCutHeadings')) {
 			this.data = this.data.replace(/\s*(==+[^=]*==+)\s*/g, '\n\n$1 ');
-			/// then we want to get rid of paragraph breaks whose text ends badly
+			// then we want to get rid of paragraph breaks whose text ends badly
 			this.data = this.data.replace(/([:;]) *\n{2,}/g, '$1\n');
 
 			this.data = this.data.replace(/^[\s\n]*/, '');
@@ -282,7 +282,7 @@
 				d = this.data;
 			}
 
-			/// now put \n\n after sections so that bullets and numbered lists work
+			// now put \n\n after sections so that bullets and numbered lists work
 			d = d.replace(/(==+[^=]*==+)\s*/g, '$1\n\n');
 		}
 
@@ -403,15 +403,15 @@
 	 * @private
 	 */
 	Previewmaker.prototype.esWiki2HtmlPart = function (data) {
-		const reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]]([a-z]*))/gi; //match a wikilink
-		reLinks.lastIndex = 0; //reset regex
+		const reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]]([a-z]*))/gi; // match a wikilink
+		reLinks.lastIndex = 0; // reset regex
 
 		let match;
 		let result = '';
 		let postfixIndex = 0;
 		while ((match = reLinks.exec(data))) {
-			//match all wikilinks
-			//FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
+			// match all wikilinks
+			// FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
 			result +=
 				pg.escapeHtmlAllowEntities(data.slice(postfixIndex, match.index)) +
 				'<a href="' +
@@ -422,18 +422,18 @@
 				'</a>';
 			postfixIndex = reLinks.lastIndex;
 		}
-		//append the rest
+		// append the rest
 		result += pg.escapeHtmlAllowEntities(data.slice(postfixIndex));
 
 		return result;
 	};
 	Previewmaker.prototype.editSummaryPreview = function () {
-		const reAes = /\/\* *(.*?) *\*\//g; //match the first section marker
-		reAes.lastIndex = 0; //reset regex
+		const reAes = /\/\* *(.*?) *\*\//g; // match the first section marker
+		reAes.lastIndex = 0; // reset regex
 
 		const match = reAes.exec(this.data);
 		if (match) {
-			//we have a section link. Split it, process it, combine it.
+			// we have a section link. Split it, process it, combine it.
 			const prefix = this.data.slice(0, match.index).trimEnd();
 			const section = match[1];
 			const postfix = this.data.slice(reAes.lastIndex);
@@ -459,7 +459,7 @@
 			);
 		}
 
-		//else there's no section link, htmlify the whole thing.
+		// else there's no section link, htmlify the whole thing.
 		return this.esWiki2HtmlPart(this.data);
 	};
 

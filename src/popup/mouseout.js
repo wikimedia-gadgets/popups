@@ -25,7 +25,6 @@
 	}
 
 	function mouseOutWikiLink() {
-		//console ('mouseOutWikiLink');
 		const a = this;
 
 		removeModifierKeyHandler(a);

@@ -23,7 +23,6 @@
 	}
 
 	function wikiLink(l) {
-		//{article:article, action:action, text:text, oldid, newid}) {
 		if (
 			!(typeof l.article === typeof {} && typeof l.action === typeof '' && typeof l.text === typeof '')
 		) {
@@ -266,7 +265,7 @@
 	};
 
 	function magicWatchLink(l) {
-		//Yuck!! Would require a thorough redesign to add this as a click event though ...
+		// Yuck!! Would require a thorough redesign to add this as a click event though ...
 		l.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
 			l.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
 			this.id,
@@ -802,6 +801,5 @@
 				};
 			}
 		}
-		//pg.misc.historyInfo=histInfo;
 		return histInfo;
 	}

@@ -88,7 +88,6 @@
 			'|' +
 			Insta.conf.user.name +
 			']]';
-		//Insta.conf.paths.images = '//upload.wikimedia.org/wikipedia/' + Insta.conf.wiki.lang + '/';
 
 		// define constants
 		Insta.BLOCK_IMAGE = new RegExp(
@@ -314,7 +313,6 @@
 			}
 
 			if (typeof tdMatch[3] !== 'undefined') {
-				//ps(' ' + tdMatch[3])
 				matchI = 4;
 			} else {
 				matchI = 2;

@@ -141,7 +141,7 @@
 	}
 
 	function removeModifierKeyHandler(a) {
-		//remove listeners for modifier key if any that were added in mouseOverWikiLink
+		// remove listeners for modifier key if any that were added in mouseOverWikiLink
 		document.removeEventListener('keydown', a.modifierKeyHandler, false);
 		document.removeEventListener('keyup', a.modifierKeyHandler, false);
 	}
