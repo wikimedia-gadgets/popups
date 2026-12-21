@@ -77,15 +77,15 @@ function loadAPIPreview(queryType, article, navpop) {
 		}
 		showAPIPreview(queryType, htmlGenerator(article, download, navpop), navpop.idNumber, navpop, download);
 	};
-	const go = function () {
+	const downloadQueryData = function () {
 		getPageWithCaching(url, callback, navpop);
 		return true;
 	};
 
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-		go();
+		downloadQueryData();
 	} else {
-		navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
+		navpop.addHook(downloadQueryData, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
 	}
 }
 
