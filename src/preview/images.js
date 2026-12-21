@@ -152,11 +152,11 @@ function getValidImageFromWikiText(wikiText) {
 	return mw.config.get('wgFormattedNamespaces')[pg.nsImageId] + ':' + upcaseFirst(matched);
 }
 
-function removeMatchesUnless(str, removeRe, parencount, keepRe) {
-	const split = str.split(removeRe);
+function removeMatchesUnless(str, removeRegex, parencount, keepRegex) {
+	const split = str.split(removeRegex);
 	const step = parencount + 1;
 	for (let i = 0; i < split.length; ++i) {
-		if (i % step === 0 || keepRe.test(split[i])) {
+		if (i % step === 0 || keepRegex.test(split[i])) {
 			continue;
 		}
 		split[i] = '';
