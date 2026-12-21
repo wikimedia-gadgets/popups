@@ -198,6 +198,12 @@ pg.string = {
 	// diff previews
 	/////////////////////////////////////
 	'Diff truncated for performance reasons': 'Diff truncated for performance reasons',
+	'Could not get diff': 'Could not get diff',
+	'There is no newer revision': 'There is no newer revision',
+	'This is the first revision': 'This is the first revision',
+	'The revisions are the same': 'The revisions are the same',
+	'The text of a revision is hidden or missing': 'The text of a revision is hidden or missing',
+	'A revision does not exist or was deleted': 'A revision does not exist or was deleted',
 	'Old revision': 'Old revision',
 	'New revision': 'New revision',
 	'Something went wrong :-(': 'Something went wrong :-(',

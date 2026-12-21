@@ -19,9 +19,9 @@ describe( 'diff.js', () => {
 	} );
 
 	test( 'diff() pairs up the lines that are in both versions', () => {
-		const { o, n } = popups.diff( [ 'a', 'b', 'c' ], [ 'a', 'x', 'c' ] );
-		expect( o ).toEqual( [ { text: 'a', row: 0, paired: true }, 'b', { text: 'c', row: 2, paired: true } ] );
-		expect( n ).toEqual( [ { text: 'a', row: 0, paired: true }, 'x', { text: 'c', row: 2, paired: true } ] );
+		const { oldRows, newRows } = popups.diff( [ 'a', 'b', 'c' ], [ 'a', 'x', 'c' ] );
+		expect( oldRows ).toEqual( [ { text: 'a', row: 0, paired: true }, 'b', { text: 'c', row: 2, paired: true } ] );
+		expect( newRows ).toEqual( [ { text: 'a', row: 0, paired: true }, 'x', { text: 'c', row: 2, paired: true } ] );
 	} );
 
 	test( 'shortenDiffString() only keeps the text near changes', () => {

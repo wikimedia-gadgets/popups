@@ -9,7 +9,12 @@ describe( 'dab.js', () => {
 		popups = await loadPopups();
 	} );
 
-	// "&nbsp;" is used for the spaces in the links.
+	/**
+	 * "&nbsp;" is used for the spaces in the links.
+	 *
+	 * @param {string} html
+	 * @return {string}
+	 */
 	const getText = ( html ) => parseHTML( html ).textContent.replace( /\u00a0/g, ' ' );
 
 	test( 'lists each link on a disambiguation page once', () => {
