@@ -3,10 +3,11 @@
 const { loadPopups } = require( '../helper.js' );
 
 describe( 'livepreview.js', () => {
-	let convert;
+	let convert, popups;
 
 	beforeAll( async () => {
-		const { wiki2html } = await loadPopups();
+		popups = await loadPopups();
+		const { wiki2html } = popups;
 		convert = ( wikitext ) => wiki2html( wikitext, 'https://en.wikipedia.org/wiki/Example' ).trim();
 	} );
 
@@ -38,5 +39,24 @@ describe( 'livepreview.js', () => {
 	test( 'removes images that contain a link without a pipe after it', () => {
 		expect( convert( 'a [[File:A.jpg [[b|c]]]] d' ) ).toBe( '<p>a  d' );
 		expect( convert( '[[File:A.jpg|thumb [[b|c]]]]\nText' ) ).toBe( '<p>Text' );
+	} );
+
+	test( 'removes images that use the Image: alias or a lowercase namespace', () => {
+		expect( convert( 'a [[Image:A.jpg|thumb|Caption]] b' ) ).toBe( '<p>a  b' );
+		expect( convert( '[[Image:A.jpg|thumb|Caption]]\nText' ) ).toBe( '<p>Text' );
+		expect( convert( 'a [[file:A.jpg|thumb|Caption]] b' ) ).toBe( '<p>a  b' );
+	} );
+
+	test( "removes images that use the wiki's own name for the File namespace", () => {
+		const originalNamespaces = mw.config.get( 'wgFormattedNamespaces' );
+		mw.config.set( 'wgFormattedNamespaces', { ...originalNamespaces, 6: 'Datei' } );
+		try {
+			popups.setupLivePreview();
+			expect( convert( 'a [[Datei:A.jpg|mini|Caption]] b' ) ).toBe( '<p>a  b' );
+			expect( convert( '[[Datei:A.jpg|thumb|Caption]]\nText' ) ).toBe( '<p>Text' );
+		} finally {
+			mw.config.set( 'wgFormattedNamespaces', originalNamespaces );
+			popups.setupLivePreview();
+		}
 	} );
 } );
