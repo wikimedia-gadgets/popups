@@ -149,37 +149,49 @@ function autoEdit() {
 		}
 		autoEdit.alreadyRan = true;
 		const cmdString = mw.util.getParamValue('autoedit');
-		if (cmdString) {
-			try {
-				const editbox = document.editform.wpTextbox1;
-				const cmdList = parseCmd(cmdString);
-				const input = editbox.value;
-				const output = execCmds(input, cmdList);
-				editbox.value = output;
-			} catch (dang) {
-				return;
-			}
-			// wikEd user script compatibility
-			if (typeof wikEdUseWikEd !== 'undefined') {
-				if (wikEdUseWikEd === true) {
-					WikEdUpdateFrame();
-				}
-			}
-		}
-		setCheckbox('autominor', document.editform.wpMinoredit);
-		setCheckbox('autowatch', document.editform.wpWatchthis);
+		// If the commands fail, stop, so that the edit isn't saved.
+		Promise.resolve(cmdString && autoEditText(cmdString)).then(autoEditFinish, () => {});
+	});
+}
 
-		const rvid = mw.util.getParamValue('autorv');
-		if (rvid) {
-			const url =
-				pg.wiki.apiwikibase +
-				'?action=query&format=json&formatversion=2&prop=revisions&revids=' +
-				rvid;
-			startDownload(url, null, autoEditSetSummary);
-		} else {
-			autoEditSetSummary();
+/**
+ * Runs the autoedit commands on the text in the edit box. This uses jquery.textSelection, so that it also works if the text is in another editor, such as CodeMirror's syntax highlighting, instead of the textarea.
+ *
+ * @param {string} cmdString The autoedit commands, such as "s/foo/bar/g"
+ * @return {jQuery.Promise} Resolves when the text has been changed
+ */
+function autoEditText(cmdString) {
+	return mw.loader.using('jquery.textSelection').then(() => {
+		const $editbox = $(document.editform.wpTextbox1);
+		const cmdList = parseCmd(cmdString);
+		const output = execCmds($editbox.textSelection('getContents'), cmdList);
+		$editbox.textSelection('setContents', output);
+		// wikEd user script compatibility
+		if (typeof wikEdUseWikEd !== 'undefined') {
+			if (wikEdUseWikEd === true) {
+				WikEdUpdateFrame();
+			}
 		}
 	});
+}
+
+/**
+ * Sets the checkboxes and the edit summary after the text has been changed, and then clicks the button.
+ */
+function autoEditFinish() {
+	setCheckbox('autominor', document.editform.wpMinoredit);
+	setCheckbox('autowatch', document.editform.wpWatchthis);
+
+	const rvid = mw.util.getParamValue('autorv');
+	if (rvid) {
+		const url =
+			pg.wiki.apiwikibase +
+			'?action=query&format=json&formatversion=2&prop=revisions&revids=' +
+			rvid;
+		startDownload(url, null, autoEditSetSummary);
+	} else {
+		autoEditSetSummary();
+	}
 }
 
 function autoEditSetSummary(download) {
