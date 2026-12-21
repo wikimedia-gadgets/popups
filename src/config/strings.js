@@ -1,14 +1,14 @@
-	// ////////////////////////////////////////////////
+	//////////////////////////////////////////////////
 	// Translatable strings
-	// ////////////////////////////////////////////////
+	//////////////////////////////////////////////////
 	//
 	// See instructions at
 	// https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups/Translation
 
 	pg.string = {
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		// summary data, searching etc.
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		article: 'article',
 		category: 'category',
 		categories: 'categories',
@@ -35,10 +35,10 @@
 		global: 'global',
 		globalSearchHint: 'Search across Wikipedias in different languages for %s',
 		googleSearchHint: 'Google for %s',
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		// article-related actions and info
 		// (some actions also apply to user pages)
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		actions: 'actions', // /// view articles and view talk
 		popupsMenu: 'popups',
 		togglePreviewsHint: 'Toggle preview generation in popups on this page',
@@ -185,18 +185,18 @@
 		'%s seems to be the last editor to the page %s':
 			'%s seems to be the last editor to the page %s',
 		rss: 'rss',
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		// diff previews
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		'Diff truncated for performance reasons': 'Diff truncated for performance reasons',
 		'Old revision': 'Old revision',
 		'New revision': 'New revision',
 		'Something went wrong :-(': 'Something went wrong :-(',
 		'Empty revision, maybe non-existent': 'Empty revision, maybe non-existent',
 		'Unknown date': 'Unknown date',
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		// other special previews
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		'Empty category': 'Empty category',
 		'Category members (%s shown)': 'Category members (%s shown)',
 		'No image links found': 'No image links found',
@@ -206,9 +206,9 @@
 		'Description page': 'Description page',
 		'Alt text:': 'Alt text:',
 		revdel: 'Hidden revision',
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		// user-related actions and info
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		user: 'user', // /// user page, talk, email, space
 		'user&nbsp;page': 'user&nbsp;page',
 		'user talk': 'user talk',
@@ -257,9 +257,9 @@
 		'last edit on ': 'last edit on ',
 		'he/him': 'he/him',
 		'she/her': 'she/her',
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		// Autoediting
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		'Enter a non-empty edit summary or press cancel to abort':
 			'Enter a non-empty edit summary or press cancel to abort',
 		'Failed to get revision information, please edit manually.\n\n':
@@ -268,9 +268,9 @@
 			'The %s button has been automatically clicked. Please wait for the next page to load.',
 		'Could not find button %s. Please check the settings in your javascript file.':
 			'Could not find button %s. Please check the settings in your javascript file.',
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		// Popups setup
-		// ///////////////////////////////////
+		/////////////////////////////////////
 		'Open full-size image': 'Open full-size image',
 		zxy: 'zxy',
 		// Wikis can override this in their translations, so it can't be renamed.

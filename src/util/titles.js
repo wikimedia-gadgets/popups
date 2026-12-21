@@ -529,9 +529,9 @@
 		return ret || str;
 	}
 
-	// //////////
+	////////////
 	// CHECKS //
-	// //////////
+	////////////
 
 	function isDisambig(data, article) {
 		if (!getValueOf('popupAllDabsStubs') && article.namespace()) {

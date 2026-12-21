@@ -61,6 +61,9 @@ module.exports = defineConfig( [
 			// The files in src/ share one big function, so they can use each other's classes.
 			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'Downloader', 'Drag', 'Navpopup', 'Title' ] } ],
 
+			// Allow divider comments made only of slashes, such as //////////
+			'spaced-comment': [ 'error', 'always', { exceptions: [ '/' ] } ],
+
 			// Related to MediaWiki's WordPress-style spacing
 			'array-bracket-spacing': 'off',
 			'computed-property-spacing': 'off',
