@@ -109,45 +109,45 @@
 	};
 
 	Insta.convert = function (wiki) {
-		const ll = typeof wiki === 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki; // lines of wikicode
-		let o = '', // output
-			p = 0, // para flag
-			r; // result of passing a regexp to compareLineStringOrReg()
+		const lines = typeof wiki === 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki;
+		let output = '',
+			inParagraph = 0,
+			lastMatch; // result of passing a regexp to compareLineStringOrReg()
 
 		// some shorthands
 		function remain() {
-			return ll.length;
+			return lines.length;
 		}
-		function sh() {
-			return ll.shift();
-		} // shift
-		function ps(s) {
-			o += s;
-		} // push
+		function shiftLine() {
+			return lines.shift();
+		}
+		function emit(str) {
+			output += str;
+		}
 
 		// similar to C's printf, uses ? as placeholders, ?? to escape question marks
-		function f() {
-			const a = arguments;
+		function printf() {
+			const args = arguments;
 			let i = 1,
-				f = a[0],
-				o = '',
-				c,
-				p;
-			for (; i < a.length; i++) {
-				if ((p = f.indexOf('?')) + 1) {
+				format = args[0],
+				result = '',
+				escaped,
+				pos;
+			for (; i < args.length; i++) {
+				if ((pos = format.indexOf('?')) + 1) {
 					// allow character escaping
-					i -= c = f.charAt(p + 1) === '?' ? 1 : 0;
-					o += f.slice(0, p) + (c ? '?' : a[i]);
-					f = f.slice(p + 1 + c);
+					i -= escaped = format.charAt(pos + 1) === '?' ? 1 : 0;
+					result += format.slice(0, pos) + (escaped ? '?' : args[i]);
+					format = format.slice(pos + 1 + escaped);
 				} else {
 					break;
 				}
 			}
-			return o + f;
+			return result + format;
 		}
 
-		function htmlEntities(s) {
-			return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+		function htmlEntities(str) {
+			return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 		}
 
 		// Wiki text parsing to html is a nightmare.
@@ -156,24 +156,24 @@
 		// unescaped ampersands in wikitext will remain unescaped and can cause invalid HTML.
 		// Browsers should all be able to handle it though. We also escape significant wikimarkup
 		// characters to prevent further matching on the processed text.
-		function htmlEscapeText(s) {
-			return s
+		function htmlEscapeText(str) {
+			return str
 				.replace(/</g, '&lt;')
 				.replace(/>/g, '&gt;')
 				.replace(/:/g, '&#58;')
 				.replace(/\[/g, '&#91;')
 				.replace(/]/g, '&#93;');
 		}
-		function htmlEscapeAttr(s) {
-			return htmlEscapeText(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+		function htmlEscapeAttr(str) {
+			return htmlEscapeText(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 		}
 
 		// return the first non matching character position between two strings
-		function getMismatchIndex(a, b) {
-			const l = Math.min(a.length, b.length);
+		function getMismatchIndex(first, second) {
+			const minLength = Math.min(first.length, second.length);
 			let i;
-			for (i = 0; i < l; i++) {
-				if (a.charAt(i) !== b.charAt(i)) {
+			for (i = 0; i < minLength; i++) {
+				if (first.charAt(i) !== second.charAt(i)) {
 					break;
 				}
 			}
@@ -182,87 +182,87 @@
 
 		// compare current line against a string or regexp
 		// if passed a string it will compare only the first string.length characters
-		// if passed a regexp the result is stored in r
-		function compareLineStringOrReg(c) {
-			return typeof c === 'string' ?
-				ll[0] && ll[0].slice(0, c.length) === c :
-				(r = ll[0] && ll[0].match(c));
+		// if passed a regexp the result is stored in lastMatch
+		function compareLineStringOrReg(pattern) {
+			return typeof pattern === 'string' ?
+				lines[0] && lines[0].slice(0, pattern.length) === pattern :
+				(lastMatch = lines[0] && lines[0].match(pattern));
 		}
 
-		function compareLineString(c) {
-			return ll[0] === c;
+		function compareLineString(str) {
+			return lines[0] === str;
 		} // compare current line against a string
-		function charAtPoint(p) {
-			return ll[0].charAt(p);
-		} // return char at pos p
+		function charAtPoint(pos) {
+			return lines[0].charAt(pos);
+		} // return char at pos
 
-		function endl(s) {
-			ps(s);
-			sh();
+		function endl(str) {
+			emit(str);
+			shiftLine();
 		}
 
 		function parseList() {
 			let prev = '';
 
 			while (remain() && compareLineStringOrReg(/^([*#:;]+)(.*)$/)) {
-				const listMatch = r;
+				const listMatch = lastMatch;
 
-				sh();
+				shiftLine();
 
 				const ipos = getMismatchIndex(prev, listMatch[1]);
 
 				// close uncontinued lists
 				for (let prevPos = prev.length - 1; prevPos >= ipos; prevPos--) {
-					const pi = prev.charAt(prevPos);
+					const prevChar = prev.charAt(prevPos);
 
-					if (pi === '*') {
-						ps('</ul>');
-					} else if (pi === '#') {
-						ps('</ol>');
+					if (prevChar === '*') {
+						emit('</ul>');
+					} else if (prevChar === '#') {
+						emit('</ol>');
 					} else if (['', '*', '#'].indexOf(listMatch[1].charAt(prevPos))) {
 						// close a dl only if the new item is not a dl item (:, ; or empty)
 						// TODO: possible bug: indexOf() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the indexOf() below.
-						ps('</dl>');
+						emit('</dl>');
 					}
 				}
 
 				// open new lists
 				for (let matchPos = ipos; matchPos < listMatch[1].length; matchPos++) {
-					const li = listMatch[1].charAt(matchPos);
+					const newChar = listMatch[1].charAt(matchPos);
 
-					if (li === '*') {
-						ps('<ul>');
-					} else if (li === '#') {
-						ps('<ol>');
+					if (newChar === '*') {
+						emit('<ul>');
+					} else if (newChar === '#') {
+						emit('<ol>');
 					} else if (['', '*', '#'].indexOf(prev.charAt(matchPos))) {
 						// open a new dl only if the prev item is not a dl item (:, ; or empty)
-						ps('<dl>');
+						emit('<dl>');
 					}
 				}
 
 				switch (listMatch[1].charAt(listMatch[1].length - 1)) {
 					case '*':
 					case '#':
-						ps('<li>' + parseInlineNowiki(listMatch[2]));
+						emit('<li>' + parseInlineNowiki(listMatch[2]));
 						break;
 
 					case ';': {
-						ps('<dt>');
+						emit('<dt>');
 
 						const dtMatch = listMatch[2].match(/(.*?)(:.*?)$/);
 
 						// handle ;dt :dd format
 						if (dtMatch) {
-							ps(parseInlineNowiki(dtMatch[1]));
-							ll.unshift(dtMatch[2]);
+							emit(parseInlineNowiki(dtMatch[1]));
+							lines.unshift(dtMatch[2]);
 						} else {
-							ps(parseInlineNowiki(listMatch[2]));
+							emit(parseInlineNowiki(listMatch[2]));
 						}
 						break;
 
 					}
 					case ':':
-						ps('<dd>' + parseInlineNowiki(listMatch[2]));
+						emit('<dd>' + parseInlineNowiki(listMatch[2]));
 				}
 
 				prev = listMatch[1];
@@ -270,12 +270,12 @@
 
 			// close remaining lists
 			for (let i = prev.length - 1; i >= 0; i--) {
-				ps(f('</?>', prev.charAt(i) === '*' ? 'ul' : prev.charAt(i) === '#' ? 'ol' : 'dl'));
+				emit(printf('</?>', prev.charAt(i) === '*' ? 'ul' : prev.charAt(i) === '#' ? 'ol' : 'dl'));
 			}
 		}
 
 		function parseTable() {
-			endl(f('<table>', compareLineStringOrReg(/^\{\|( .*)$/) ? r[1] : ''));
+			endl(printf('<table>', compareLineStringOrReg(/^\{\|( .*)$/) ? lastMatch[1] : ''));
 
 			for (; remain(); ) {
 				if (compareLineStringOrReg('|')) {
@@ -284,7 +284,7 @@
 							endl('</table>');
 							return;
 						case '-':
-							endl(f('<tr>', compareLineStringOrReg(/\|-*(.*)/)[1]));
+							endl(printf('<tr>', compareLineStringOrReg(/\|-*(.*)/)[1]));
 							break;
 						default:
 							parseTableData();
@@ -292,7 +292,7 @@
 				} else if (compareLineStringOrReg('!')) {
 					parseTableData();
 				} else {
-					sh();
+					shiftLine();
 				}
 			}
 		}
@@ -304,12 +304,12 @@
 			// 2: ??
 			// 3: attributes ??
 			// TODO: finish commenting this regexp
-			const tdMatch = sh().match(/^(\|\+|\||!)((?:([^[|]*?)\|(?!\|))?(.*))$/);
+			const tdMatch = shiftLine().match(/^(\|\+|\||!)((?:([^[|]*?)\|(?!\|))?(.*))$/);
 
 			if (tdMatch[1] === '|+') {
-				ps('<caption');
+				emit('<caption');
 			} else {
-				ps('<t' + (tdMatch[1] === '|' ? 'd' : 'h'));
+				emit('<t' + (tdMatch[1] === '|' ? 'd' : 'h'));
 			}
 
 			if (typeof tdMatch[3] !== 'undefined') {
@@ -318,59 +318,59 @@
 				matchI = 2;
 			}
 
-			ps('>');
+			emit('>');
 
 			if (tdMatch[1] !== '|+') {
 				// use || or !! as a cell separator depending on context
 				// NOTE: when split() is passed a regexp make sure to use non-capturing brackets
 				tdLine = tdMatch[matchI].split(tdMatch[1] === '|' ? '||' : /(?:\|\||!!)/);
 
-				ps(parseInlineNowiki(tdLine.shift()));
+				emit(parseInlineNowiki(tdLine.shift()));
 
 				while (tdLine.length) {
-					ll.unshift(tdMatch[1] + tdLine.pop());
+					lines.unshift(tdMatch[1] + tdLine.pop());
 				}
 			} else {
-				ps(parseInlineNowiki(tdMatch[matchI]));
+				emit(parseInlineNowiki(tdMatch[matchI]));
 			}
 
-			let tc = 0;
-			const td = [];
+			let tableDepth = 0;
+			const cellLines = [];
 
 			while (remain()) {
-				td.push(sh());
+				cellLines.push(shiftLine());
 				if (compareLineStringOrReg('|')) {
-					if (!tc) {
+					if (!tableDepth) {
 						// we're at the outer-most level (no nested tables), skip to td parse
 						break;
 					} else if (charAtPoint(1) === '}') {
-						tc--;
+						tableDepth--;
 					}
-				} else if (!tc && compareLineStringOrReg('!')) {
+				} else if (!tableDepth && compareLineStringOrReg('!')) {
 					break;
 				} else if (compareLineStringOrReg('{|')) {
-					tc++;
+					tableDepth++;
 				}
 			}
 
-			if (td.length) {
-				ps(Insta.convert(td));
+			if (cellLines.length) {
+				emit(Insta.convert(cellLines));
 			}
 		}
 
 		function parsePre() {
-			ps('<pre>');
+			emit('<pre>');
 			do {
-				endl(parseInlineNowiki(ll[0].slice(1)) + '\n');
+				endl(parseInlineNowiki(lines[0].slice(1)) + '\n');
 			} while (remain() && compareLineStringOrReg(' '));
-			ps('</pre>');
+			emit('</pre>');
 		}
 
 		function parseBlockImage() {
-			ps(parseImage(sh()));
+			emit(parseImage(shiftLine()));
 		}
 
-		// TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call sh() to skip the line, and parseInlineImages() would replace the image with an empty string.
+		// TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call shiftLine() to skip the line, and parseInlineImages() would replace the image with an empty string.
 		/* eslint-disable no-unused-vars */
 		function parseImage(str) {
 			// get what's in between "[[Image:" and "]]"
@@ -539,22 +539,22 @@
 		function parseInlineFormatting(str) {
 			let italic,
 				bold,
-				i,
-				li,
-				o = '';
-			while ((i = str.indexOf("''", li)) + 1) {
-				o += str.slice(li, i);
-				li = i + 2;
-				if (str.charAt(i + 2) === "'") {
-					li++;
+				quotePos,
+				pos,
+				output = '';
+			while ((quotePos = str.indexOf("''", pos)) + 1) {
+				output += str.slice(pos, quotePos);
+				pos = quotePos + 2;
+				if (str.charAt(quotePos + 2) === "'") {
+					pos++;
 					bold = !bold;
-					o += bold ? '<b>' : '</b>';
+					output += bold ? '<b>' : '</b>';
 				} else {
 					italic = !italic;
-					o += italic ? '<i>' : '</i>';
+					output += italic ? '<i>' : '</i>';
 				}
 			}
-			return o + str.slice(li);
+			return output + str.slice(pos);
 		}
 
 		function parseInlineWiki(str) {
@@ -569,7 +569,7 @@
 			if (minutes < 10) {
 				minutes = '0' + minutes;
 			}
-			date = f(
+			date = printf(
 				'?:?, ? ? ? (UTC)',
 				date.getUTCHours(),
 				minutes,
@@ -597,7 +597,7 @@
 								'):[^|]*?)\\]\\](\\w*)',
 							'gi'
 						),
-						($0, $1, $2) => f(
+						($0, $1, $2) => printf(
 								"<a href='?'>?</a>",
 								Insta.conf.paths.articles + htmlEscapeAttr($1),
 								htmlEscapeText($1) + htmlEscapeText($2)
@@ -627,38 +627,38 @@
 								'):.*?)\\|([^\\]]+?)\\]\\](\\w*)',
 							'gi'
 						),
-						($0, $1, $2, $3) => f(
+						($0, $1, $2, $3) => printf(
 								"<a href='?'>?</a>",
 								Insta.conf.paths.articles + htmlEscapeAttr($1),
 								htmlEscapeText($2) + htmlEscapeText($3)
 							)
 					)
 					// [[/Relative links]]
-					.replace(/\[\[(\/[^|]*?)\]\]/g, ($0, $1) => f(
+					.replace(/\[\[(\/[^|]*?)\]\]/g, ($0, $1) => printf(
 							"<a href='?'>?</a>",
 							Insta.conf.baseUrl + htmlEscapeAttr($1),
 							htmlEscapeText($1)
 						))
 					// [[/Replaced|Relative links]]
-					.replace(/\[\[(\/.*?)\|(.+?)\]\]/g, ($0, $1, $2) => f(
+					.replace(/\[\[(\/.*?)\|(.+?)\]\]/g, ($0, $1, $2) => printf(
 							"<a href='?'>?</a>",
 							Insta.conf.baseUrl + htmlEscapeAttr($1),
 							htmlEscapeText($2)
 						))
 					// [[Common links]]
-					.replace(/\[\[([^[|]*?)\]\](\w*)/g, ($0, $1, $2) => f(
+					.replace(/\[\[([^[|]*?)\]\](\w*)/g, ($0, $1, $2) => printf(
 							"<a href='?'>?</a>",
 							Insta.conf.paths.articles + htmlEscapeAttr($1),
 							htmlEscapeText($1) + htmlEscapeText($2)
 						))
 					// [[Replaced|Links]]
-					.replace(/\[\[([^[]*?)\|([^\]]+?)\]\](\w*)/g, ($0, $1, $2, $3) => f(
+					.replace(/\[\[([^[]*?)\|([^\]]+?)\]\](\w*)/g, ($0, $1, $2, $3) => printf(
 							"<a href='?'>?</a>",
 							Insta.conf.paths.articles + htmlEscapeAttr($1),
 							htmlEscapeText($2) + htmlEscapeText($3)
 						))
 					// [[Stripped:Namespace|Namespace]]
-					.replace(/\[\[([^\]]*?:)?(.*?)( *\(.*?\))?\|\]\]/g, ($0, $1, $2, $3) => f(
+					.replace(/\[\[([^\]]*?:)?(.*?)( *\(.*?\))?\|\]\]/g, ($0, $1, $2, $3) => printf(
 							"<a href='?'>?</a>",
 							Insta.conf.paths.articles +
 								htmlEscapeAttr($1) +
@@ -669,7 +669,7 @@
 					// External links
 					.replace(
 						/\[(https?|news|ftp|mailto|gopher|irc):(\/*)([^\]]*?) (.*?)\]/g,
-						($0, $1, $2, $3, $4) => f(
+						($0, $1, $2, $3, $4) => printf(
 								"<a class='external' href='?:?'>?</a>",
 								htmlEscapeAttr($1),
 								htmlEscapeAttr($2) + htmlEscapeAttr($3),
@@ -677,8 +677,8 @@
 							)
 					)
 					// TODO: possible bug: This only handles http, so links without a label like [https://example.org] aren't converted.
-					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => f("<a class='external' href='http://?'>[#]</a>", htmlEscapeAttr($1)))
-					.replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, ($0, $1, $2, $3) => f(
+					.replace(/\[http:\/\/(.*?)\]/g, ($0, $1) => printf("<a class='external' href='http://?'>[#]</a>", htmlEscapeAttr($1)))
+					.replace(/\[(news|ftp|mailto|gopher|irc):(\/*)(.*?)\]/g, ($0, $1, $2, $3) => printf(
 							"<a class='external' href='?:?'>?:?</a>",
 							htmlEscapeAttr($1),
 							htmlEscapeAttr($2) + htmlEscapeAttr($3),
@@ -687,7 +687,7 @@
 						))
 					.replace(
 						/(^| )(https?|news|ftp|mailto|gopher|irc):(\/*)([^ $]*[^.,!?;: $])/g,
-						($0, $1, $2, $3, $4) => f(
+						($0, $1, $2, $3, $4) => printf(
 								"?<a class='external' href='?:?'>?:?</a>",
 								htmlEscapeText($1),
 								htmlEscapeAttr($2),
@@ -706,43 +706,43 @@
 		// begin parsing
 		for (; remain(); ) {
 			if (compareLineStringOrReg(/^(={1,6})(.*)\1(.*)$/)) {
-				p = 0;
-				endl(f('<h?>?</h?>?', r[1].length, parseInlineNowiki(r[2]), r[1].length, r[3]));
+				inParagraph = 0;
+				endl(printf('<h?>?</h?>?', lastMatch[1].length, parseInlineNowiki(lastMatch[2]), lastMatch[1].length, lastMatch[3]));
 			} else if (compareLineStringOrReg(/^[*#:;]/)) {
-				p = 0;
+				inParagraph = 0;
 				parseList();
 			} else if (compareLineStringOrReg(' ')) {
-				p = 0;
+				inParagraph = 0;
 				parsePre();
 			} else if (compareLineStringOrReg('{|')) {
-				p = 0;
+				inParagraph = 0;
 				parseTable();
 			} else if (compareLineStringOrReg(/^----+$/)) {
-				p = 0;
+				inParagraph = 0;
 				endl('<hr />');
 			} else if (compareLineStringOrReg(Insta.BLOCK_IMAGE)) {
-				p = 0;
+				inParagraph = 0;
 				parseBlockImage();
 			} else {
 				// handle paragraphs
 				if (compareLineString('')) {
-					p = remain() > 1 && ll[1] === '';
-					if (p) {
+					inParagraph = remain() > 1 && lines[1] === '';
+					if (inParagraph) {
 						endl('<p><br>');
 					}
 				} else {
-					if (!p) {
-						ps('<p>');
-						p = 1;
+					if (!inParagraph) {
+						emit('<p>');
+						inParagraph = 1;
 					}
-					ps(parseInlineNowiki(ll[0]) + ' ');
+					emit(parseInlineNowiki(lines[0]) + ' ');
 				}
 
-				sh();
+				shiftLine();
 			}
 		}
 
-		return o;
+		return output;
 	};
 
 	function wiki2html(txt, baseurl) {
