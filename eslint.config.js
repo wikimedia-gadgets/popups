@@ -11,10 +11,6 @@ const rootDirs = {
 
 module.exports = defineConfig( [
 	globalIgnores( [
-		// Not valid JavaScript on their own. main.js opens a function that run.js closes, and scripts/build.js joins them.
-		'src/main.js',
-		'src/run.js',
-
 		// Contains secrets, and isn't in git
 		'scripts/credentials.json'
 	] ),
