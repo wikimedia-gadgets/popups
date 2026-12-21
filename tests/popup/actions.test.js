@@ -97,4 +97,15 @@ describe( 'actions.js', () => {
 		link.navpopup.mainDiv.remove();
 		link.remove();
 	} );
+
+	test( 'shows HTML and entities in the wikitext of templates as text', () => {
+		const element = parseHTML( '<div id="popupPreview22"></div>' );
+		document.body.appendChild( element );
+		const wikitext = '<img src=x onerror=alert(1)>\n"><b>\'x\'</b> &amp; &lt;i&gt;';
+		popups.insertArticlePreview( { data: wikitext }, new popups.Title( 'Template:Example' ), { idNumber: 22 } );
+		element.remove();
+		const span = element.querySelector( 'span' );
+		expect( span.innerHTML ).toBe( '&lt;img src=x onerror=alert(1)&gt;<br>\n"&gt;&lt;b&gt;\'x\'&lt;/b&gt; &amp;amp; &amp;lt;i&amp;gt;' );
+		expect( span.textContent ).toBe( wikitext );
+	} );
 } );
