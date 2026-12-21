@@ -1,176 +1,174 @@
-	// IE madness with encoding
-	// ========================
-	//
-	// suppose throughout that the page is in utf8, like wikipedia
-	//
-	// if a is an anchor DOM element and a.href should consist of
-	//
-	// http://host.name.here/wiki/foo?bar=baz
-	//
-	// then IE gives foo as "latin1-encoded" utf8; we have foo = decode_utf8(decodeURI(foo_ie))
-	// but IE gives bar=baz correctly as plain utf8
-	//
-	// ---------------------------------
-	//
-	// IE's xmlhttp doesn't understand utf8 urls. Have to use encodeURI here.
-	//
-	// ---------------------------------
-	//
-	// summat else
+// IE madness with encoding
+// ========================
+//
+// suppose throughout that the page is in utf8, like wikipedia
+//
+// if a is an anchor DOM element and a.href should consist of
+//
+// http://host.name.here/wiki/foo?bar=baz
+//
+// then IE gives foo as "latin1-encoded" utf8; we have foo = decode_utf8(decodeURI(foo_ie))
+// but IE gives bar=baz correctly as plain utf8
+//
+// ---------------------------------
+//
+// IE's xmlhttp doesn't understand utf8 urls. Have to use encodeURI here.
+//
+// ---------------------------------
+//
+// summat else
 
-	// Source: http://aktuell.de.selfhtml.org/artikel/javascript/utf8b64/utf8.htm
+// Source: http://aktuell.de.selfhtml.org/artikel/javascript/utf8b64/utf8.htm
 
-	function getJsObj(json) {
-		try {
-			const jsonRet = JSON.parse(json);
-			if (jsonRet.warnings) {
-				for (let w = 0; w < jsonRet.warnings.length; w++) {
-					if (jsonRet.warnings[w]['*']) {
-						log(jsonRet.warnings[w]['*']);
-					} else {
-						log(jsonRet.warnings[w].warnings);
-					}
-				}
-			} else if (jsonRet.error) {
-				errlog(jsonRet.error.code + ': ' + jsonRet.error.info);
-			}
-			return jsonRet;
-		} catch (someError) {
-			errlog('Something went wrong with getJsObj, json=' + json);
-			return 1;
-		}
-	}
-
-	function anyChild(obj) {
-		const children = Object.values(obj || {});
-		return children.length ? children[0] : null;
-	}
-
-	function upcaseFirst(str) {
-		if (typeof str !== typeof '' || str === '') {
-			return '';
-		}
-		return str.charAt(0).toUpperCase() + str.slice(1);
-	}
-
-	function literalizeRegex(str) {
-		return mw.util.escapeRegExp(str);
-	}
-
-	function entify(str) {
-		//var shy='&shy;';
-		return str.split('&')
-			.join('&amp;')
-			.split('<')
-			.join('&lt;')
-			.split('>')
-			.join('&gt;' /*+shy*/)
-			.split('"')
-			.join('&quot;');
-	}
-
-	// Array filter function
-	function removeNulls(val) {
-		return val !== null;
-	}
-
-	function joinPath(list) {
-		return list.filter(removeNulls).join('/');
-	}
-
-	function simplePrintf(str, subs) {
-		if (!str || !subs) {
-			return str;
-		}
-		const ret = [];
-		const s = str.split(/(%s|\$[0-9]+)/);
-		let i = 0;
-		do {
-			ret.push(s.shift());
-			if (!s.length) {
-				break;
-			}
-			const cmd = s.shift();
-			if (cmd === '%s') {
-				if (i < subs.length) {
-					ret.push(subs[i]);
+function getJsObj(json) {
+	try {
+		const jsonRet = JSON.parse(json);
+		if (jsonRet.warnings) {
+			for (let w = 0; w < jsonRet.warnings.length; w++) {
+				if (jsonRet.warnings[w]['*']) {
+					log(jsonRet.warnings[w]['*']);
 				} else {
-					ret.push(cmd);
+					log(jsonRet.warnings[w].warnings);
 				}
-				++i;
+			}
+		} else if (jsonRet.error) {
+			errlog(jsonRet.error.code + ': ' + jsonRet.error.info);
+		}
+		return jsonRet;
+	} catch (someError) {
+		errlog('Something went wrong with getJsObj, json=' + json);
+		return 1;
+	}
+}
+
+function anyChild(obj) {
+	const children = Object.values(obj || {});
+	return children.length ? children[0] : null;
+}
+
+function upcaseFirst(str) {
+	if (typeof str !== typeof '' || str === '') {
+		return '';
+	}
+	return str.charAt(0).toUpperCase() + str.slice(1);
+}
+
+function literalizeRegex(str) {
+	return mw.util.escapeRegExp(str);
+}
+
+function entify(str) {
+	return str.split('&')
+		.join('&amp;')
+		.split('<')
+		.join('&lt;')
+		.split('>')
+		.join('&gt;')
+		.split('"')
+		.join('&quot;');
+}
+
+// Array filter function
+function removeNulls(val) {
+	return val !== null;
+}
+
+function joinPath(list) {
+	return list.filter(removeNulls).join('/');
+}
+
+function simplePrintf(str, subs) {
+	if (!str || !subs) {
+		return str;
+	}
+	const ret = [];
+	const s = str.split(/(%s|\$[0-9]+)/);
+	let i = 0;
+	do {
+		ret.push(s.shift());
+		if (!s.length) {
+			break;
+		}
+		const cmd = s.shift();
+		if (cmd === '%s') {
+			if (i < subs.length) {
+				ret.push(subs[i]);
 			} else {
-				const j = parseInt(cmd.replace('$', ''), 10) - 1;
-				if (j > -1 && j < subs.length) {
-					ret.push(subs[j]);
-				} else {
-					ret.push(cmd);
-				}
+				ret.push(cmd);
 			}
-		} while (s.length > 0);
-		return ret.join('');
-	}
-
-	function isString(x) {
-		return typeof x === 'string' || x instanceof String;
-	}
-
-	function isRegExp(x) {
-		return x instanceof RegExp;
-	}
-
-	function isArray(x) {
-		return x instanceof Array;
-	}
-
-	function repeatString(s, mult) {
-		let ret = '';
-		for (let i = 0; i < mult; ++i) {
-			ret += s;
+			++i;
+		} else {
+			const j = parseInt(cmd.replace('$', ''), 10) - 1;
+			if (j > -1 && j < subs.length) {
+				ret.push(subs[j]);
+			} else {
+				ret.push(cmd);
+			}
 		}
-		return ret;
-	}
+	} while (s.length > 0);
+	return ret.join('');
+}
 
-	function zeroFill(s, min) {
-		min = min || 2;
-		const t = s.toString();
-		return repeatString('0', min - t.length) + t;
-	}
+function isString(x) {
+	return typeof x === 'string' || x instanceof String;
+}
 
-	function map(f, o) {
-		if (isArray(o)) {
-			return mapArray(f, o);
-		}
-		return mapObject(f, o);
-	}
-	function mapArray(f, o) {
-		const ret = [];
-		for (let i = 0; i < o.length; ++i) {
-			ret.push(f(o[i]));
-		}
-		return ret;
-	}
-	function mapObject(f, o) {
-		const ret = {};
-		for (const i in o) {
-			// TODO: possible bug: This should probably be ret[i]. Every result is saved under the same key, "[object Object]". This never runs, because map() is only called with arrays, so mapObject() could also be removed.
-			ret[o] = f(o[i]);
-		}
-		return ret;
-	}
+function isRegExp(x) {
+	return x instanceof RegExp;
+}
 
-	pg.escapeQuotesHTML = function (text) {
-		return text
-			.replace(/&/g, '&amp;')
-			.replace(/"/g, '&quot;')
-			.replace(/</g, '&lt;')
-			.replace(/>/g, '&gt;');
-	};
+function isArray(x) {
+	return x instanceof Array;
+}
 
-	pg.unescapeQuotesHTML = function (html) {
-		// From https://stackoverflow.com/a/7394787
-		// This seems to be implemented correctly on all major browsers now, so we
-		// don't have to make our own function.
-		const txt = document.createElement('textarea');
-		txt.innerHTML = html;
-		return txt.value;
-	};
+function repeatString(s, mult) {
+	let ret = '';
+	for (let i = 0; i < mult; ++i) {
+		ret += s;
+	}
+	return ret;
+}
+
+function zeroFill(s, min) {
+	min = min || 2;
+	const t = s.toString();
+	return repeatString('0', min - t.length) + t;
+}
+
+function map(f, o) {
+	if (isArray(o)) {
+		return mapArray(f, o);
+	}
+	return mapObject(f, o);
+}
+function mapArray(f, o) {
+	const ret = [];
+	for (let i = 0; i < o.length; ++i) {
+		ret.push(f(o[i]));
+	}
+	return ret;
+}
+function mapObject(f, o) {
+	const ret = {};
+	for (const i in o) {
+		ret[i] = f(o[i]);
+	}
+	return ret;
+}
+
+pg.escapeQuotesHTML = function (text) {
+	return text
+		.replace(/&/g, '&amp;')
+		.replace(/"/g, '&quot;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;');
+};
+
+pg.unescapeQuotesHTML = function (html) {
+	// From https://stackoverflow.com/a/7394787
+	// This seems to be implemented correctly on all major browsers now, so we
+	// don't have to make our own function.
+	const txt = document.createElement('textarea');
+	txt.innerHTML = html;
+	return txt.value;
+};
