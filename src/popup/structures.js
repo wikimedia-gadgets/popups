@@ -337,7 +337,9 @@ pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 	return navlinkStringToHTML(s.join(''), popupInfo.article, popupInfo.params);
 };
 
-// Links between a template and its sandbox, testcases and documentation.
+/**
+ * Links between a template and its sandbox, testcases and documentation.
+ */
 function templateLinks(article) {
 	// Many other wikis load this gadget from enwiki, but use different names for these subpages. For example, dewiki uses "/Doku" instead of "/doc".
 	const supportedWikis = ['enwiki', 'testwiki', 'simplewiki', 'commonswiki', 'metawiki', 'wikidatawiki'];

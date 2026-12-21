@@ -387,12 +387,10 @@ Previewmaker.prototype.makePreview = function () {
 	this.stripLongTemplates();
 };
 
-// For edit summaries only. Mirrors Sanitizer::escapeHtmlAllowEntities() in
-// MediaWiki: decode existing HTML entities before re-escaping, so e.g.
-// "&nbsp;" does not become "&amp;nbsp;". Decoded markup stays escaped.
-// Also entity-escape U+0338 (COMBINING LONG SOLIDUS OVERLAY), as in
-// Sanitizer::escapeCombiningChar() (T387130 / CVE-2025-32699), so NFC
-// normalization cannot combine it with an adjacent HTML tag's closing '>'.
+/**
+ * For edit summaries only. Mirrors Sanitizer::escapeHtmlAllowEntities() in MediaWiki: decode existing HTML entities before re-escaping, so e.g. "&nbsp;" does not become "&amp;nbsp;". Decoded markup stays escaped.
+ * Also entity-escape U+0338 (COMBINING LONG SOLIDUS OVERLAY), as in Sanitizer::escapeCombiningChar() (T387130 / CVE-2025-32699), so NFC normalization cannot combine it with an adjacent HTML tag's closing '>'.
+ */
 pg.escapeHtmlAllowEntities = function (html) {
 	const decoded = pg.unescapeQuotesHTML(html);
 	const escaped = pg.escapeQuotesHTML(decoded);

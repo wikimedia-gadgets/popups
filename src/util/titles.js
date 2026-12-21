@@ -258,7 +258,9 @@ Title.prototype.decodeNasties = function (txt) {
 		return txt; // cannot decode
 	}
 };
-// Decode valid %-encodings, and leave any other percent signs as they are
+/**
+ * Decode valid %-encodings, and leave any other percent signs as they are
+ */
 Title.prototype.decodeEscapes = function (txt) {
 	const split = txt.split(/((?:[%][0-9A-Fa-f]{2})+)/);
 	for (let i = 1; i < split.length; i = i + 2) {
@@ -337,7 +339,9 @@ Title.prototype.toTalkPage = function () {
 	this.value = null;
 	return null;
 };
-// Return canonical, localized namespace
+/**
+ * Return canonical, localized namespace
+ */
 Title.prototype.namespace = function () {
 	return mw.config.get('wgFormattedNamespaces')[this.namespaceId()];
 };
@@ -567,7 +571,9 @@ function isInMainNamespace(article) {
 	return article.namespaceId() === 0;
 }
 
-// Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+/**
+ * Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+ */
 function splitTemplateTitle(article) {
 	const title = article.toString(true);
 	const match = /^(.+)\/(sandbox|testcases|doc)$/.exec(title);
