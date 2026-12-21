@@ -36,7 +36,7 @@ describe( 'actions.js', () => {
 		FakeXHR.requests = [];
 		const link = parseHTML( '<a href="/wiki/Example_page" title="Example page">Example</a>' );
 		popups.Navpopup.tracker.setPosition( 10, 10 );
-		popups.mouseOverWikiLink2( link );
+		popups.showPopupForLink( link );
 		expect( link.title ).toBe( '' );
 		expect( link.navpopup.isVisible() ).toBe( false );
 		expect( FakeXHR.requests ).toHaveLength( 0 );

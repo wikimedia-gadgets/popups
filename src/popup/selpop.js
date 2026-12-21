@@ -39,7 +39,7 @@ function doSelectionPopup() {
 	}
 	const anchor = document.createElement('a');
 	anchor.href = pg.wiki.titlebase + article.urlString();
-	mouseOverWikiLink2(anchor);
+	showPopupForLink(anchor);
 	if (anchor.navpopup) {
 		anchor.navpopup.addHook(
 			() => {

@@ -77,15 +77,15 @@ function loadAPIPreview(queryType, article, navpop) {
 		}
 		showAPIPreview(queryType, htmlGenerator(article, download, navpop), navpop.idNumber, navpop, download);
 	};
-	const go = function () {
+	const downloadQueryData = function () {
 		getPageWithCaching(url, callback, navpop);
 		return true;
 	};
 
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-		go();
+		downloadQueryData();
 	} else {
-		navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
+		navpop.addHook(downloadQueryData, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
 	}
 }
 
@@ -194,10 +194,10 @@ function getMWDateFormat() {
  * Creates a HTML table that's shown in the history and user-contribs popups.
  *
  * @param {Title} article
- * @param {Object[]} h - a list of revisions, returned from the API
+ * @param {Object[]} edits - a list of revisions, returned from the API
  * @param {boolean} reallyContribs - true only if we're displaying user contributions
  */
-function editPreviewTable(article, h, reallyContribs) {
+function editPreviewTable(article, edits, reallyContribs) {
 	let html = ['<table>'];
 	let day = null;
 	let curart = article;
@@ -231,7 +231,7 @@ function editPreviewTable(article, h, reallyContribs) {
 		};
 	} else {
 		// It's a regular history page, so make (cur | last) links
-		const firstRevid = h[0].revid;
+		const firstRevid = edits[0].revid;
 		makeFirstColumnLinks = function (currentRevision) {
 			let result = '(';
 			result +=
@@ -260,13 +260,13 @@ function editPreviewTable(article, h, reallyContribs) {
 		};
 	}
 
-	for (let i = 0; i < h.length; ++i) {
+	for (let i = 0; i < edits.length; ++i) {
 		if (reallyContribs) {
-			page = h[i].title;
+			page = edits[i].title;
 			curart = new Title(page);
 		}
-		const minor = h[i].minor ? '<b>m </b>' : '';
-		const editDate = new Date(h[i].timestamp);
+		const minor = edits[i].minor ? '<b>m </b>' : '';
+		const editDate = new Date(edits[i].timestamp);
 		let thisDay = formattedDate(editDate);
 		const thisTime = formattedTime(editDate);
 		if (thisDay === day) {
@@ -280,14 +280,14 @@ function editPreviewTable(article, h, reallyContribs) {
 			);
 		}
 		html.push('<tr class="popup_history_row_' + (i % 2 ? 'odd' : 'even') + '">');
-		html.push('<td>' + makeFirstColumnLinks(h[i]) + '</td>');
+		html.push('<td>' + makeFirstColumnLinks(edits[i]) + '</td>');
 		html.push(
 			'<td>' +
 				'<a href="' +
 				pg.wiki.titlebase +
 				new Title(curart).urlString() +
 				'&oldid=' +
-				h[i].revid +
+				edits[i].revid +
 				'">' +
 				thisTime +
 				'</a></td>'
@@ -295,8 +295,8 @@ function editPreviewTable(article, h, reallyContribs) {
 		let col3url = '',
 			col3txt = '';
 		if (!reallyContribs) {
-			const user = h[i].user;
-			if (!h[i].userhidden) {
+			const user = edits[i].user;
+			if (!edits[i].userhidden) {
 				if (pg.re.ipUser.test(user)) {
 					col3url =
 						pg.wiki.titlebase +
@@ -329,10 +329,10 @@ function editPreviewTable(article, h, reallyContribs) {
 				'</a></td>'
 		);
 		let comment = '';
-		const c = h[i].comment || ( typeof h[i].slots !== 'undefined' ? h[i].slots.main.content : null );
+		const c = edits[i].comment || ( typeof edits[i].slots !== 'undefined' ? edits[i].slots.main.content : null );
 		if (c) {
 			comment = new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
-		} else if (h[i].commenthidden) {
+		} else if (edits[i].commenthidden) {
 			comment = popupString('revdel');
 		}
 		html.push('<td>' + (!reallyContribs ? minor : '') + comment + '</td>');

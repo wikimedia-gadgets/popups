@@ -75,7 +75,7 @@ function loadDiff(article, oldid, diff, navpop) {
 
 			addReviewLink(navpop, 'popupMiscTools');
 
-			const go = function () {
+			const downloadDiffs = function () {
 				pendingNavpopTask(navpop);
 				let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
 
@@ -87,9 +87,9 @@ function loadDiff(article, oldid, diff, navpop) {
 				return true; // remove hook once run
 			};
 			if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-				go();
+				downloadDiffs();
 			} else {
-				navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_DIFFS');
+				navpop.addHook(downloadDiffs, 'unhide', 'before', 'DOWNLOAD_DIFFS');
 			}
 		}, (code) => {
 			errlog('Could not compare revisions: ' + code);
