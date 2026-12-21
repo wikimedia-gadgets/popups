@@ -156,10 +156,6 @@ function removeModifierKeyHandler(anchor) {
 }
 
 function mouseOverWikiLink(evt) {
-	if (!evt && window.event) {
-		evt = window.event;
-	}
-
 	// If the modifier is needed, listen for it. We will remove the listener when we mouseout of this link or kill the popup.
 	if (getValueOf('popupModifier')) {
 		// if popupModifierAction = enable, we should popup when the modifier is pressed
@@ -238,10 +234,6 @@ function modifierPressed(evt) {
 	const mod = getValueOf('popupModifier');
 	if (!mod) {
 		return false;
-	}
-
-	if (!evt && window.event) {
-		evt = window.event;
 	}
 
 	return evt && mod && evt[mod.toLowerCase() + 'Key'];

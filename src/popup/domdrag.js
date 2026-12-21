@@ -42,25 +42,6 @@ function Drag() {
 }
 
 /**
- * Gets an event in a cross-browser manner.
- *
- * @param {Event} e
- * @private
- */
-Drag.prototype.fixE = function (e) {
-	if (typeof e === 'undefined') {
-		e = window.event;
-	}
-	if (typeof e.layerX === 'undefined') {
-		e.layerX = e.offsetX;
-	}
-	if (typeof e.layerY === 'undefined') {
-		e.layerY = e.offsetY;
-	}
-	return e;
-};
-
-/**
  * Initialises the Drag instance by telling it which object you want to be draggable, and what
  * you want to drag it by.
  *
@@ -96,7 +77,6 @@ Drag.prototype.init = function (o, oRoot) {
  */
 Drag.prototype.start = function (e) {
 	const o = this.obj; // = this;
-	e = this.fixE(e);
 	if (this.startCondition && !this.startCondition(e)) {
 		return;
 	}
@@ -122,7 +102,6 @@ Drag.prototype.start = function (e) {
  * @private
  */
 Drag.prototype.drag = function (e) {
-	e = this.fixE(e);
 	const o = this.obj;
 
 	const ey = e.clientY;

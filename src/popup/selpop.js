@@ -16,7 +16,7 @@ function getEditboxSelection() {
 	return editbox.value.slice(selStart, selEnd);
 }
 
-function doSelectionPopup() {
+function doSelectionPopup(evt) {
 	// popup if the selection looks like [[foo|anything afterwards at all
 	// or [[foo|bar]]text without ']]'
 	// or [[foo|bar]]
@@ -39,7 +39,7 @@ function doSelectionPopup() {
 	}
 	const anchor = document.createElement('a');
 	anchor.href = pg.wiki.titlebase + article.urlString();
-	showPopupForLink(anchor);
+	showPopupForLink(anchor, evt);
 	if (anchor.navpopup) {
 		anchor.navpopup.addHook(
 			() => {
