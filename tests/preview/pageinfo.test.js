@@ -44,7 +44,8 @@ describe( 'pageinfo.js', () => {
 			'popupFilterCountImages',
 			'popupFilterCountCategories',
 			'popupFilterLastModified',
-			'popupFilterWikibaseItem'
+			'popupFilterWikibaseItem',
+			'popupFilterWatched'
 		];
 		let download;
 
@@ -80,6 +81,15 @@ describe( 'pageinfo.js', () => {
 			expect( warn ).toHaveBeenCalledTimes( 1 );
 			expect( warn.mock.calls[ 0 ][ 0 ] ).toContain( 'popupFilterPagesize' );
 		} );
+	} );
+
+	// https://phabricator.wikimedia.org/T169115
+	test( 'popupFilterWatched() shows a star if the page is on the watchlist', () => {
+		const star = popups.popupFilterWatched( '', { watched: true } );
+		expect( star ).toContain( '&#9733;' );
+		expect( star ).toContain( 'title="This page is on your watchlist"' );
+		expect( popups.popupFilterWatched( '', { watched: false } ) ).toBe( '' );
+		expect( popups.popupFilterWatched( '', {} ) ).toBe( '' );
 	} );
 
 	test( 'formatBytes() switches to kilobytes for larger pages', () => {
