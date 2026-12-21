@@ -81,8 +81,7 @@ module.exports = defineConfig( [
 
 			// Fix someday
 			'comma-dangle': 'off',
-			'jsdoc/check-param-names': 'off',
-			'unicorn/prefer-includes': 'off'
+			'jsdoc/check-param-names': 'off'
 		}
 	}
 ] );
