@@ -23,7 +23,6 @@
 	}
 
 	function wikiLink(l) {
-		// {article:article, action:action, text:text, oldid, newid}) {
 		if (
 			!(typeof l.article === typeof {} && typeof l.action === typeof '' && typeof l.text === typeof '')
 		) {
@@ -819,6 +818,5 @@
 				};
 			}
 		}
-		// pg.misc.historyInfo=histInfo;
 		return histInfo;
 	}

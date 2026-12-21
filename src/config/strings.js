@@ -39,7 +39,7 @@
 		// article-related actions and info
 		// (some actions also apply to user pages)
 		/////////////////////////////////////
-		actions: 'actions', // /// view articles and view talk
+		actions: 'actions', // view articles and view talk
 		popupsMenu: 'popups',
 		togglePreviewsHint: 'Toggle preview generation in popups on this page',
 		'enable previews': 'enable previews',
@@ -64,7 +64,7 @@
 		'Revision %s of %s': 'Revision %s of %s',
 		'the revision prior to revision %s of %s': 'the revision prior to revision %s of %s',
 		'Toggle image size': 'Click to toggle image size',
-		del: 'del', // /// delete, protect, move
+		del: 'del', // delete, protect, move
 		delete: 'delete',
 		deleteHint: 'Delete %s',
 		undeleteShort: 'un',
@@ -78,7 +78,7 @@
 		move: 'move',
 		'move page': 'move page',
 		MovepageHint: 'Change the title of %s',
-		edit: 'edit', // /// edit articles and talk
+		edit: 'edit', // edit articles and talk
 		'edit article': 'edit article',
 		editHint: 'Change the content of %s',
 		'edit talk': 'edit talk',
@@ -91,7 +91,7 @@
 		newSectionHint: 'Start a new section on %s',
 		'null edit': 'null edit',
 		nullEditHint: 'Submit an edit to %s, making no changes ',
-		hist: 'hist', // /// history, diffs, editors, related
+		hist: 'hist', // history, diffs, editors, related
 		history: 'history',
 		historyHint: 'List the changes made to %s',
 		'History preview failed': 'History preview failed :-(',
@@ -134,7 +134,7 @@
 		relatedChanges: 'relatedChanges',
 		'related changes': 'related changes',
 		RecentchangeslinkedHint: 'Show changes in articles related to %s',
-		editOld: 'editOld', // /// edit old version, or revert
+		editOld: 'editOld', // edit old version, or revert
 		rv: 'rv',
 		revert: 'revert',
 		revertHint: 'Revert to %s',
@@ -162,7 +162,7 @@
 		' to ': ' to ', // as in Redirects to ...
 		'Bypass redirect': 'Bypass redirect',
 		'Fix this redirect': 'Fix this redirect',
-		disambig: 'disambig', // /// add or remove dab etc.
+		disambig: 'disambig', // add or remove dab etc.
 		disambigHint: 'Disambiguate this link to [[%s]]',
 		'Click to disambiguate this link to:': 'Click to disambiguate this link to:',
 		'remove this link': 'remove this link',
@@ -170,7 +170,7 @@
 			'remove all links to this page from this article',
 		'remove all links to this disambig page from this article':
 			'remove all links to this disambig page from this article',
-		mainlink: 'mainlink', // /// links, watch, unwatch
+		mainlink: 'mainlink', // links, watch, unwatch
 		wikiLink: 'wikiLink',
 		wikiLinks: 'wikiLinks',
 		'links here': 'links here',
@@ -209,7 +209,7 @@
 		/////////////////////////////////////
 		// user-related actions and info
 		/////////////////////////////////////
-		user: 'user', // /// user page, talk, email, space
+		user: 'user', // user page, talk, email, space
 		'user&nbsp;page': 'user&nbsp;page',
 		'user talk': 'user talk',
 		'edit user talk': 'edit user talk',
@@ -219,7 +219,7 @@
 		EmailuserHint: 'Send an email to %s',
 		space: 'space', // short form for userSpace link
 		PrefixIndexHint: 'Show pages in the userspace of %s',
-		count: 'count', // /// contributions, log
+		count: 'count', // contributions, log
 		'edit counter': 'edit counter',
 		editCounterLinkHint: 'Count the contributions made by %s',
 		contribs: 'contribs',
@@ -230,7 +230,7 @@
 		log: 'log',
 		'user log': 'user log',
 		userLogHint: "Show %s's user log",
-		arin: 'ARIN lookup', // /// ARIN lookup, block user or IP
+		arin: 'ARIN lookup', // ARIN lookup, block user or IP
 		'Look up %s in ARIN whois database': 'Look up %s in the ARIN whois database',
 		unblockShort: 'un',
 		block: 'block',

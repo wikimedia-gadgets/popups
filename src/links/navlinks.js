@@ -59,7 +59,6 @@
 	}
 
 	function navLinksHTML(article, hint, params) {
-		// oldid, rcid) {
 		const str = '<span class="popupNavLinks">' + defaultNavlinkSpec() + '</span>';
 		// BAM
 		return navlinkStringToHTML(str, article, params);
@@ -211,7 +210,6 @@
 	//              if(test){...} and if(test){...}else{...} work too (nested ok)
 
 	function navlinkStringToHTML(s, article, params) {
-		// limitAlert(navlinkStringToHTML, 5, 'navlinkStringToHTML\n' + article + '\n' + (typeof article));
 		const p = navlinkStringToArray(s, article, params);
 		let html = '';
 		let menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
@@ -500,9 +498,7 @@
 			case 'editMonobook':
 			case 'editArticle':
 				delete this.oldid;
-				// alert(this.id+'\n'+this.article + '\n'+ typeof this.article);
 				this.article = this.article.articleFromTalkOrArticle();
-				// alert(this.id+'\n'+this.article + '\n'+ typeof this.article);
 				this.print = wikiLink;
 				if (this.id.indexOf('edit') === 0) {
 					this.action = 'edit';

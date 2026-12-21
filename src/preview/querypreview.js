@@ -1,7 +1,7 @@
 	function loadAPIPreview(queryType, article, navpop) {
 		const art = new Title(article).urlString();
 		let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
-		let htmlGenerator = function (/* a, d */) {
+		let htmlGenerator = function () {
 			alert('invalid html generator');
 		};
 		let usernameart = '';
@@ -484,7 +484,7 @@
 		}
 	}
 
-	function APIbacklinksPreviewHTML(article, download /* , navpop */) {
+	function APIbacklinksPreviewHTML(article, download) {
 		try {
 			const jsObj = getJsObj(download.data);
 			const list = jsObj.query.backlinks;

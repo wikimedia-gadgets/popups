@@ -127,7 +127,6 @@
 	function getValidImageFromWikiText(wikiText) {
 		// nb in pg.re.image we're interested in the second bracketed expression
 		// this may change if the regex changes :-(
-		// var match=pg.re.image.exec(wikiText);
 		let matched = null;
 		let match;
 		// strip html comments, used by evil bots :-(

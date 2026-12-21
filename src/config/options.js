@@ -53,7 +53,7 @@
 		newOption('popupAppendRedirNavLinks', true);
 		newOption('popupTocLinks', false);
 		newOption('popupSubpopups', true);
-		newOption('popupDragHandle', false /* 'popupTopLinks' */);
+		newOption('popupDragHandle', false);
 		newOption('popupLazyPreviews', true);
 		newOption('popupLazyDownloads', true);
 		newOption('popupAllDabsStubs', false);
@@ -90,8 +90,7 @@
 		newOption('popupImages', true);
 		newOption('imagePopupsForImages', true);
 		newOption('popupNeverGetThumbs', false);
-		// newOption('popupImagesToggleSize',       true);
-		newOption('popupThumbAction', 'imagepage'); // 'sizetoggle');
+		newOption('popupThumbAction', 'imagepage');
 		newOption('popupImageSize', 60);
 		newOption('popupImageSizeLarge', 200);
 

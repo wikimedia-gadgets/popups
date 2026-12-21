@@ -377,6 +377,5 @@
 	};
 	pg.structures.lite.popupTitle = function (x) {
 		log(x.article + ': structures.lite.popupTitle');
-		// return navlinkStringToHTML('<b><<mainlink>></b>',x.article,x.params);
 		return '<div><span class="popup_mainlink"><b>' + x.article.toString() + '</b></span></div>';
 	};
