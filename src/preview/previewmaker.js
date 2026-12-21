@@ -504,7 +504,7 @@ Previewmaker.prototype.showPreview = function () {
 	}
 	setPopupHTML('<hr />', 'popupPrePreviewSep', this.owner.idNumber);
 	setPopupTipsAndHTML(this.html, 'popupPreview', this.owner.idNumber, {
-		owner: this.owner,
+		owner: this.owner
 	});
 	const more = this.fullLength > this.data.length ? this.moreLink() : '';
 	setPopupHTML(more, 'popupPreviewMore', this.owner.idNumber);

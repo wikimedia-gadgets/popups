@@ -10,13 +10,13 @@ function retargetDab(newTarget, oldTarget, friendlyCurrentArticleName, titleToEd
 		hint: tprintf('disambigHint', [newTarget]),
 		summary: simplePrintf(getValueOf('popupFixDabsSummary'), [
 			friendlyCurrentArticleName,
-			newTarget,
+			newTarget
 		]),
 		clickButton: getValueOf('popupDabsAutoClick'),
 		minor: true,
 		oldTarget: oldTarget,
 		watch: getValueOf('popupWatchDisambiggedPages'),
-		title: titleToEdit,
+		title: titleToEdit
 	});
 }
 
@@ -69,7 +69,7 @@ function listLinks(wikitext, oldTarget, titleToEdit) {
 			oldTarget: oldTarget,
 			summary: simplePrintf(getValueOf('popupRmDabLinkSummary'), [friendlyCurrentArticleName]),
 			watch: getValueOf('popupWatchDisambiggedPages'),
-			title: titleToEdit,
+			title: titleToEdit
 		})
 	);
 	return ret;
@@ -116,6 +116,6 @@ function popupRedlinkHTML(article) {
 		hint: popupString('remove all links to this page from this article'),
 		clickButton: getValueOf('popupRedlinkAutoClick'),
 		oldTarget: article.toString(),
-		summary: simplePrintf(getValueOf('popupRedlinkSummary'), [article.toString()]),
+		summary: simplePrintf(getValueOf('popupRedlinkSummary'), [article.toString()])
 	});
 }

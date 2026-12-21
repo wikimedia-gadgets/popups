@@ -45,7 +45,7 @@ function setupLivePreview() {
 		wiki: {
 			lang: pg.wiki.lang,
 			interwiki: pg.wiki.interwiki,
-			defaultThumbWidth: 180,
+			defaultThumbWidth: 180
 		},
 
 		paths: {
@@ -53,7 +53,7 @@ function setupLivePreview() {
 			// Only used for Insta previews with images. (not in popups)
 			math: '/math/',
 			images: '//upload.wikimedia.org/wikipedia/en/', // FIXME getImageUrlStart(pg.wiki.hostname),
-			imagesFallback: '//upload.wikimedia.org/wikipedia/commons/',
+			imagesFallback: '//upload.wikimedia.org/wikipedia/commons/'
 		},
 
 		locale: {
@@ -73,9 +73,9 @@ function setupLivePreview() {
 				'Sep',
 				'Oct',
 				'Nov',
-				'Dec',
-			],
-		},
+				'Dec'
+			]
+		}
 	};
 
 	// options with default values or backreferences

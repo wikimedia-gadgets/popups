@@ -33,7 +33,7 @@ function popupFilterWikibaseItem(data, download) {
 	return download.wikibaseItem ?
 		simplePrintf('<a href="%s">%s</a>', [
 			download.wikibaseRepo.replace(/\$1/g, download.wikibaseItem),
-			download.wikibaseItem,
+			download.wikibaseItem
 		]) :
 		'';
 }

@@ -20,7 +20,7 @@ const pg = {
 	counter: {}, // .. and all sorts of counters
 	current: {}, // state info
 	fn: {}, // functions
-	endoflist: null,
+	endoflist: null
 };
 
 /* Export to global context */

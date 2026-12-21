@@ -60,7 +60,7 @@ function addPageToCache(download) {
 	const page = {
 		url: download.url,
 		data: download.data,
-		lastModified: download.lastModified,
+		lastModified: download.lastModified
 	};
 	return pg.cache.pages.push(page);
 }

@@ -21,7 +21,7 @@ function setUserInfo() {
 		action: 'query',
 		list: 'users',
 		ususers: mw.config.get('wgUserName'),
-		usprop: 'rights',
+		usprop: 'rights'
 	};
 
 	pg.user.canReview = false;
@@ -50,7 +50,7 @@ function fetchSpecialPageNames() {
 		formatversion: 2,
 		// cache for an hour
 		uselang: 'content',
-		maxage: 3600,
+		maxage: 3600
 	};
 	return getMwApi()
 		.get(params)
@@ -80,7 +80,7 @@ function setTitleBase() {
 		'^(' +
 			map(literalizeRegex, [
 				pg.wiki.titlebase,
-				pg.wiki.articlebase,
+				pg.wiki.articlebase
 			]).join('|') +
 			')'
 	);
@@ -230,7 +230,7 @@ function setMisc() {
 		{ from: '%2C', to: ',' },
 		{ from: '_', to: ' ' },
 		{ from: '%24', to: '$' },
-		{ from: '%26', to: '&' }, // no ,
+		{ from: '%26', to: '&' } // no ,
 	];
 }
 
@@ -240,9 +240,9 @@ function getMwApi() {
 		pg.api.client = new mw.Api({
 			ajax: {
 				headers: {
-					'Api-User-Agent': pg.api.userAgent,
-				},
-			},
+					'Api-User-Agent': pg.api.userAgent
+				}
+			}
 		});
 	}
 	return pg.api.client;
@@ -266,7 +266,7 @@ function setupPopups(callback) {
 			'mediawiki.api',
 			'mediawiki.user',
 			'user.options',
-			'mediawiki.jqueryMsg',
+			'mediawiki.jqueryMsg'
 		])
 		.then(fetchSpecialPageNames)
 		.then(() => {

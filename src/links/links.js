@@ -17,7 +17,7 @@ function titledDiffLink(link) {
 		text: link.text,
 		title: link.title,
 		/* hack: no oldid here */
-		actionName: 'diff',
+		actionName: 'diff'
 	});
 }
 
@@ -105,7 +105,7 @@ function wikiLink(link) {
 		title: hint,
 		oldid: link.oldid,
 		noPopup: link.noPopup,
-		onclick: link.onclick,
+		onclick: link.onclick
 	});
 }
 
@@ -154,7 +154,7 @@ function titledWikiLink(link) {
 		text: typeof link.text !== 'undefined' ? link.text : null,
 		className: link.className,
 		noPopup: link.noPopup,
-		onclick: link.onclick,
+		onclick: link.onclick
 	});
 }
 
@@ -173,7 +173,7 @@ function processLastContribInfo(info, stuff) {
 		alert(
 			tprintf('Only found one editor: %s made %s edits', [
 				info.edits[0].editor,
-				info.edits.length,
+				info.edits.length
 			])
 		);
 		return;
@@ -203,7 +203,7 @@ function processDiffSinceMyEdit(info, stuff) {
 			tprintf("Couldn't find an edit by %s\nin the last %s edits to\n%s", [
 				info.userName,
 				getValueOf('popupHistoryLimit'),
-				friendlyName,
+				friendlyName
 			])
 		);
 		return;
@@ -267,7 +267,7 @@ function magicWatchLink(link) {
 	// Yuck!! Would require a thorough redesign to add this as a click event though ...
 	link.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
 		link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-		this.id,
+		this.id
 	]);
 	return wikiLink(link);
 }
@@ -277,7 +277,7 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 		action: 'watch',
 		formatversion: 2,
 		titles: title,
-		uselang: mw.config.get('wgUserLanguage'),
+		uselang: mw.config.get('wgUserLanguage')
 	};
 	if (action === 'unwatch') {
 		reqData.unwatch = true;
@@ -309,14 +309,14 @@ function magicHistoryLink(link) {
 		case 'lastContrib':
 			onClick = simplePrintf("pg.fn.getLastContrib('%s',%s)", [
 				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin,
+				link.newWin
 			]);
 			title = popupString('lastContribHint');
 			break;
 		case 'sinceMe':
 			onClick = simplePrintf("pg.fn.getDiffSinceMyEdit('%s',%s)", [
 				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin,
+				link.newWin
 			]);
 			title = popupString('sinceMeHint');
 			break;
@@ -332,7 +332,7 @@ function magicHistoryLink(link) {
 		title: title,
 		text: link.text,
 		noPopup: link.noPopup,
-		onclick: onClick,
+		onclick: onClick
 	});
 }
 
@@ -348,7 +348,7 @@ function popupMenuLink(link) {
 		title: title,
 		text: link.text,
 		noPopup: link.noPopup,
-		onclick: onClick,
+		onclick: onClick
 	});
 }
 
@@ -366,7 +366,7 @@ function specialLink(link) {
 		link.sep = '&target=';
 	}
 	let article = link.article.urlString({
-		keepSpaces: link.specialpage === 'Search',
+		keepSpaces: link.specialpage === 'Search'
 	});
 	let hint = popupString(link.specialpage + 'Hint');
 	switch (link.specialpage) {
@@ -408,7 +408,7 @@ function specialLink(link) {
 		title: hint,
 		text: link.text,
 		newWin: link.newWin,
-		noPopup: link.noPopup,
+		noPopup: link.noPopup
 	});
 }
 
@@ -508,7 +508,7 @@ function changeLinkTargetLink(link) {
 		action: 'edit',
 		text: link.text,
 		title: link.hint,
-		className: 'popup_change_title_link',
+		className: 'popup_change_title_link'
 	});
 	let cmd = '';
 	if (link.newTarget) {
@@ -558,12 +558,12 @@ function redirLink(redirMatch, article) {
 					hint: popupString('Fix this redirect, changing just the link target'),
 					summary: simplePrintf(getValueOf('popupFixRedirsSummary'), [
 						article.toString(),
-						redirMatch,
+						redirMatch
 					]),
 					oldTarget: article.toString(),
 					clickButton: getValueOf('popupRedirAutoClick'),
 					minor: true,
-					watch: getValueOf('popupWatchRedirredPages'),
+					watch: getValueOf('popupWatchRedirredPages')
 				}),
 				'R'
 			);
@@ -574,13 +574,13 @@ function redirLink(redirMatch, article) {
 					hint: popupString('Fix this redirect, changing the link target and label'),
 					summary: simplePrintf(getValueOf('popupFixRedirsSummary'), [
 						article.toString(),
-						redirMatch,
+						redirMatch
 					]),
 					oldTarget: article.toString(),
 					clickButton: getValueOf('popupRedirAutoClick'),
 					minor: true,
 					watch: getValueOf('popupWatchRedirredPages'),
-					alsoChangeLabel: true,
+					alsoChangeLabel: true
 				}),
 				'R'
 			);
@@ -599,7 +599,7 @@ function redirLink(redirMatch, article) {
 				article: new Title().fromWikiText(redirMatch),
 				action: 'view' /* FIXME: newWin */,
 				text: safeDecodeURI(redirMatch),
-				title: popupString('Bypass redirect'),
+				title: popupString('Bypass redirect')
 			})
 		);
 	}
@@ -620,7 +620,7 @@ function arinLink(link) {
 		newWin: link.newWin,
 		title: tprintf('Look up %s in ARIN whois database', [uN]),
 		text: link.text,
-		noPopup: 1,
+		noPopup: 1
 	});
 }
 
@@ -654,7 +654,7 @@ function editCounterLink(link) {
 		case 'custom':
 			url = simplePrintf(getValueOf('popupEditCounterUrl'), [
 				encodeURIComponent(uN),
-				toolDbName(),
+				toolDbName()
 			]);
 			break;
 		case 'soxred': // no longer available
@@ -672,7 +672,7 @@ function editCounterLink(link) {
 		title: tprintf('editCounterLinkHint', [uN]),
 		newWin: link.newWin,
 		text: link.text,
-		noPopup: 1,
+		noPopup: 1
 	});
 }
 
@@ -689,7 +689,7 @@ function globalSearchLink(link) {
 		newWin: link.newWin,
 		title: tprintf('globalSearchHint', [safeDecodeURI(link.article)]),
 		text: link.text,
-		noPopup: 1,
+		noPopup: 1
 	});
 }
 
@@ -706,7 +706,7 @@ function googleLink(link) {
 		newWin: link.newWin,
 		title: tprintf('googleSearchHint', [safeDecodeURI(link.article)]),
 		text: link.text,
-		noPopup: 1,
+		noPopup: 1
 	});
 }
 
@@ -727,7 +727,7 @@ function editorListLink(link) {
 		title: tprintf('editorListHint', [article]),
 		newWin: link.newWin,
 		text: link.text,
-		noPopup: 1,
+		noPopup: 1
 	});
 }
 
@@ -788,14 +788,14 @@ function finishProcessHistory(edits, userName) {
 			histInfo.myLastEdit = {
 				index: i,
 				oldid: edits[i].oldid,
-				previd: i === 0 ? null : edits[i - 1].oldid,
+				previd: i === 0 ? null : edits[i - 1].oldid
 			};
 		}
 		if (typeof histInfo.firstNewEditor === 'undefined' && edits[i].editor !== edits[0].editor) {
 			histInfo.firstNewEditor = {
 				index: i,
 				oldid: edits[i].oldid,
-				previd: i === 0 ? null : edits[i - 1].oldid,
+				previd: i === 0 ? null : edits[i - 1].oldid
 			};
 		}
 	}

@@ -77,10 +77,7 @@ module.exports = defineConfig( [
 			'array-bracket-spacing': 'off',
 			'computed-property-spacing': 'off',
 			'space-in-parens': 'off',
-			'template-curly-spacing': 'off',
-
-			// Fix someday
-			'comma-dangle': 'off'
+			'template-curly-spacing': 'off'
 		}
 	}
 ] );
