@@ -44,6 +44,16 @@ Previewmaker.prototype.killComments = function () {
 };
 
 /**
+ * Remove <includeonly> sections, which MediaWiki only shows where the page is transcluded, not on the page itself. The tags of <noinclude> and <onlyinclude> are removed later, but their contents stay, like on the page itself.
+ *
+ * @private
+ */
+Previewmaker.prototype.killIncludeonly = function () {
+	// An <includeonly> that isn't closed lasts until the end of the page, like in MediaWiki.
+	this.data = this.data.replace(/<includeonly\s*>[\s\S]*?(?:<\/includeonly\s*>|$)/gi, '');
+};
+
+/**
  * @private
  */
 Previewmaker.prototype.killDivs = function () {
@@ -357,6 +367,7 @@ Previewmaker.prototype.killBadWhitespace = function () {
  * @private
  */
 Previewmaker.prototype.makePreview = function () {
+	this.killIncludeonly();
 	if (
 		this.owner.article.namespaceId() !== pg.nsTemplateId &&
 		this.owner.article.namespaceId() !== pg.nsImageId
