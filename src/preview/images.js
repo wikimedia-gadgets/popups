@@ -138,18 +138,18 @@ function getValidImageFromWikiText(wikiText) {
 	let matched = null;
 	let match;
 	// strip html comments, used by evil bots :-(
-	const t = removeMatchesUnless(
+	const withoutComments = removeMatchesUnless(
 		wikiText,
 		/(<!--[\s\S]*?-->)/,
 		1,
 		/^<!--[^[]*popup/i
 	);
 
-	while ((match = pg.re.image.exec(t))) {
+	while ((match = pg.re.image.exec(withoutComments))) {
 		// now find a sane image name - exclude templates by seeking {
-		const m = match[2] || match[6];
-		if (m && isValidImageName(m)) {
-			matched = m;
+		const imageName = match[2] || match[6];
+		if (imageName && isValidImageName(imageName)) {
+			matched = imageName;
 			break;
 		}
 	}

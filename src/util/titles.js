@@ -188,10 +188,10 @@ Title.prototype.fromURL = function (url) {
 		if (contribs[1] === 'title=') {
 			contribs[3] = contribs[3].split('+').join(' ');
 		}
-		const u = new Title(contribs[3]);
+		const userTitle = new Title(contribs[3]);
 		this.setUtf(
 			this.decodeNasties(
-				mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + u.stripNamespace()
+				mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + userTitle.stripNamespace()
 			)
 		);
 		return this;
@@ -346,13 +346,13 @@ Title.prototype.namespace = function () {
 	return mw.config.get('wgFormattedNamespaces')[this.namespaceId()];
 };
 Title.prototype.namespaceId = function () {
-	const n = this.value.indexOf(':');
-	if (n < 0) {
+	const colonPos = this.value.indexOf(':');
+	if (colonPos < 0) {
 		return 0;
 	} // mainspace
 	const namespaceId =
 		mw.config.get('wgNamespaceIds')[
-			this.value.slice(0, n).split(' ').join('_').toLowerCase()
+			this.value.slice(0, colonPos).split(' ').join('_').toLowerCase()
 		];
 	if (typeof namespaceId === 'undefined') {
 		return 0;
@@ -416,15 +416,15 @@ Title.prototype.isIpUser = function () {
 };
 Title.prototype.stripNamespace = function () {
 	// returns a string, not a Title
-	const n = this.value.indexOf(':');
-	if (n < 0) {
+	const colonPos = this.value.indexOf(':');
+	if (colonPos < 0) {
 		return this.value;
 	}
 	const namespaceId = this.namespaceId();
 	if (namespaceId === pg.nsMainspaceId) {
 		return this.value;
 	}
-	return this.value.slice(n + 1);
+	return this.value.slice(colonPos + 1);
 };
 Title.prototype.setUtf = function (value) {
 	if (!value) {
@@ -448,14 +448,14 @@ Title.prototype.urlString = function (x) {
 	if (!x) {
 		x = {};
 	}
-	let v = this.toString(true);
+	let url = this.toString(true);
 	if (!x.omitAnchor && this.anchor) {
-		v += '#' + this.urlAnchor();
+		url += '#' + this.urlAnchor();
 	}
 	if (!x.keepSpaces) {
-		v = v.split(' ').join('_');
+		url = url.split(' ').join('_');
 	}
-	return encodeURI(v).split('&').join('%26').split('?').join('%3F').split('+').join('%2B');
+	return encodeURI(url).split('&').join('%26').split('?').join('%3F').split('+').join('%2B');
 };
 Title.prototype.removeAnchor = function () {
 	return new Title(this.toString(true));
@@ -480,12 +480,12 @@ function parseParams(url) {
 		return ret;
 	}
 	url = url.split('#')[0];
-	const s = url.split('?').slice(1).join();
-	const t = s.split('&');
-	for (let i = 0; i < t.length; ++i) {
-		const z = t[i].split('=');
-		z.push(null);
-		ret[z[0]] = z[1];
+	const queryString = url.split('?').slice(1).join();
+	const pairs = queryString.split('&');
+	for (let i = 0; i < pairs.length; ++i) {
+		const pair = pairs[i].split('=');
+		pair.push(null);
+		ret[pair[0]] = pair[1];
 	}
 	// Diff revision with no oldid is interpreted as a diff to the previous revision by MediaWiki
 	if (ret.diff && typeof ret.oldid === 'undefined') {
@@ -544,9 +544,9 @@ function stubCount(data, article) {
 	let sectStub = 0;
 	let realStub = 0;
 	if (pg.re.stub.test(data)) {
-		const s = data.split(pg.re.stub);
-		for (let i = 1; i < s.length; i = i + 2) {
-			if (s[i]) {
+		const parts = data.split(pg.re.stub);
+		for (let i = 1; i < parts.length; i = i + 2) {
+			if (parts[i]) {
 				++sectStub;
 			} else {
 				++realStub;
@@ -639,11 +639,11 @@ function markNopopupSpanLinks() {
 		fixVectorMenuPopups();
 	}
 
-	const s = $('.nopopups').toArray();
-	for (let i = 0; i < s.length; ++i) {
-		const as = s[i].getElementsByTagName('a');
-		for (let j = 0; j < as.length; ++j) {
-			as[j].inNopopupSpan = true;
+	const nopopupElements = $('.nopopups').toArray();
+	for (let i = 0; i < nopopupElements.length; ++i) {
+		const anchors = nopopupElements[i].getElementsByTagName('a');
+		for (let j = 0; j < anchors.length; ++j) {
+			anchors[j].inNopopupSpan = true;
 		}
 	}
 

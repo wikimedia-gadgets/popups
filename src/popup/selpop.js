@@ -63,10 +63,10 @@ function doSeparateSelectionPopup(str, article) {
 			return;
 		}
 	}
-	const p = prepPreviewmaker(str, article, newNavpopup(document.createElement('a'), article));
-	p.makePreview();
-	if (p.html) {
-		div.innerHTML = p.html;
+	const previewmaker = prepPreviewmaker(str, article, newNavpopup(document.createElement('a'), article));
+	previewmaker.makePreview();
+	if (previewmaker.html) {
+		div.innerHTML = previewmaker.html;
 	}
 	div.ranSetupTooltipsAlready = false;
 	popTipsSoonFn('selectionPreview')();

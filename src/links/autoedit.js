@@ -15,16 +15,16 @@ function parseCmd(str) {
 	if (!str.length) {
 		return [];
 	}
-	let p = false;
+	let command = false;
 	switch (str.charAt(0)) {
 		case 's':
-			p = parseSubstitute(str);
+			command = parseSubstitute(str);
 			break;
 		default:
 			return false;
 	}
-	if (p) {
-		return [p].concat(parseCmd(p.remainder));
+	if (command) {
+		return [command].concat(parseCmd(command.remainder));
 	}
 	return false;
 }
@@ -101,12 +101,12 @@ function skipToEnd(str) {
 	return { segment: str, remainder: '' };
 }
 
-function findNext(str, ch) {
+function findNext(str, delimiter) {
 	for (let i = 0; i < str.length; ++i) {
 		if (str.charAt(i) === '\\') {
 			// Skip the escaped character.
 			++i;
-		} else if (str.charAt(i) === ch) {
+		} else if (str.charAt(i) === delimiter) {
 			return i;
 		}
 	}
@@ -187,8 +187,8 @@ function autoEditSetSummary(download) {
 	let summaryprompt = mw.util.getParamValue('autosummaryprompt');
 	let summarynotice = '';
 	if (download && download.data && mw.util.getParamValue('autorv')) {
-		const s = getRvSummary(summary, download.data);
-		if (s === false) {
+		const rvSummary = getRvSummary(summary, download.data);
+		if (rvSummary === false) {
 			summaryprompt = true;
 			summarynotice = popupString(
 				'Failed to get revision information, please edit manually.\n\n'
@@ -199,7 +199,7 @@ function autoEditSetSummary(download) {
 				'(unknown)',
 			]);
 		} else {
-			summary = s;
+			summary = rvSummary;
 		}
 	}
 	if (summaryprompt) {
@@ -261,8 +261,8 @@ function bannerMessage(message) {
 
 function getRvSummary(template, json) {
 	try {
-		const o = getJsObj(json);
-		const edit = anyChild(o.query.pages).revisions[0];
+		const jsObj = getJsObj(json);
+		const edit = anyChild(jsObj.query.pages).revisions[0];
 		const timestamp = edit.timestamp
 			.split(/[A-Z]/g)
 			.join(' ')

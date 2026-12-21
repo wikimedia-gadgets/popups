@@ -55,15 +55,15 @@ function wikiLink(link) {
 			hint = popupString('rawHint');
 			break;
 		case 'revert': {
-			const p = parseParams(pg.current.link.href);
+			const params = parseParams(pg.current.link.href);
 			link.action =
 				'edit&autoclick=wpSave&actoken=' +
 				autoClickToken() +
 				'&autoimpl=' +
 				popupString('autoedit_version') +
 				'&autosummary=' +
-				revertSummary(link.oldid, p.diff);
-			if (p.diff === 'prev') {
+				revertSummary(link.oldid, params.diff);
+			if (params.diff === 'prev') {
 				link.action += '&direction=prev';
 				revisionString = tprintf('the revision prior to revision %s of %s', oldidData);
 			}
@@ -462,13 +462,13 @@ function generalLink(link) {
 }
 
 function appendParamsToLink(linkstr, params) {
-	const sp = linkstr.split(/(href="[^"]+?)"/i);
-	if (sp.length < 2) {
+	const parts = linkstr.split(/(href="[^"]+?)"/i);
+	if (parts.length < 2) {
 		return null;
 	}
-	let ret = sp.shift() + sp.shift();
+	let ret = parts.shift() + parts.shift();
 	ret += '&' + params + '"';
-	ret += sp.join('');
+	ret += parts.join('');
 	return ret;
 }
 
@@ -484,10 +484,10 @@ function changeLinkTargetLink(link) {
 	// FIXME: first character of page title as well as namespace should be case insensitive
 	// eg [[:category:X1]] and [[:Category:X1]] are equivalent
 	// this'll break if charAt(0) is nasty
-	const cA = mw.util.escapeRegExp(link.oldTarget);
-	let chs = cA.charAt(0).toUpperCase();
-	chs = '[' + chs + chs.toLowerCase() + ']';
-	let currentArticleRegexBit = chs + cA.slice(1);
+	const escapedOldTarget = mw.util.escapeRegExp(link.oldTarget);
+	let firstCharClass = escapedOldTarget.charAt(0).toUpperCase();
+	firstCharClass = '[' + firstCharClass + firstCharClass.toLowerCase() + ']';
+	let currentArticleRegexBit = firstCharClass + escapedOldTarget.slice(1);
 	currentArticleRegexBit = currentArticleRegexBit
 		.split(/(?:[_ ]+|%20)/g)
 		.join('(?:[_ ]+|%20)')
@@ -502,7 +502,7 @@ function changeLinkTargetLink(link) {
 	// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
 
 	const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
-	const lk = titledWikiLink({
+	const editLink = titledWikiLink({
 		article: new Title(title),
 		newWin: link.newWin,
 		action: 'edit',
@@ -513,16 +513,16 @@ function changeLinkTargetLink(link) {
 	let cmd = '';
 	if (link.newTarget) {
 		// escape '&' and other nasties
-		const t = link.newTarget;
-		const s = mw.util.escapeRegExp(link.newTarget);
+		const newTarget = link.newTarget;
+		const escapedNewTarget = mw.util.escapeRegExp(link.newTarget);
 		if (link.alsoChangeLabel) {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + ']]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
-			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + newTarget + ']]~g;';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + newTarget + '|~g;';
+			cmd += 's~\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]~[[' + newTarget + ']]~g';
 		} else {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + '|$1]]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
-			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + newTarget + '|$1]]~g;';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + newTarget + '|~g;';
+			cmd += 's~\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]~[[' + newTarget + ']]~g';
 		}
 	} else {
 		cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~$1~g;';
@@ -539,7 +539,7 @@ function changeLinkTargetLink(link) {
 	cmd += link.watch === undefined || link.watch === null ? '' : '&autowatch=' + encodeURIComponent(link.watch);
 	cmd += '&autosummary=' + encodeURIComponent(link.summary);
 	cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
-	return appendParamsToLink(lk, cmd);
+	return appendParamsToLink(editLink, cmd);
 }
 
 function redirLink(redirMatch, article) {
@@ -613,12 +613,12 @@ function arinLink(link) {
 		return null;
 	}
 
-	const uN = link.article.userName();
+	const userName = link.article.userName();
 
 	return generalLink({
-		url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(uN),
+		url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(userName),
 		newWin: link.newWin,
-		title: tprintf('Look up %s in ARIN whois database', [uN]),
+		title: tprintf('Look up %s in ARIN whois database', [userName]),
 		text: link.text,
 		noPopup: 1,
 	});
@@ -645,7 +645,7 @@ function editCounterLink(link) {
 	if (!pg.wiki.wikimedia) {
 		return null;
 	}
-	const uN = link.article.userName();
+	const userName = link.article.userName();
 	const tool = getValueOf('popupEditCounterTool');
 	let url;
 	const defaultToolUrl = 'https://xtools.wmflabs.org/ec?user=$1&project=$2.$3&uselang=' + mw.config.get('wgUserLanguage');
@@ -653,7 +653,7 @@ function editCounterLink(link) {
 	switch (tool) {
 		case 'custom':
 			url = simplePrintf(getValueOf('popupEditCounterUrl'), [
-				encodeURIComponent(uN),
+				encodeURIComponent(userName),
 				toolDbName(),
 			]);
 			break;
@@ -664,12 +664,12 @@ function editCounterLink(link) {
 		case 'supercount':
 		default: {
 			const theWiki = pg.wiki.hostname.split('.');
-			url = simplePrintf(defaultToolUrl, [encodeURIComponent(uN), theWiki[0], theWiki[1]]);
+			url = simplePrintf(defaultToolUrl, [encodeURIComponent(userName), theWiki[0], theWiki[1]]);
 		}
 	}
 	return generalLink({
 		url: url,
-		title: tprintf('editCounterLinkHint', [uN]),
+		title: tprintf('editCounterLinkHint', [userName]),
 		newWin: link.newWin,
 		text: link.text,
 		noPopup: 1,

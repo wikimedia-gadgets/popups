@@ -99,9 +99,9 @@ function runPopupFilters(list, data, download) {
 		// Users can also set filters by name, such as 'popupFilterPageSize'.
 		const filter = typeof item === 'string' ? pg.fn[item] : item;
 		if (typeof filter === 'function') {
-			const s = filter(data, download, download.owner.article);
-			if (s) {
-				ret.push(s);
+			const result = filter(data, download, download.owner.article);
+			if (result) {
+				ret.push(result);
 			}
 		} else if (item) {
 			mw.log.warn('Navigation popups: unknown filter in popupFilters or extraPopupFilters: ' + item);

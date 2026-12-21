@@ -385,11 +385,11 @@ Navpopup.prototype.limitHorizontalPosition = function () {
 	}
 	this.updateDimensions();
 	const x = this.left;
-	const w = this.width;
+	const width = this.width;
 	const cWidth = document.body.clientWidth;
 
 	if (
-		(x + w) >= cWidth ||
+		(x + width) >= cWidth ||
 		(x > 0 &&
 			this.maxWidth &&
 			this.width < this.maxWidth &&

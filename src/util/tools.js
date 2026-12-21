@@ -133,8 +133,8 @@ function repeatString(str, mult) {
 
 function zeroFill(value, min) {
 	min = min || 2;
-	const t = value.toString();
-	return repeatString('0', min - t.length) + t;
+	const str = value.toString();
+	return repeatString('0', min - str.length) + str;
 }
 
 function map(f, o) {
