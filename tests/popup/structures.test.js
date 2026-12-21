@@ -30,6 +30,14 @@ describe( 'structures.js', () => {
 		expect( shortMenus.querySelector( '.popup_edit a' ).textContent ).toBe( 'edit' );
 	} );
 
+	// https://phabricator.wikimedia.org/T138907
+	test.each( [ 'menus', 'shortmenus' ] )( 'the actions menu in %s links to the page log', ( structure ) => {
+		const link = topLinks( structure, 'Foo bar' ).querySelector( '.popup_pagelog a' );
+		expect( link.textContent ).toBe( 'page log' );
+		expect( link.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Special:Log&page=Foo_bar' );
+		expect( link.title ).toBe( 'Show the page log for Foo bar' );
+	} );
+
 	test( 'only shows the user menu for user pages', () => {
 		expect( topLinks( 'shortmenus', 'Example' ).querySelector( '.popup_contribs' ) ).toBeNull();
 		const link = topLinks( 'shortmenus', 'User:Example' ).querySelector( '.popup_contribs a' );

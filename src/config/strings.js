@@ -257,6 +257,7 @@ pg.string = {
 	'block log': 'block log',
 	blockLogHint: 'Show the block log for %s',
 	protectLogHint: 'Show the protection log for %s',
+	'page log': 'page log',
 	pageLogHint: 'Show the page log for %s',
 	deleteLogHint: 'Show the deletion log for %s',
 	'Invalid %s %s': 'The option %s is invalid: %s',
