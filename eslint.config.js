@@ -45,6 +45,9 @@ module.exports = defineConfig( [
 	{
 		files: rootDirs.src,
 		extends: [ wikimedia( 'client', 'jquery', 'mediawiki' ) ],
+		languageOptions: {
+			sourceType: 'script'
+		},
 		linterOptions: {
 			// Some eslint-disable comments are unused while the rules below are off.
 			reportUnusedDisableDirectives: 'off'
@@ -60,6 +63,10 @@ module.exports = defineConfig( [
 
 			// The files in src/ share one big function, so they can use each other's classes.
 			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'Downloader', 'Drag', 'Navpopup', 'Title' ] } ],
+			// Only check variables that are inside of functions. The others can be used in other files, because the files in src/ share one big function.
+			'no-unused-vars': [ 'error', { vars: 'local', caughtErrors: 'none' } ],
+			// For the same reason, these functions aren't really global.
+			'no-implicit-globals': 'off',
 
 			// Allow divider comments made only of slashes, such as //////////
 			'spaced-comment': [ 'error', 'always', { exceptions: [ '/' ] } ],
@@ -74,7 +81,6 @@ module.exports = defineConfig( [
 			'comma-dangle': 'off',
 			'jsdoc/check-param-names': 'off',
 			'no-undef': 'off',
-			'no-unused-vars': 'off',
 			'unicorn/prefer-includes': 'off'
 		}
 	},
