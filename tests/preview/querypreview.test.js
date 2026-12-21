@@ -33,7 +33,7 @@ describe( 'querypreview.js', () => {
 		const element = parseHTML( '<div id="popupUserData2"></div>' );
 		document.body.appendChild( element );
 		popups.loadAPIPreview( 'userinfo', new popups.Title( 'User:192.0.2.1' ), { idNumber: 2, visible: true, pending: 0 } );
-		expect( FakeXHR.requests[ 0 ].url ).toContain( 'list=blocks' );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( 'list=blocks&bkprop=range|restrictions|reason' );
 		FakeXHR.requests[ 0 ].respond( { query: { blocks: [ { rangestart: '192.0.2.1', rangeend: '192.0.2.1', restrictions: [] } ] } } );
 		await new Promise( ( resolve ) => {
 			setTimeout( resolve, 20 );
@@ -105,6 +105,36 @@ describe( 'querypreview.js', () => {
 	] )( 'shows the block status of a user with %s', ( name, blockInfo, expected ) => {
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...blockInfo } ] } } ) );
 		expect( parse( html ).textContent ).toBe( expected );
+	} );
+
+	// https://phabricator.wikimedia.org/T373116
+	test.each( [
+		[ 'one block', { blockedby: 'Admin', blockpartial: false, blockreason: '[[WP:SPAM|Spamming]] links' }, 'BLOCKED (Spamming links)' ],
+		[ 'multiple blocks', { blockedby: '', blockpartial: false, blockcomponents: [ { blockpartial: true, blockreason: 'Edit warring' }, { blockpartial: false, blockreason: 'Vandalism' } ] }, 'BLOCKED (multiple blocks) (Edit warring; Vandalism)' ],
+		[ 'a block without a reason', { blockedby: 'Admin', blockpartial: false, blockreason: '' }, 'BLOCKED' ]
+	] )( 'shows the block reason of a user with %s', ( name, blockInfo, expected ) => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...blockInfo } ] } } ) );
+		expect( parse( html ).textContent ).toBe( expected );
+	} );
+
+	test( 'links and escapes the block reason', () => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', blockpartial: false, blockreason: '<script> [[Vandalism]]' } ] } } ) );
+		const element = parse( html );
+		expect( element.querySelector( 'script' ) ).toBeNull();
+		expect( element.querySelector( 'a' ).textContent ).toBe( 'Vandalism' );
+		expect( element.textContent ).toBe( 'BLOCKED (<script> Vandalism)' );
+	} );
+
+	test( 'shows the block reason of an IP address', () => {
+		const html = popups.APIuserInfoPreviewHTML( new popups.Title( 'User:192.0.2.1' ), download( { query: { blocks: [ { rangestart: '192.0.2.1', rangeend: '192.0.2.1', restrictions: [], reason: 'Open proxy' } ] } } ) );
+		expect( parse( html ).textContent ).toBe( 'IP user, BLOCKED (Open proxy)' );
+	} );
+
+	test( 'can hide the block reason', () => {
+		popups.pg.option.popupShowBlockReason = false;
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', blockpartial: false, blockreason: 'Vandalism' } ] } } ) );
+		popups.pg.option.popupShowBlockReason = true;
+		expect( parse( html ).textContent ).toBe( 'BLOCKED' );
 	} );
 
 	test( 'lists the members of a category in alphabetical order', () => {
