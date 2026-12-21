@@ -108,4 +108,45 @@ describe( 'links.js', () => {
 		expect( pg.api.client.postWithToken ).toHaveBeenCalledWith( 'watch', expect.objectContaining( { action: 'watch', titles: 'Foo' } ) );
 		expect( mw.notify.mock.calls[ 0 ][ 0 ].text() ).toBe( 'Foo was added to your watchlist' );
 	} );
+
+	describe( 'links to XTools', () => {
+		let originalWiki, originalLanguage;
+
+		beforeEach( () => {
+			originalWiki = mw.config.get( 'wgDBname' );
+			originalLanguage = mw.config.get( 'wgUserLanguage' );
+			mw.config.set( 'wgDBname', 'enwiki' );
+			mw.config.set( 'wgUserLanguage', 'en' );
+		} );
+
+		afterEach( () => {
+			mw.config.set( 'wgDBname', originalWiki );
+			mw.config.set( 'wgUserLanguage', originalLanguage );
+			delete window.popupEditCounterTool;
+			delete window.popupEditCounterUrl;
+			// getValueOf() remembers options, so forget them.
+			delete pg.option.popupEditCounterTool;
+			delete pg.option.popupEditCounterUrl;
+		} );
+
+		// The project is the database name, because XTools doesn't recognize a mobile domain such as en.m.wikipedia.org.
+		test( 'editCounterLink() links to the XTools edit counter', () => {
+			const link = parseHTML( popups.editCounterLink( { article: new Title( 'User:Example user' ), text: 'count' } ) );
+			expect( link.href ).toBe( 'https://xtools.wmcloud.org/ec?user=Example%20user&project=enwiki&uselang=en' );
+		} );
+
+		test( 'editCounterLink() uses popupEditCounterUrl if popupEditCounterTool is custom', () => {
+			delete pg.option.popupEditCounterTool;
+			delete pg.option.popupEditCounterUrl;
+			window.popupEditCounterTool = 'custom';
+			window.popupEditCounterUrl = 'https://example.org/?user=$1&wiki=$2';
+			const link = parseHTML( popups.editCounterLink( { article: new Title( 'User:Example user' ), text: 'count' } ) );
+			expect( link.href ).toBe( 'https://example.org/?user=Example%20user&wiki=enwiki_p' );
+		} );
+
+		test( 'editorListLink() links to the XTools page history overview', () => {
+			const link = parseHTML( popups.editorListLink( { article: new Title( 'Talk:Foo bar' ), text: 'editors' } ) );
+			expect( link.href ).toBe( 'https://xtools.wmcloud.org/articleinfo/enwiki/Foo_bar?uselang=en' );
+		} );
+	} );
 } );
