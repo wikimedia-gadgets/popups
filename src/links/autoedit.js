@@ -261,8 +261,8 @@ function bannerMessage(message) {
 
 function getRvSummary(template, json) {
 	try {
-		const response = getJsObj(json);
-		const edit = anyChild(response.query.pages).revisions[0];
+		const jsObj = getJsObj(json);
+		const edit = anyChild(jsObj.query.pages).revisions[0];
 		const timestamp = edit.timestamp
 			.split(/[A-Z]/g)
 			.join(' ')
