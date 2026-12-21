@@ -98,16 +98,6 @@ function setupLivePreview() {
 	);
 }
 
-Insta.dump = function (from, to) {
-	if (typeof from === 'string') {
-		from = document.getElementById(from);
-	}
-	if (typeof to === 'string') {
-		to = document.getElementById(to);
-	}
-	to.innerHTML = this.convert(from.value);
-};
-
 Insta.convert = function (wiki) {
 	const lines = typeof wiki === 'string' ? wiki.replace(/\r/g, '').split(/\n/) : wiki;
 	let output = '',
@@ -125,7 +115,9 @@ Insta.convert = function (wiki) {
 		output += str;
 	}
 
-	// similar to C's printf, uses ? as placeholders, ?? to escape question marks
+	/**
+	 * similar to C's printf, uses ? as placeholders, ?? to escape question marks
+	 */
 	function printf() {
 		const args = arguments;
 		let i = 1,
@@ -168,7 +160,9 @@ Insta.convert = function (wiki) {
 		return htmlEscapeText(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 	}
 
-	// return the first non matching character position between two strings
+	/**
+	 * return the first non matching character position between two strings
+	 */
 	function getMismatchIndex(first, second) {
 		const minLength = Math.min(first.length, second.length);
 		let i;
@@ -180,21 +174,29 @@ Insta.convert = function (wiki) {
 		return i;
 	}
 
-	// compare current line against a string or regexp
-	// if passed a string it will compare only the first string.length characters
-	// if passed a regexp the result is stored in lastMatch
+	/**
+	 * compare current line against a string or regexp
+	 * if passed a string it will compare only the first string.length characters
+	 * if passed a regexp the result is stored in lastMatch
+	 */
 	function compareLineStringOrReg(pattern) {
 		return typeof pattern === 'string' ?
 			lines[0] && lines[0].slice(0, pattern.length) === pattern :
 			(lastMatch = lines[0] && lines[0].match(pattern));
 	}
 
+	/**
+	 * compare current line against a string
+	 */
 	function compareLineString(str) {
 		return lines[0] === str;
-	} // compare current line against a string
+	}
+	/**
+	 * return char at pos
+	 */
 	function charAtPoint(pos) {
 		return lines[0].charAt(pos);
-	} // return char at pos
+	}
 
 	function endl(str) {
 		emit(str);
@@ -370,8 +372,10 @@ Insta.convert = function (wiki) {
 		emit(parseImage(shiftLine()));
 	}
 
-	// TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call shiftLine() to skip the line, and parseInlineImages() would replace the image with an empty string.
 	/* eslint-disable no-unused-vars */
+	/**
+	 * TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call shiftLine() to skip the line, and parseInlineImages() would replace the image with an empty string.
+	 */
 	function parseImage(str) {
 		// get what's in between "[[Image:" and "]]"
 		let tag = str.slice(str.indexOf(':') + 1, str.length - 2);
@@ -534,8 +538,9 @@ Insta.convert = function (wiki) {
 		return str;
 	}
 
-	// the output of this function doesn't respect the FILO structure of HTML
-	// but since most browsers can handle it I'll save myself the hassle
+	/**
+	 * the output of this function doesn't respect the FILO structure of HTML but since most browsers can handle it I'll save myself the hassle
+	 */
 	function parseInlineFormatting(str) {
 		let italic,
 			bold,
