@@ -175,14 +175,14 @@ function autoEdit() {
 				pg.wiki.apiwikibase +
 				'?action=query&format=json&formatversion=2&prop=revisions&revids=' +
 				rvid;
-			startDownload(url, null, autoEdit2);
+			startDownload(url, null, autoEditSetSummary);
 		} else {
-			autoEdit2();
+			autoEditSetSummary();
 		}
 	});
 }
 
-function autoEdit2(download) {
+function autoEditSetSummary(download) {
 	let summary = mw.util.getParamValue('autosummary');
 	let summaryprompt = mw.util.getParamValue('autosummaryprompt');
 	let summarynotice = '';
@@ -217,14 +217,14 @@ function autoEdit2(download) {
 	}
 	// Attempt to avoid possible premature clicking of the save button
 	// (maybe delays in updates to the DOM are to blame?? or a red herring)
-	setTimeout(autoEdit3, 100);
+	setTimeout(autoEditClickButton, 100);
 }
 
 function autoClickToken() {
 	return mw.user.sessionId();
 }
 
-function autoEdit3() {
+function autoEditClickButton() {
 	if (mw.util.getParamValue('actoken') !== autoClickToken()) {
 		return;
 	}

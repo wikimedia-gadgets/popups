@@ -168,12 +168,12 @@ function mouseOverWikiLink(evt) {
 		const key = action === 'disable' ? 'keyup' : 'keydown';
 		const anchor = this;
 		anchor.modifierKeyHandler = function (evt) {
-			mouseOverWikiLink2(anchor, evt);
+			showPopupForLink(anchor, evt);
 		};
 		document.addEventListener(key, anchor.modifierKeyHandler, false);
 	}
 
-	return mouseOverWikiLink2(this, evt);
+	return showPopupForLink(this, evt);
 }
 
 /**
@@ -262,7 +262,7 @@ function isCorrectModifier(anchor, evt) {
 	);
 }
 
-function mouseOverWikiLink2(anchor, evt) {
+function showPopupForLink(anchor, evt) {
 	if (!isCorrectModifier(anchor, evt)) {
 		return;
 	}

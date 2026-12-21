@@ -192,7 +192,7 @@ function newDownload(url, id, callback, onfailure) {
 	if (!onfailure) {
 		onfailure = 2;
 	}
-	const f = function () {
+	const onReadyStateChange = function () {
 		if (download.getReadyState() === 4) {
 			// A popup can have several downloads with the same ID, so make sure that this is the right one.
 			if (pg.misc.downloadsInProgress[download.id] === download) {
@@ -220,7 +220,7 @@ function newDownload(url, id, callback, onfailure) {
 			}
 		}
 	};
-	download.setCallback(f);
+	download.setCallback(onReadyStateChange);
 	return download;
 }
 /**
