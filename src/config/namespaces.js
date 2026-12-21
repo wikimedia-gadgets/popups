@@ -72,7 +72,9 @@ function setInterwiki() {
 	}
 }
 
-// return a regexp pattern matching all variants to write the given namespace
+/**
+ * return a regexp pattern matching all variants to write the given namespace
+ */
 function nsRe(namespaceId) {
 	const imageNamespaceVariants = [];
 	Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {

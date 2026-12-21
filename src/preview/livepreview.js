@@ -118,14 +118,22 @@ Insta.convert = function (wiki) {
 	function remain() {
 		return ll.length;
 	}
+	/**
+	 * shift
+	 */
 	function sh() {
 		return ll.shift();
-	} // shift
+	}
+	/**
+	 * push
+	 */
 	function ps(s) {
 		o += s;
-	} // push
+	}
 
-	// similar to C's printf, uses ? as placeholders, ?? to escape question marks
+	/**
+	 * similar to C's printf, uses ? as placeholders, ?? to escape question marks
+	 */
 	function f() {
 		const a = arguments;
 		let i = 1,
@@ -168,7 +176,9 @@ Insta.convert = function (wiki) {
 		return htmlEscapeText(s).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 	}
 
-	// return the first non matching character position between two strings
+	/**
+	 * return the first non matching character position between two strings
+	 */
 	function getMismatchIndex(a, b) {
 		const l = Math.min(a.length, b.length);
 		let i;
@@ -180,21 +190,29 @@ Insta.convert = function (wiki) {
 		return i;
 	}
 
-	// compare current line against a string or regexp
-	// if passed a string it will compare only the first string.length characters
-	// if passed a regexp the result is stored in r
+	/**
+	 * compare current line against a string or regexp
+	 * if passed a string it will compare only the first string.length characters
+	 * if passed a regexp the result is stored in r
+	 */
 	function compareLineStringOrReg(c) {
 		return typeof c === 'string' ?
 			ll[0] && ll[0].slice(0, c.length) === c :
 			(r = ll[0] && ll[0].match(c));
 	}
 
+	/**
+	 * compare current line against a string
+	 */
 	function compareLineString(c) {
 		return ll[0] === c;
-	} // compare current line against a string
+	}
+	/**
+	 * return char at pos p
+	 */
 	function charAtPoint(p) {
 		return ll[0].charAt(p);
-	} // return char at pos p
+	}
 
 	function endl(s) {
 		ps(s);
@@ -370,8 +388,10 @@ Insta.convert = function (wiki) {
 		ps(parseImage(sh()));
 	}
 
-	// TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call sh() to skip the line, and parseInlineImages() would replace the image with an empty string.
 	/* eslint-disable no-unused-vars */
+	/**
+	 * TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call sh() to skip the line, and parseInlineImages() would replace the image with an empty string.
+	 */
 	function parseImage(str) {
 		// get what's in between "[[Image:" and "]]"
 		let tag = str.slice(str.indexOf(':') + 1, str.length - 2);
@@ -534,8 +554,9 @@ Insta.convert = function (wiki) {
 		return str;
 	}
 
-	// the output of this function doesn't respect the FILO structure of HTML
-	// but since most browsers can handle it I'll save myself the hassle
+	/**
+	 * the output of this function doesn't respect the FILO structure of HTML but since most browsers can handle it I'll save myself the hassle
+	 */
 	function parseInlineFormatting(str) {
 		let italic,
 			bold,
