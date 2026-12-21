@@ -164,11 +164,11 @@
 			// if popupModifierAction = disable, we should popup unless the modifier is pressed
 			const action = getValueOf('popupModifierAction');
 			const key = action === 'disable' ? 'keyup' : 'keydown';
-			const a = this;
-			a.modifierKeyHandler = function (evt) {
-				mouseOverWikiLink2(a, evt);
+			const anchor = this;
+			anchor.modifierKeyHandler = function (evt) {
+				mouseOverWikiLink2(anchor, evt);
 			};
-			document.addEventListener(key, a.modifierKeyHandler, false);
+			document.addEventListener(key, anchor.modifierKeyHandler, false);
 		}
 
 		return mouseOverWikiLink2(this, evt);
@@ -258,22 +258,22 @@ function footnotePreview(x, navpop) {
 		);
 	}
 
-	function mouseOverWikiLink2(a, evt) {
-		if (!isCorrectModifier(a, evt)) {
+	function mouseOverWikiLink2(anchor, evt) {
+		if (!isCorrectModifier(anchor, evt)) {
 			return;
 		}
-		const article = new Title().fromAnchor(a);
+		const article = new Title().fromAnchor(anchor);
 		// The link may have changed since the popup was attached to it. For example, OOUI removes the href of disabled buttons.
 		if (article.value === null) {
 			return;
 		}
 		if (getValueOf('removeTitles')) {
-			removeTitle(a);
+			removeTitle(anchor);
 		}
-		if (a === pg.current.link && a.navpopup && a.navpopup.isVisible()) {
+		if (anchor === pg.current.link && anchor.navpopup && anchor.navpopup.isVisible()) {
 			return;
 		}
-		pg.current.link = a;
+		pg.current.link = anchor;
 
 		if (getValueOf('simplePopups') && !pg.option.popupStructure) {
 			// reset *default value* of popupStructure
@@ -283,39 +283,39 @@ function footnotePreview(x, navpop) {
 		// set global variable (ugh) to hold article (wikipage)
 		pg.current.article = article;
 
-		if (!a.navpopup) {
-			a.navpopup = newNavpopup(a, article);
-			pg.current.linksHash[a.href] = a.navpopup;
-			pg.current.links.push(a);
+		if (!anchor.navpopup) {
+			anchor.navpopup = newNavpopup(anchor, article);
+			pg.current.linksHash[anchor.href] = anchor.navpopup;
+			pg.current.links.push(anchor);
 		}
-		if (a.navpopup.pending === null || a.navpopup.pending !== 0) {
+		if (anchor.navpopup.pending === null || anchor.navpopup.pending !== 0) {
 			// either fresh popups or those with unfinshed business are redone from scratch
-			simplePopupContent(a, article);
+			simplePopupContent(anchor, article);
 		}
-		a.navpopup.showSoonIfStable(a.navpopup.delay);
+		anchor.navpopup.showSoonIfStable(anchor.navpopup.delay);
 
 		clearInterval(pg.timer.checkPopupPosition);
 		pg.timer.checkPopupPosition = setInterval(checkPopupPosition, 600);
 
 		if (getValueOf('simplePopups')) {
-			if (getValueOf('popupPreviewButton') && !a.simpleNoMore) {
+			if (getValueOf('popupPreviewButton') && !anchor.simpleNoMore) {
 				const d = document.createElement('div');
 				d.className = 'popupPreviewButtonDiv';
 				const s = document.createElement('span');
 				d.appendChild(s);
 				s.className = 'popupPreviewButton';
 				s['on' + getValueOf('popupPreviewButtonEvent')] = function () {
-					a.simpleNoMore = true;
+					anchor.simpleNoMore = true;
 					d.style.display = 'none';
-					nonsimplePopupContent(a, article);
+					nonsimplePopupContent(anchor, article);
 				};
 				s.innerHTML = popupString('show preview');
-				setPopupHTML(d, 'popupPreview', a.navpopup.idNumber);
+				setPopupHTML(d, 'popupPreview', anchor.navpopup.idNumber);
 			}
 		}
 
-		if (a.navpopup.pending !== 0) {
-			nonsimplePopupContent(a, article);
+		if (anchor.navpopup.pending !== 0) {
+			nonsimplePopupContent(anchor, article);
 		}
 	}
 

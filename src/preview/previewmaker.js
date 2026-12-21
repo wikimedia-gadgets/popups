@@ -516,17 +516,17 @@
 	 * @private
 	 */
 	Previewmaker.prototype.moreLink = function () {
-		const a = document.createElement('a');
-		a.className = 'popupMoreLink';
-		a.innerHTML = popupString('more...');
+		const anchor = document.createElement('a');
+		anchor.className = 'popupMoreLink';
+		anchor.innerHTML = popupString('more...');
 		const savedThis = this;
-		a.onclick = function () {
+		anchor.onclick = function () {
 			savedThis.maxCharacters += 2000;
 			savedThis.maxSentences += 20;
 			savedThis.setData();
 			savedThis.showPreview();
 		};
-		return a;
+		return anchor;
 	};
 
 	/**

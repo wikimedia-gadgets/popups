@@ -116,10 +116,10 @@
 				//  * old version is patrolled and the new version is not patrolled
 				//  * old version is patrolled and the new version is more recent than the last reviewed version
 				if (stableRevId === navpop.diffData.oldRev.revid) {
-					const a = document.createElement('a');
-					a.innerHTML = popupString('mark patrolled');
-					a.title = popupString('markpatrolledHint');
-					a.onclick = function () {
+					const anchor = document.createElement('a');
+					anchor.innerHTML = popupString('mark patrolled');
+					anchor.title = popupString('markpatrolledHint');
+					anchor.onclick = function () {
 						const params = {
 							action: 'review',
 							revid: navpop.diffData.newRev.revid,
@@ -131,13 +131,13 @@
 						getMwApi()
 							.postWithToken('csrf', params)
 							.then(() => {
-								a.style.display = 'none';
+								anchor.style.display = 'none';
 								// TODO: Update current page and other already constructed popups
 							}, () => {
 								alert(popupString('Could not marked this edit as patrolled'));
 							});
 					};
-					setPopupHTML(a, target, navpop.idNumber, null, true);
+					setPopupHTML(anchor, target, navpop.idNumber, null, true);
 				}
 			});
 	}
@@ -154,12 +154,12 @@
 		}
 		const revid = navpop.diffData.newRev.revid;
 		log('addPatrolLink: adding patrol link for revid=' + revid);
-		const a = document.createElement('a');
-		a.textContent = popupString('patrol');
-		a.title = popupString('patrolHint');
-		a.style.cursor = 'pointer';
+		const anchor = document.createElement('a');
+		anchor.textContent = popupString('patrol');
+		anchor.title = popupString('patrolHint');
+		anchor.style.cursor = 'pointer';
 		let busy = false;
-		a.onclick = function () {
+		anchor.onclick = function () {
 			if (busy) {
 				return;
 			}
@@ -169,25 +169,25 @@
 				.postWithToken('patrol', { action: 'patrol', revid: revid })
 				.then(() => {
 					log('addPatrolLink: revid=' + revid + ' patrolled');
-					a.textContent = popupString('patrolled');
-					a.title = '';
-					a.style.cursor = 'default';
-					a.onclick = null;
+					anchor.textContent = popupString('patrolled');
+					anchor.title = '';
+					anchor.style.cursor = 'default';
+					anchor.onclick = null;
 				}, (code) => {
 					log('addPatrolLink: failed to patrol revid=' + revid + ', code=' + code);
 					busy = false;
 					if (String(code).includes('alreadypatrolled')) {
 						// Nothing was submitted by us here: the edit was already patrolled (or autopatrolled) before
-						a.textContent = popupString('alreadyPatrolled');
-						a.title = '';
-						a.style.cursor = 'default';
-						a.onclick = null;
+						anchor.textContent = popupString('alreadyPatrolled');
+						anchor.title = '';
+						anchor.style.cursor = 'default';
+						anchor.onclick = null;
 						return;
 					}
 					alert(popupString('Could not patrol this edit') + ' (' + code + ')');
 				});
 		};
-		setPopupHTML(a, target, navpop.idNumber, null, true);
+		setPopupHTML(anchor, target, navpop.idNumber, null, true);
 	}
 
 	function doneDiff(download) {
