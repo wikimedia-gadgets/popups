@@ -58,7 +58,7 @@ describe( 'actions.js', () => {
 		const link = parseHTML( '<a href="/wiki/Redirect_page">Redirect</a>' );
 		document.body.appendChild( link );
 		popups.Navpopup.tracker.setPosition( 10, 10 );
-		popups.mouseOverWikiLink2( link );
+		popups.showPopupForLink( link );
 		jest.advanceTimersByTime( 1000 );
 		FakeXHR.requests[ 0 ].respond( page( 'Redirect page', '#REDIRECT [[Target page]]' ) );
 		FakeXHR.requests[ 1 ].respond( page( 'Target page', "'''Target page''' is the target of a redirect." ) );
@@ -68,7 +68,7 @@ describe( 'actions.js', () => {
 		link.navpopup.hide();
 		link.navpopup.pending = 1;
 		pg.current.link = null;
-		popups.mouseOverWikiLink2( link );
+		popups.showPopupForLink( link );
 		jest.advanceTimersByTime( 1000 );
 		link.remove();
 		expect( FakeXHR.requests ).toHaveLength( 2 );
