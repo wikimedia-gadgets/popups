@@ -152,11 +152,11 @@
 		return mw.config.get('wgFormattedNamespaces')[pg.nsImageId] + ':' + upcaseFirst(matched);
 	}
 
-	function removeMatchesUnless(str, re1, parencount, re2) {
-		const split = str.split(re1);
-		const c = parencount + 1;
+	function removeMatchesUnless(str, removeRe, parencount, keepRe) {
+		const split = str.split(removeRe);
+		const step = parencount + 1;
 		for (let i = 0; i < split.length; ++i) {
-			if (i % c === 0 || re2.test(split[i])) {
+			if (i % step === 0 || keepRe.test(split[i])) {
 				continue;
 			}
 			split[i] = '';

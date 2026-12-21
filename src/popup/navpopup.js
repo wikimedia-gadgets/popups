@@ -647,10 +647,10 @@
 		if (!dragHandle) {
 			dragHandle = this.mainDiv;
 		}
-		const np = this;
+		const navpop = this;
 		drag.endHook = function (x, y) {
 			Navpopup.tracker.dirty = true;
-			np.reposition(x, y);
+			navpop.reposition(x, y);
 		};
 		drag.init(dragHandle, this.mainDiv);
 	};
