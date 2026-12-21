@@ -9,7 +9,7 @@
  * @param {Navpopup} navpop
  */
 function loadDiff(article, oldid, diff, navpop) {
-	navpop.diffData = { oldRev: {}, newRev: {} };
+	navpop.diffData = { oldRev: {}, newRev: {}, article: article };
 	mw.loader.using('mediawiki.api').then(() => {
 		const api = getMwApi();
 		const params = {
@@ -80,7 +80,7 @@ function loadDiff(article, oldid, diff, navpop) {
 				let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
 
 				url += 'revids=' + navpop.diffData.oldRev.revid + '|' + navpop.diffData.newRev.revid;
-				url += '&prop=revisions&rvslots=main&rvprop=ids|timestamp|content';
+				url += '&prop=revisions&rvslots=main&rvprop=ids|timestamp|user|comment|content';
 
 				getPageWithCaching(url, doneDiff, navpop);
 
@@ -412,13 +412,14 @@ function insertDiff(navpop) {
 }
 
 function diffDatesTable(navpop) {
+	const article = navpop.diffData.article;
 	let html = '<table class="popup_diff_dates">';
-	html += diffDatesTableRow(navpop.diffData.newRev.revision, tprintf('New revision'));
-	html += diffDatesTableRow(navpop.diffData.oldRev.revision, tprintf('Old revision'));
+	html += diffDatesTableRow(navpop.diffData.newRev.revision, tprintf('New revision'), article);
+	html += diffDatesTableRow(navpop.diffData.oldRev.revision, tprintf('Old revision'), article);
 	html += '</table>';
 	return html;
 }
-function diffDatesTableRow(revision, label) {
+function diffDatesTableRow(revision, label, article) {
 	let txt = '';
 	const lastModifiedDate = new Date(revision.timestamp);
 
@@ -429,5 +430,46 @@ function diffDatesTableRow(revision, label) {
 		text: label,
 		title: label,
 	});
-	return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [revlink, txt]);
+	return simplePrintf('<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>', [
+		revlink,
+		txt,
+		diffUserHTML(revision),
+		diffSummaryHTML(revision, article),
+	]);
+}
+
+/**
+ * Wraps HTML in a strikethrough if it was hidden with revision deletion, like MediaWiki does. Only users who are allowed to see hidden parts of revisions get them from the API.
+ */
+function strikeIfHidden(html, hidden) {
+	return hidden ? '<s class="history-deleted">' + html + '</s>' : html;
+}
+
+/**
+ * A link to the user who made a revision: their user page, or their contributions if they are an IP address.
+ */
+function diffUserHTML(revision) {
+	if (typeof revision.user !== 'string') {
+		return revision.userhidden ? pg.escapeQuotesHTML(popupString('revdel')) : '';
+	}
+	const user = new Title(revision.user);
+	const url = pg.re.ipUser.test(revision.user) ?
+		pg.wiki.titlebase +
+			mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] +
+			':Contributions&target=' +
+			user.urlString() :
+		pg.wiki.titlebase + mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + user.urlString();
+	return strikeIfHidden('<a href="' + url + '">' + pg.escapeQuotesHTML(revision.user) + '</a>', revision.userhidden);
+}
+
+/**
+ * The edit summary of a revision, with links to sections and pages.
+ */
+function diffSummaryHTML(revision, article) {
+	if (typeof revision.comment !== 'string' || revision.comment === '') {
+		return revision.commenthidden ? pg.escapeQuotesHTML(popupString('revdel')) : '';
+	}
+	const baseUrl = article ? new Title(article).toUrl() : '';
+	const summary = new Previewmaker(revision.comment, baseUrl).editSummaryPreview();
+	return strikeIfHidden(summary, revision.commenthidden);
 }
