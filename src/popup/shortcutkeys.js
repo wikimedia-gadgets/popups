@@ -1,4 +1,6 @@
-// Browsers don't send keypress events for the Escape key, so this is a separate handler for keydown.
+/**
+ * Browsers don't send keypress events for the Escape key, so this is a separate handler for keydown.
+ */
 function popupHandleEscape(evt) {
 	if (evt.key === 'Escape' && pg.current.link && pg.current.link.navpopup) {
 		killPopup();

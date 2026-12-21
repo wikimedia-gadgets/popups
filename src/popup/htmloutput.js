@@ -1,4 +1,6 @@
-// this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
+/**
+ * this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
+ */
 function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 	if (typeof popupId === 'undefined') {
 		popupId = pg.idNumber;
@@ -32,9 +34,11 @@ function setPopupTrailer(str, id) {
 	return setPopupHTML(str, 'popupData', id);
 }
 
-// args.navpopup is mandatory
-// optional: args.redir, args.redirTarget
-// FIXME: ye gods, this is ugly stuff
+/**
+ * args.navpopup is mandatory
+ * optional: args.redir, args.redirTarget
+ * FIXME: ye gods, this is ugly stuff
+ */
 function fillEmptySpans(args) {
 	// if redir is present and true then redirTarget is mandatory
 	let redir = true;
@@ -122,7 +126,9 @@ function fillEmptySpans(args) {
 	}
 }
 
-// flatten an array
+/**
+ * flatten an array
+ */
 function flatten(list, start) {
 	const ret = [];
 	if (typeof start === 'undefined') {
@@ -138,7 +144,9 @@ function flatten(list, start) {
 	return ret;
 }
 
-// Generate html for whole popup
+/**
+ * Generate html for whole popup
+ */
 function popupHTML(anchor) {
 	getValueOf('popupStructure');
 	const structure = pg.structures[pg.option.popupStructure];
@@ -187,9 +195,11 @@ function emptySpanHTML(name, id, tag, classname) {
 }
 emptySpanHTML.classAliases = { popupSecondPreview: 'popupPreview' };
 
-// generate html for popup image
-// <a id="popupImageLinkn"><img id="popupImagen">
-// where n=idNumber
+/**
+ * generate html for popup image
+ * <a id="popupImageLinkn"><img id="popupImagen">
+ * where n=idNumber
+ */
 function imageHTML(article, idNumber) {
 	return simplePrintf(
 		'<a id="popupImageLink$1">' +

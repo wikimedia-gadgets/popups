@@ -77,7 +77,9 @@ function setupTooltipsLoop(anchors, begin, howmany, sleep, remove, popData) {
 	}
 }
 
-// Eliminate popups from the TOC. This also kills any onclick stuff that used to be going on in the TOC.
+/**
+ * Eliminate popups from the TOC. This also kills any onclick stuff that used to be going on in the TOC.
+ */
 function rmTocTooltips() {
 	const toc = document.getElementById('toc');
 	if (toc) {
@@ -245,7 +247,9 @@ function modifierPressed(evt) {
 	return evt && mod && evt[mod.toLowerCase() + 'Key'];
 }
 
-// Checks if the correct modifier pressed/unpressed if needed
+/**
+ * Checks if the correct modifier pressed/unpressed if needed
+ */
 function isCorrectModifier(anchor, evt) {
 	if (!getValueOf('popupModifier')) {
 		return true;
@@ -319,8 +323,9 @@ function mouseOverWikiLink2(anchor, evt) {
 	}
 }
 
-// simplePopupContent: the content that do not require additional download
-// (it is shown even when simplePopups is true)
+/**
+ * simplePopupContent: the content that do not require additional download (it is shown even when simplePopups is true)
+ */
 function simplePopupContent(anchor, article) {
 	/* FIXME hack */ anchor.navpopup.hasPopupMenu = false;
 	anchor.navpopup.setInnerHTML(popupHTML(anchor));
@@ -364,16 +369,18 @@ function newNavpopup(anchor, article) {
 	return navpopup;
 }
 
-// Should we show nonsimple context?
-// If simplePopups is set to true, then we do not show nonsimple context,
-// but if a bottom "show preview" was clicked we do show nonsimple context
+/**
+ * Should we show nonsimple context?
+ * If simplePopups is set to true, then we do not show nonsimple context, but if a bottom "show preview" was clicked we do show nonsimple context
+ */
 function shouldShowNonSimple(anchor) {
 	return !getValueOf('simplePopups') || anchor.simpleNoMore;
 }
 
-// Should we show nonsimple context govern by the option (e.g. popupUserInfo)?
-// If the user explicitly asked for nonsimple context by setting the option to true,
-// then we show it even in nonsimple mode.
+/**
+ * Should we show nonsimple context govern by the option (e.g. popupUserInfo)?
+ * If the user explicitly asked for nonsimple context by setting the option to true, then we show it even in nonsimple mode.
+ */
 function shouldShow(anchor, option) {
 	if (shouldShowNonSimple(anchor)) {
 		return getValueOf(option);
@@ -552,7 +559,9 @@ function prepPreviewmaker(data, article, navpop) {
 	return p;
 }
 
-// Try to imitate the way mediawiki generates HTML anchors from section titles
+/**
+ * Try to imitate the way mediawiki generates HTML anchors from section titles
+ */
 function anchorize(d, anch) {
 	if (!anch) {
 		return d;

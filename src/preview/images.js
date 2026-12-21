@@ -1,4 +1,6 @@
-// load image of type Title.
+/**
+ * load image of type Title.
+ */
 function loadImage(image, navpop) {
 	if (typeof image.stripNamespace !== 'function') {
 		alert('loadImages bad');
@@ -29,7 +31,9 @@ function loadImage(image, navpop) {
 	}
 }
 
-// Returns the API URL for getting information about an image, including a thumbnail that is at least as wide as the given width (in pixels), if the image is large enough.
+/**
+ * Returns the API URL for getting information about an image, including a thumbnail that is at least as wide as the given width (in pixels), if the image is large enough.
+ */
 function imageInfoUrl(image, width) {
 	let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query';
 	url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + width;
@@ -99,7 +103,9 @@ function popupsInsertImage(id, navpop, download) {
 	}
 }
 
-// Toggles the image between inline small and navpop fullwidth.
+/**
+ * Toggles the image between inline small and navpop fullwidth.
+ */
 function toggleSize(img, image, navpop) {
 	if (img.style.width) {
 		img.style.width = '';
@@ -123,7 +129,9 @@ function toggleSize(img, image, navpop) {
 	}, navpop);
 }
 
-// Returns one title of an image from wikiText.
+/**
+ * Returns one title of an image from wikiText.
+ */
 function getValidImageFromWikiText(wikiText) {
 	// nb in pg.re.image we're interested in the second bracketed expression
 	// this may change if the regex changes :-(
