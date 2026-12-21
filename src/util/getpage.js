@@ -7,7 +7,7 @@
 //             getPageWithCaching
 //                  |
 //     false        |         true
-// getPage<-[findPictureInCache]->-onComplete(a fake download)
+// getPage<-[findPictureInCache]->-(async)->onComplete(a fake download)
 //   \.
 //   (async)->addPageToCache(download)->-onComplete(download)
 
@@ -18,14 +18,11 @@ function getPageWithCaching(url, onComplete, owner) {
 	const i = findInPageCache(url);
 	let download;
 	if (i > -1) {
-		download = fakeDownload(
-			url,
-			owner.idNumber,
-			onComplete,
-			pg.cache.pages[i].data,
-			pg.cache.pages[i].lastModified,
-			owner
-		);
+		const cached = pg.cache.pages[i];
+		// Async like a real download. Called inside the 'unhide' hooks, a redirect's target never loads (T348606)
+		setTimeout(() => {
+			fakeDownload(url, owner.idNumber, onComplete, cached.data, cached.lastModified, owner);
+		}, 0);
 	} else {
 		download = getPage(url, onComplete, owner);
 		if (download && owner && owner.addDownload) {
