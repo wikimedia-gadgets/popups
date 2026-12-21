@@ -210,9 +210,9 @@
 		return false;
 	}
 
-function footnotePreview(x, navpop) {
-    let content = x.innerHTML;
-    const ol = x.closest('ol.mw-subreference-list');
+function footnotePreview(referenceElement, navpop) {
+    let content = referenceElement.innerHTML;
+    const ol = referenceElement.closest('ol.mw-subreference-list');
 
     if (ol) {
         const referenceText = ol.parentElement.querySelector(

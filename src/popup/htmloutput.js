@@ -57,7 +57,7 @@
 			oldid = getValueOf('popupHistoricalLinks') ? params.oldid : null;
 			rcid = params.rcid;
 		}
-		const x = {
+		const popupInfo = {
 			article: article,
 			hint: hint,
 			oldid: oldid,
@@ -103,14 +103,14 @@
 						'running ' +
 							spans[i] +
 							'({article:' +
-							x.article +
+							popupInfo.article +
 							', hint:' +
-							x.hint +
+							popupInfo.hint +
 							', oldid: ' +
-							x.oldid +
+							popupInfo.oldid +
 							'})'
 					);
-					setfn(structurefn(x), spans[i], args.navpopup.idNumber);
+					setfn(structurefn(popupInfo), spans[i], args.navpopup.idNumber);
 					break;
 				case 'string':
 					setfn(structurefn, spans[i], args.navpopup.idNumber);

@@ -36,23 +36,23 @@
 			'popupRedirOtherLinks',
 		];
 	};
-	pg.structures.original.popupTitle = function (x) {
+	pg.structures.original.popupTitle = function (popupInfo) {
 		log('defaultstructure.popupTitle');
 		if (!getValueOf('popupNavLinks')) {
-			return navlinkStringToHTML('<b><<mainlink>></b>', x.article, x.params);
+			return navlinkStringToHTML('<b><<mainlink>></b>', popupInfo.article, popupInfo.params);
 		}
 		return '';
 	};
-	pg.structures.original.popupTopLinks = function (x) {
+	pg.structures.original.popupTopLinks = function (popupInfo) {
 		log('defaultstructure.popupTopLinks');
 		if (getValueOf('popupNavLinks')) {
-			return navLinksHTML(x.article, x.hint, x.params);
+			return navLinksHTML(popupInfo.article, popupInfo.hint, popupInfo.params);
 		}
 		return '';
 	};
-	pg.structures.original.popupImage = function (x) {
-		log('original.popupImage, x.article=' + x.article + ', x.navpop.idNumber=' + x.navpop.idNumber);
-		return imageHTML(x.article, x.navpop.idNumber);
+	pg.structures.original.popupImage = function (popupInfo) {
+		log('original.popupImage, popupInfo.article=' + popupInfo.article + ', popupInfo.navpop.idNumber=' + popupInfo.navpop.idNumber);
+		return imageHTML(popupInfo.article, popupInfo.navpop.idNumber);
 	};
 	pg.structures.original.popupRedirTitle = pg.structures.original.popupTitle;
 	pg.structures.original.popupRedirTopLinks = pg.structures.original.popupTopLinks;
@@ -65,7 +65,7 @@
 	}
 
 	copyStructure('original', 'nostalgia');
-	pg.structures.nostalgia.popupTopLinks = function (x) {
+	pg.structures.nostalgia.popupTopLinks = function (popupInfo) {
 		let str = '';
 		str += '<b><<mainlink|shortcut= >></b>';
 
@@ -114,16 +114,16 @@
 		str +=
 			'if(admin){*<<unprotect|unprotectShort>>|<<protect|shortcut=p>>*' +
 			'<<undelete|undeleteShort>>|<<delete|shortcut=d>>}';
-		return navlinkStringToHTML(str, x.article, x.params);
+		return navlinkStringToHTML(str, popupInfo.article, popupInfo.params);
 	};
 	pg.structures.nostalgia.popupRedirTopLinks = pg.structures.nostalgia.popupTopLinks;
 
 	/** -- fancy -- */
 	copyStructure('original', 'fancy');
-	pg.structures.fancy.popupTitle = function (x) {
-		return navlinkStringToHTML('<span style="font-size: medium"><<mainlink>></span>', x.article, x.params);
+	pg.structures.fancy.popupTitle = function (popupInfo) {
+		return navlinkStringToHTML('<span style="font-size: medium"><<mainlink>></span>', popupInfo.article, popupInfo.params);
 	};
-	pg.structures.fancy.popupTopLinks = function (x) {
+	pg.structures.fancy.popupTopLinks = function (popupInfo) {
 		const hist =
 			'<<history|shortcut=h|hist>>|<<lastEdit|shortcut=/|last>>|<<editors|shortcut=E|eds>>';
 		const watch = '<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
@@ -146,11 +146,11 @@
 				'*' +
 				move +
 				'}<br>',
-			x.article,
-			x.params
+			popupInfo.article,
+			popupInfo.params
 		);
 	};
-	pg.structures.fancy.popupOtherLinks = function (x) {
+	pg.structures.fancy.popupOtherLinks = function (popupInfo) {
 		const admin =
 			'<<unprotect|unprotectShort>>|<<protect|shortcut=p>>*<<undelete|undeleteShort>>|<<delete|shortcut=d|del>>';
 		let user = '<<contribs|shortcut=c>>if(wikimedia){|<<count|shortcut=#|#>>}';
@@ -162,8 +162,8 @@
 		const normal = '<<whatLinksHere|shortcut=l|links here>>*<<relatedChanges|shortcut=r|related>>';
 		return navlinkStringToHTML(
 			'<br>if(user){' + user + '*}if(admin){' + admin + 'if(user){<br>}else{*}}' + normal,
-			x.article,
-			x.params
+			popupInfo.article,
+			popupInfo.params
 		);
 	};
 	pg.structures.fancy.popupRedirTitle = pg.structures.fancy.popupTitle;
@@ -173,9 +173,9 @@
 	/** -- fancy2 -- */
 	// hack for [[User:MacGyverMagic]]
 	copyStructure('fancy', 'fancy2');
-	pg.structures.fancy2.popupTopLinks = function (x) {
+	pg.structures.fancy2.popupTopLinks = function (popupInfo) {
 		// hack out the <br> at the end and put one at the beginning
-		return '<br>' + pg.structures.fancy.popupTopLinks(x).replace(/<br>$/i, '');
+		return '<br>' + pg.structures.fancy.popupTopLinks(popupInfo).replace(/<br>$/i, '');
 	};
 	pg.structures.fancy2.popupLayout = function () {
 		// move toplinks to after the title
@@ -236,7 +236,7 @@
 		];
 	};
 
-	pg.structures.menus.popupTopLinks = function (x, shorter) {
+	pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 		// FIXME maybe this stuff should be cached
 		const s = [];
 		const dropclass = 'popup_drop';
@@ -294,7 +294,7 @@
 				'if(talk){<<article|shortcut=a|view article>><<editArticle|edit article>>}' +
 				'else{<<talk|shortcut=t|talk page>><<editTalk|edit talk>>' +
 				'<<newTalk|shortcut=+|new topic>>}' +
-				templateLinks(x.article) +
+				templateLinks(popupInfo.article) +
 				'</menu>' +
 				enddiv
 		);
@@ -326,15 +326,15 @@
 		s.push('</menu>' + enddiv + '}');
 
 		// popups menu starts here
-		if (getValueOf('popupSetupMenu') && !x.navpop.hasPopupMenu /* FIXME: hack */) {
-			x.navpop.hasPopupMenu = true;
+		if (getValueOf('popupSetupMenu') && !popupInfo.navpop.hasPopupMenu /* FIXME: hack */) {
+			popupInfo.navpop.hasPopupMenu = true;
 			s.push('*' + menuTitle(dropclass, 'popupsMenu') + '<menu>');
 			s.push('<<togglePreviews|toggle previews>>');
 			s.push('<<purgePopups|reset>>');
 			s.push('<<disablePopups|disable>>');
 			s.push('</menu>' + enddiv);
 		}
-		return navlinkStringToHTML(s.join(''), x.article, x.params);
+		return navlinkStringToHTML(s.join(''), popupInfo.article, popupInfo.params);
 	};
 
 	// Links between a template and its sandbox, testcases and documentation.
@@ -366,8 +366,8 @@
 	pg.structures.menus.popupRedirTopLinks = pg.structures.menus.popupTopLinks;
 
 	copyStructure('menus', 'shortmenus');
-	pg.structures.shortmenus.popupTopLinks = function (x) {
-		return pg.structures.menus.popupTopLinks(x, true);
+	pg.structures.shortmenus.popupTopLinks = function (popupInfo) {
+		return pg.structures.menus.popupTopLinks(popupInfo, true);
 	};
 	pg.structures.shortmenus.popupRedirTopLinks = pg.structures.shortmenus.popupTopLinks;
 
@@ -375,7 +375,7 @@
 	pg.structures.lite.popupLayout = function () {
 		return ['popupTitle', 'popupPreview'];
 	};
-	pg.structures.lite.popupTitle = function (x) {
-		log(x.article + ': structures.lite.popupTitle');
-		return '<div><span class="popup_mainlink"><b>' + x.article.toString() + '</b></span></div>';
+	pg.structures.lite.popupTitle = function (popupInfo) {
+		log(popupInfo.article + ': structures.lite.popupTitle');
+		return '<div><span class="popup_mainlink"><b>' + popupInfo.article.toString() + '</b></span></div>';
 	};

@@ -160,8 +160,8 @@
 	}
 
 	pg.fn.getLastContrib = function getLastContrib(wikipage, newWin) {
-		getHistoryInfo(wikipage, (x) => {
-			processLastContribInfo(x, { page: wikipage, newWin: newWin });
+		getHistoryInfo(wikipage, (info) => {
+			processLastContribInfo(info, { page: wikipage, newWin: newWin });
 		});
 	};
 
@@ -188,8 +188,8 @@
 	}
 
 	pg.fn.getDiffSinceMyEdit = function getDiffSinceMyEdit(wikipage, newWin) {
-		getHistoryInfo(wikipage, (x) => {
-			processDiffSinceMyEdit(x, { page: wikipage, newWin: newWin });
+		getHistoryInfo(wikipage, (info) => {
+			processDiffSinceMyEdit(info, { page: wikipage, newWin: newWin });
 		});
 	};
 

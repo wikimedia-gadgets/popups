@@ -129,15 +129,15 @@
 	/**
 	 * @private
 	 */
-	Previewmaker.prototype.makeRegexp = function (x, prefix, suffix) {
+	Previewmaker.prototype.makeRegexp = function (pattern, prefix, suffix) {
 		prefix = prefix || '';
 		suffix = suffix || '';
 		let reStr = '';
 		let flags = '';
-		if (isString(x)) {
-			reStr = prefix + literalizeRegex(x) + suffix;
-		} else if (isRegExp(x)) {
-			let s = x.toString().slice(1);
+		if (isString(pattern)) {
+			reStr = prefix + literalizeRegex(pattern) + suffix;
+		} else if (isRegExp(pattern)) {
+			let s = pattern.toString().slice(1);
 			const sp = s.split('/');
 			flags = sp[sp.length - 1];
 			sp[sp.length - 1] = '';
