@@ -1,6 +1,6 @@
 'use strict';
 
-const { loadPopups } = require( '../helper.js' );
+const { loadPopups, parseHTML } = require( '../helper.js' );
 
 describe( 'livepreview.js', () => {
 	let convert;
@@ -22,7 +22,10 @@ describe( 'livepreview.js', () => {
 	} );
 
 	test.each( [ 'http', 'https' ] )( 'converts %s links without a label', ( protocol ) => {
-		expect( convert( `[${ protocol }://example.org]` ) ).toBe( `<p><a class='external' href='${ protocol }://example.org'>[#]</a>` );
+		const link = parseHTML( convert( `[${ protocol }://example.org]` ) ).querySelector( 'a' );
+		expect( link.className ).toBe( 'external' );
+		expect( link.getAttribute( 'href' ) ).toBe( `${ protocol }://example.org` );
+		expect( link.textContent ).toBe( '[#]' );
 	} );
 
 	test( 'converts headings and lists', () => {
