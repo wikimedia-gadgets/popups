@@ -165,6 +165,9 @@ function popupFilterDisambigDetect(data, download, article) {
 }
 
 function formatBytes(num) {
+	if (num > 949949) {
+		return Math.round(num / 100000) / 10 + popupString('MB');
+	}
 	return num > 949 ?
 		Math.round(num / 100) / 10 + popupString('kB') :
 		num + '&nbsp;' + popupString('bytes');

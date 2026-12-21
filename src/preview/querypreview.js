@@ -46,7 +46,7 @@ function loadAPIPreview(queryType, article, navpop) {
 			if (getValueOf('popupImageLinks')) {
 				trail = '&list=imageusage&iutitle=' + art;
 			}
-			url += 'titles=' + art + '&prop=revisions|imageinfo&rvslots=main&rvprop=content' + trail;
+			url += 'titles=' + art + '&prop=revisions|imageinfo&rvslots=main&rvprop=content&iiprop=size' + trail;
 			htmlGenerator = APIimagepagePreviewHTML;
 			break;
 		}
@@ -543,6 +543,28 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 	}
 };
 
+/**
+ * The resolution and size of a file, such as "1024 × 768 pixels, 1.2MB".
+ *
+ * @param {Object} page A page from the API's query.pages, with imageinfo
+ * @return {string} HTML, or an empty string if there is no information
+ */
+function fileInfoHTML(page) {
+	const info = page && page.imageinfo && page.imageinfo[0];
+	if (!info) {
+		return '';
+	}
+	const parts = [];
+	// Audio files have no width or height.
+	if (info.width && info.height) {
+		parts.push(tprintf('%s × %s pixels', [info.width, info.height]));
+	}
+	if (info.size) {
+		parts.push(formatBytes(info.size));
+	}
+	return parts.join(', ');
+}
+
 function APIimagepagePreviewHTML(article, download, navpop) {
 	try {
 		const jsObj = getJsObj(download.data);
@@ -560,6 +582,10 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		} catch (e) {}
 		if (alt) {
 			ret = ret + '<hr /><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
+		}
+		const fileInfo = fileInfoHTML(page);
+		if (fileInfo) {
+			ret += '<hr />' + fileInfo;
 		}
 		if (typeof content === 'string') {
 			const previewmaker = prepPreviewmaker(content, article, navpop);

@@ -20,6 +20,8 @@ pg.string = {
 	'section stub': 'section stub',
 	'Empty page': 'Empty page',
 	kB: 'kB',
+	MB: 'MB',
+	'%s × %s pixels': '%s × %s pixels',
 	bytes: 'bytes',
 	day: 'day',
 	days: 'days',
