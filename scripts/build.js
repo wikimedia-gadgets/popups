@@ -70,10 +70,11 @@ function buildPopups() {
 		// The file names only come from the list above.
 		// eslint-disable-next-line security/detect-non-literal-fs-filename
 		const content = fs.readFileSync( path.join( SRC, file ), 'utf8' );
-		return `\t// STARTFILE: ${ name }\n${ content }\t// ENDFILE: ${ name }`;
+		return `// STARTFILE: ${ name }\n${ content }// ENDFILE: ${ name }`;
 	} ).join( '\n\n' );
 
-	return WRAPPER_START + body + WRAPPER_END;
+	// Indent nonempty lines inside the DOM-ready callback.
+	return WRAPPER_START + body.replace( /^(?=.)/gm, '\t' ) + WRAPPER_END;
 }
 
 module.exports = { buildPopups };
