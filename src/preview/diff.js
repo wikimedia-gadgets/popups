@@ -20,17 +20,17 @@ function insFmt(words) {
 	return "<ins class='popupDiff'>" + words.join('') + '</ins>';
 }
 
-function countCrossings(a, b, i, eject) {
+function countCrossings(targetRows, sourceRows, i, eject) {
 	// count the crossings on the edge starting at b[i]
-	if (!b[i].row && b[i].row !== 0) {
+	if (!sourceRows[i].row && sourceRows[i].row !== 0) {
 		return -1;
 	}
 	let count = 0;
-	for (let j = 0; j < a.length; ++j) {
-		if (!a[j].row && a[j].row !== 0) {
+	for (let j = 0; j < targetRows.length; ++j) {
+		if (!targetRows[j].row && targetRows[j].row !== 0) {
 			continue;
 		}
-		if ((j - b[i].row) * (i - a[j].row) > 0) {
+		if ((j - sourceRows[i].row) * (i - targetRows[j].row) > 0) {
 			if (eject) {
 				return true;
 			}
@@ -66,63 +66,63 @@ function shortenDiffString(str, context) {
 	return ret;
 }
 
-function diffString(o, n) {
+function diffString(oldText, newText) {
 	const splitRe = /([[]{2}|[\]]{2}|[{]{2,3}|[}]{2,3}|[|]|=|<|>|[*:]+|\s|\b)/;
 
-	//  We need to split the strings o and n first, and entify() the parts
+	//  We need to split the strings oldText and newText first, and entify() the parts
 	//  individually, so that the HTML entities are never cut apart. (AxelBoldt)
 	let i;
-	const oSplitted = o.split(splitRe);
-	const nSplitted = n.split(splitRe);
-	for (i = 0; i < oSplitted.length; ++i) {
-		oSplitted[i] = entify(oSplitted[i]);
+	const oldWords = oldText.split(splitRe);
+	const newWords = newText.split(splitRe);
+	for (i = 0; i < oldWords.length; ++i) {
+		oldWords[i] = entify(oldWords[i]);
 	}
-	for (i = 0; i < nSplitted.length; ++i) {
-		nSplitted[i] = entify(nSplitted[i]);
+	for (i = 0; i < newWords.length; ++i) {
+		newWords[i] = entify(newWords[i]);
 	}
 
-	const out = diff(oSplitted, nSplitted);
+	const out = diff(oldWords, newWords);
 	let str = '';
 	let acc = []; // accumulator for prettier output
 
 	// crossing pairings -- eg 'A B' vs 'B A' -- cause problems, so let's iron them out
 	// this doesn't always do things optimally but it should be fast enough
 	let maxOutputPair = 0;
-	for (i = 0; i < out.n.length; ++i) {
-		if (out.n[i].paired) {
-			if (maxOutputPair > out.n[i].row) {
+	for (i = 0; i < out.newRows.length; ++i) {
+		if (out.newRows[i].paired) {
+			if (maxOutputPair > out.newRows[i].row) {
 				// tangle - delete pairing
-				out.o[out.n[i].row] = out.o[out.n[i].row].text;
-				out.n[i] = out.n[i].text;
+				out.oldRows[out.newRows[i].row] = out.oldRows[out.newRows[i].row].text;
+				out.newRows[i] = out.newRows[i].text;
 			}
-			if (maxOutputPair < out.n[i].row) {
-				maxOutputPair = out.n[i].row;
+			if (maxOutputPair < out.newRows[i].row) {
+				maxOutputPair = out.newRows[i].row;
 			}
 		}
 	}
 
 	// output the stuff preceding the first paired old line
-	for (i = 0; i < out.o.length && !out.o[i].paired; ++i) {
-		acc.push(out.o[i]);
+	for (i = 0; i < out.oldRows.length && !out.oldRows[i].paired; ++i) {
+		acc.push(out.oldRows[i]);
 	}
 	str += delFmt(acc);
 	acc = [];
 
 	// main loop
-	for (i = 0; i < out.n.length; ++i) {
+	for (i = 0; i < out.newRows.length; ++i) {
 		// output unpaired new "lines"
-		while (i < out.n.length && !out.n[i].paired) {
-			acc.push(out.n[i++]);
+		while (i < out.newRows.length && !out.newRows[i].paired) {
+			acc.push(out.newRows[i++]);
 		}
 		str += insFmt(acc);
 		acc = [];
-		if (i < out.n.length) {
-			// this new "line" is paired with the (out.n[i].row)th old "line"
-			str += out.n[i].text;
+		if (i < out.newRows.length) {
+			// this new "line" is paired with the (out.newRows[i].row)th old "line"
+			str += out.newRows[i].text;
 			// output unpaired old rows starting after this new line's partner
-			let m = out.n[i].row + 1;
-			while (m < out.o.length && !out.o[m].paired) {
-				acc.push(out.o[m++]);
+			let m = out.newRows[i].row + 1;
+			while (m < out.oldRows.length && !out.oldRows[m].paired) {
+				acc.push(out.oldRows[m++]);
 			}
 			str += delFmt(acc);
 			acc = [];
@@ -166,49 +166,49 @@ function makeDiffHashtable(src) {
 	return ret;
 }
 
-function diff(o, n) {
-	// pass 1: make hashtable ns with new rows as keys
-	const ns = makeDiffHashtable(n);
+function diff(oldRows, newRows) {
+	// pass 1: make hashtable newRowPositions with new rows as keys
+	const newRowPositions = makeDiffHashtable(newRows);
 
-	// pass 2: make hashtable os with old rows as keys
-	const os = makeDiffHashtable(o);
+	// pass 2: make hashtable oldRowPositions with old rows as keys
+	const oldRowPositions = makeDiffHashtable(oldRows);
 
 	// pass 3: pair unique new rows and matching unique old rows
 	let i;
-	for (i in ns) {
-		if (ns[i].length === 1 && os[i] && os[i].length === 1) {
-			n[ns[i][0]] = { text: n[ns[i][0]], row: os[i][0], paired: true };
-			o[os[i][0]] = { text: o[os[i][0]], row: ns[i][0], paired: true };
+	for (i in newRowPositions) {
+		if (newRowPositions[i].length === 1 && oldRowPositions[i] && oldRowPositions[i].length === 1) {
+			newRows[newRowPositions[i][0]] = { text: newRows[newRowPositions[i][0]], row: oldRowPositions[i][0], paired: true };
+			oldRows[oldRowPositions[i][0]] = { text: oldRows[oldRowPositions[i][0]], row: newRowPositions[i][0], paired: true };
 		}
 	}
 
 	// pass 4: pair matching rows immediately following paired rows (not necessarily unique)
-	for (i = 0; i < n.length - 1; i++) {
+	for (i = 0; i < newRows.length - 1; i++) {
 		if (
-			n[i].paired &&
-			!n[i + 1].paired &&
-			(n[i].row + 1) < o.length &&
-			!o[n[i].row + 1].paired &&
-			n[i + 1] === o[n[i].row + 1]
+			newRows[i].paired &&
+			!newRows[i + 1].paired &&
+			(newRows[i].row + 1) < oldRows.length &&
+			!oldRows[newRows[i].row + 1].paired &&
+			newRows[i + 1] === oldRows[newRows[i].row + 1]
 		) {
-			n[i + 1] = { text: n[i + 1], row: n[i].row + 1, paired: true };
-			o[n[i].row + 1] = { text: o[n[i].row + 1], row: i + 1, paired: true };
+			newRows[i + 1] = { text: newRows[i + 1], row: newRows[i].row + 1, paired: true };
+			oldRows[newRows[i].row + 1] = { text: oldRows[newRows[i].row + 1], row: i + 1, paired: true };
 		}
 	}
 
 	// pass 5: pair matching rows immediately preceding paired rows (not necessarily unique)
-	for (i = n.length - 1; i > 0; i--) {
+	for (i = newRows.length - 1; i > 0; i--) {
 		if (
-			n[i].paired &&
-			!n[i - 1].paired &&
-			n[i].row > 0 &&
-			!o[n[i].row - 1].paired &&
-			n[i - 1] === o[n[i].row - 1]
+			newRows[i].paired &&
+			!newRows[i - 1].paired &&
+			newRows[i].row > 0 &&
+			!oldRows[newRows[i].row - 1].paired &&
+			newRows[i - 1] === oldRows[newRows[i].row - 1]
 		) {
-			n[i - 1] = { text: n[i - 1], row: n[i].row - 1, paired: true };
-			o[n[i].row - 1] = { text: o[n[i].row - 1], row: i - 1, paired: true };
+			newRows[i - 1] = { text: newRows[i - 1], row: newRows[i].row - 1, paired: true };
+			oldRows[newRows[i].row - 1] = { text: oldRows[newRows[i].row - 1], row: i - 1, paired: true };
 		}
 	}
 
-	return { o: o, n: n };
+	return { oldRows: oldRows, newRows: newRows };
 }

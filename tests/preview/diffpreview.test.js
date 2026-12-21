@@ -28,8 +28,8 @@ describe( 'diffpreview.js', () => {
 
 	test( 'rmBoringLines() only keeps two lines of context around each change', () => {
 		const getLines = ( changes ) => Array.from( { length: 20 }, ( value, i ) => changes[ i ] || 'line ' + i );
-		const { o, n } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
-		const result = popups.rmBoringLines( o, n );
+		const { oldRows, newRows } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
+		const result = popups.rmBoringLines( oldRows, newRows );
 		expect( result.a ).toEqual( [ 'line 3', 'line 4', 'old', 'line 6', 'line 7', 'line 13', 'line 14', 'line 15', 'line 16', 'line 17' ] );
 		expect( result.b ).toEqual( [ 'line 3', 'line 4', 'new', 'line 6', 'line 7', 'line 13', 'line 14', 'added', 'line 16', 'line 17' ] );
 	} );
