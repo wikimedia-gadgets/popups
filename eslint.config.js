@@ -80,8 +80,7 @@ module.exports = defineConfig( [
 			'template-curly-spacing': 'off',
 
 			// Fix someday
-			'comma-dangle': 'off',
-			'jsdoc/check-param-names': 'off'
+			'comma-dangle': 'off'
 		}
 	}
 ] );
