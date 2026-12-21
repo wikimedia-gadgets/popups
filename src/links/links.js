@@ -473,20 +473,20 @@
 		return ret;
 	}
 
-	function changeLinkTargetLink(x) {
+	function changeLinkTargetLink(link) {
 		// newTarget, text, hint, summary, clickButton, minor, title (optional), alsoChangeLabel {
-		if (x.newTarget) {
-			log('changeLinkTargetLink: newTarget=' + x.newTarget);
+		if (link.newTarget) {
+			log('changeLinkTargetLink: newTarget=' + link.newTarget);
 		}
 		// A percent sign by itself is fine, for example in "50% foo".
-		if (/%[0-9A-Fa-f]{2}/.test(x.oldTarget)) {
-			log('This might be an input problem: ' + x.oldTarget);
+		if (/%[0-9A-Fa-f]{2}/.test(link.oldTarget)) {
+			log('This might be an input problem: ' + link.oldTarget);
 		}
 
 		// FIXME: first character of page title as well as namespace should be case insensitive
 		// eg [[:category:X1]] and [[:Category:X1]] are equivalent
 		// this'll break if charAt(0) is nasty
-		const cA = mw.util.escapeRegExp(x.oldTarget);
+		const cA = mw.util.escapeRegExp(link.oldTarget);
 		let chs = cA.charAt(0).toUpperCase();
 		chs = '[' + chs + chs.toLowerCase() + ']';
 		let currentArticleRegexBit = chs + cA.slice(1);
@@ -503,21 +503,21 @@
 
 		// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
 
-		const title = x.title || mw.config.get('wgPageName').split('_').join(' ');
+		const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
 		const lk = titledWikiLink({
 			article: new Title(title),
-			newWin: x.newWin,
+			newWin: link.newWin,
 			action: 'edit',
-			text: x.text,
-			title: x.hint,
+			text: link.text,
+			title: link.hint,
 			className: 'popup_change_title_link',
 		});
 		let cmd = '';
-		if (x.newTarget) {
+		if (link.newTarget) {
 			// escape '&' and other nasties
-			const t = x.newTarget;
-			const s = mw.util.escapeRegExp(x.newTarget);
-			if (x.alsoChangeLabel) {
+			const t = link.newTarget;
+			const s = mw.util.escapeRegExp(link.newTarget);
+			if (link.alsoChangeLabel) {
 				cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + ']]~g;';
 				cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
 				cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
@@ -534,12 +534,12 @@
 		cmd = 'autoedit=' + encodeURIComponent(cmd);
 		cmd +=
 			'&autoclick=' +
-			encodeURIComponent(x.clickButton) +
+			encodeURIComponent(link.clickButton) +
 			'&actoken=' +
 			encodeURIComponent(autoClickToken());
-		cmd += x.minor === undefined || x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
-		cmd += x.watch === undefined || x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
-		cmd += '&autosummary=' + encodeURIComponent(x.summary);
+		cmd += link.minor === undefined || link.minor === null ? '' : '&autominor=' + encodeURIComponent(link.minor);
+		cmd += link.watch === undefined || link.watch === null ? '' : '&autowatch=' + encodeURIComponent(link.watch);
+		cmd += '&autosummary=' + encodeURIComponent(link.summary);
 		cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
 		return appendParamsToLink(lk, cmd);
 	}
