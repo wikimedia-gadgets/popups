@@ -524,6 +524,9 @@ NavlinkTag.prototype.getPrintFunction = function () {
 		case 'editors':
 			this.print = editorListLink;
 			break;
+		case 'pageviews':
+			this.print = pageviewsLink;
+			break;
 		case 'globalsearch':
 			this.print = globalSearchLink;
 			break;

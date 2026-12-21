@@ -30,6 +30,13 @@ describe( 'structures.js', () => {
 		expect( shortMenus.querySelector( '.popup_edit a' ).textContent ).toBe( 'edit' );
 	} );
 
+	// https://phabricator.wikimedia.org/T140708
+	test.each( [ 'menus', 'shortmenus' ] )( 'the actions menu in %s links to the page views', ( structure ) => {
+		const link = topLinks( structure, 'Foo bar' ).querySelector( '.popup_pageviews a' );
+		expect( link.textContent ).toBe( 'page views' );
+		expect( link.href ).toContain( 'https://pageviews.wmcloud.org/?project=en.wikipedia.org&pages=Foo_bar' );
+	} );
+
 	test( 'only shows the user menu for user pages', () => {
 		expect( topLinks( 'shortmenus', 'Example' ).querySelector( '.popup_contribs' ) ).toBeNull();
 		const link = topLinks( 'shortmenus', 'User:Example' ).querySelector( '.popup_contribs a' );
