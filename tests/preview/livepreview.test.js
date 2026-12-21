@@ -29,4 +29,14 @@ describe( 'livepreview.js', () => {
 	test( 'does not convert wikitext inside of nowiki tags', () => {
 		expect( convert( "<nowiki>'''[[Foo]]''' <b></nowiki>" ) ).toBe( "<p>'''[[Foo]]''' &lt;b&gt;" );
 	} );
+
+	test( 'removes images', () => {
+		expect( convert( 'a [[File:A.jpg|thumb|Caption]] b' ) ).toBe( '<p>a  b' );
+		expect( convert( '[[File:A.jpg|thumb|Caption]]\nText' ) ).toBe( '<p>Text' );
+	} );
+
+	test( 'removes images that contain a link without a pipe after it', () => {
+		expect( convert( 'a [[File:A.jpg [[b|c]]]] d' ) ).toBe( '<p>a  d' );
+		expect( convert( '[[File:A.jpg|thumb [[b|c]]]]\nText' ) ).toBe( '<p>Text' );
+	} );
 } );
