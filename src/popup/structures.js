@@ -238,7 +238,7 @@
 
 	pg.structures.menus.popupTopLinks = function (x, shorter) {
 		// FIXME maybe this stuff should be cached
-		const s = [];
+		const parts = [];
 		const dropclass = 'popup_drop';
 		const enddiv = '</div>';
 		let hist = '<<history|shortcut=h>>';
@@ -272,24 +272,24 @@
 		const protectDelete = 'if(admin){' + protect + del + '}';
 
 		if (getValueOf('popupActionsMenu')) {
-			s.push('<<mainlink>>*' + menuTitle(dropclass, 'actions'));
+			parts.push('<<mainlink>>*' + menuTitle(dropclass, 'actions'));
 		} else {
-			s.push('<div class="' + dropclass + '"><<mainlink>>');
+			parts.push('<div class="' + dropclass + '"><<mainlink>>');
 		}
-		s.push('<menu>');
-		s.push(editRow + markPatrolled + newTopic + hist + lastedit + thank);
+		parts.push('<menu>');
+		parts.push(editRow + markPatrolled + newTopic + hist + lastedit + thank);
 		if (!shorter) {
-			s.push(jsHistory);
+			parts.push(jsHistory);
 		}
-		s.push(move + linkshere + related);
+		parts.push(move + linkshere + related);
 		if (!shorter) {
-			s.push(nullPurge + search);
+			parts.push(nullPurge + search);
 		}
 		if (!shorter) {
-			s.push(viewOptions);
+			parts.push(viewOptions);
 		}
-		s.push('<hr />' + watch + protectDelete);
-		s.push(
+		parts.push('<hr />' + watch + protectDelete);
+		parts.push(
 			'<hr />' +
 				'if(talk){<<article|shortcut=a|view article>><<editArticle|edit article>>}' +
 				'else{<<talk|shortcut=t|talk page>><<editTalk|edit talk>>' +
@@ -305,36 +305,36 @@
 			'if(wikimedia){<menurow>}<<contribs|shortcut=c|contributions>>if(wikimedia){</menurow>}' +
 			'if(admin){<menurow><<deletedContribs>></menurow>}';
 
-		s.push('if(user){*' + menuTitle(dropclass, 'user'));
-		s.push('<menu>');
-		s.push('<menurow><<userPage|shortcut=u|user&nbsp;page>>|<<userSpace|space>></menurow>');
-		s.push(
+		parts.push('if(user){*' + menuTitle(dropclass, 'user'));
+		parts.push('<menu>');
+		parts.push('<menurow><<userPage|shortcut=u|user&nbsp;page>>|<<userSpace|space>></menurow>');
+		parts.push(
 			'<<userTalk|shortcut=t|user talk>><<editUserTalk|edit user talk>>' +
 				'<<newUserTalk|shortcut=+|leave comment>>'
 		);
 		if (!shorter) {
-			s.push('if(ipuser){<<arin>>}else{' + email + '}');
+			parts.push('if(ipuser){<<arin>>}else{' + email + '}');
 		} else {
-			s.push('if(ipuser){}else{' + email + '}');
+			parts.push('if(ipuser){}else{' + email + '}');
 		}
-		s.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
-		s.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
-		s.push(
+		parts.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
+		parts.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
+		parts.push(
 			'if(admin){<menurow><<unblock|unblockShort>>|<<block|shortcut=b|block user>></menurow>}'
 		);
-		s.push('<<blocklog|shortcut=B|block log>>');
-		s.push('</menu>' + enddiv + '}');
+		parts.push('<<blocklog|shortcut=B|block log>>');
+		parts.push('</menu>' + enddiv + '}');
 
 		// popups menu starts here
 		if (getValueOf('popupSetupMenu') && !x.navpop.hasPopupMenu /* FIXME: hack */) {
 			x.navpop.hasPopupMenu = true;
-			s.push('*' + menuTitle(dropclass, 'popupsMenu') + '<menu>');
-			s.push('<<togglePreviews|toggle previews>>');
-			s.push('<<purgePopups|reset>>');
-			s.push('<<disablePopups|disable>>');
-			s.push('</menu>' + enddiv);
+			parts.push('*' + menuTitle(dropclass, 'popupsMenu') + '<menu>');
+			parts.push('<<togglePreviews|toggle previews>>');
+			parts.push('<<purgePopups|reset>>');
+			parts.push('<<disablePopups|disable>>');
+			parts.push('</menu>' + enddiv);
 		}
-		return navlinkStringToHTML(s.join(''), x.article, x.params);
+		return navlinkStringToHTML(parts.join(''), x.article, x.params);
 	};
 
 	// Links between a template and its sandbox, testcases and documentation.

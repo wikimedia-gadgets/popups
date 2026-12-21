@@ -137,13 +137,13 @@
 		if (isString(x)) {
 			reStr = prefix + literalizeRegex(x) + suffix;
 		} else if (isRegExp(x)) {
-			let s = x.toString().slice(1);
-			const sp = s.split('/');
-			flags = sp[sp.length - 1];
-			sp[sp.length - 1] = '';
-			s = sp.join('/');
-			s = s.slice(0, s.length - 1);
-			reStr = prefix + s + suffix;
+			let source = x.toString().slice(1);
+			const parts = source.split('/');
+			flags = parts[parts.length - 1];
+			parts[parts.length - 1] = '';
+			source = parts.join('/');
+			source = source.slice(0, source.length - 1);
+			reStr = prefix + source + suffix;
 		} else {
 			log('makeRegexp failed');
 		}

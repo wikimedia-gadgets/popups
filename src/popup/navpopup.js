@@ -390,7 +390,7 @@
 		}
 		this.updateDimensions();
 		const x = this.left;
-		const w = this.width;
+		const width = this.width;
 		const cWidth = document.body.clientWidth;
 
 		//  log('limitHorizontalPosition: x='+x+
@@ -399,7 +399,7 @@
 		//          ', cWidth=' + cWidth);
 
 		if (
-			(x + w) >= cWidth ||
+			(x + width) >= cWidth ||
 			(x > 0 &&
 				this.maxWidth &&
 				this.width < this.maxWidth &&

@@ -55,11 +55,11 @@
 				!fuzzyCursorOffMenus(x, y, navpop.fuzz, navpop.mainDiv);
 
 			// FIXME it'd be prettier to do this internal to the Navpopup objects
-			let t = getValueOf('popupHideDelay');
-			if (t) {
-				t = t * 1000;
+			let hideDelay = getValueOf('popupHideDelay');
+			if (hideDelay) {
+				hideDelay = hideDelay * 1000;
 			}
-			if (!t) {
+			if (!hideDelay) {
 				if (!mouseOverNavpop) {
 					if (navpop.parentAnchor) {
 						restoreTitle(navpop.parentAnchor);
@@ -70,16 +70,16 @@
 				return false;
 			}
 			// we have a hide delay set
-			const d = Date.now();
+			const now = Date.now();
 			if (!navpop.mouseLeavingTime) {
-				navpop.mouseLeavingTime = d;
+				navpop.mouseLeavingTime = now;
 				return false;
 			}
 			if (mouseOverNavpop) {
 				navpop.mouseLeavingTime = null;
 				return false;
 			}
-			if (d - navpop.mouseLeavingTime > t) {
+			if (now - navpop.mouseLeavingTime > hideDelay) {
 				navpop.mouseLeavingTime = null;
 				navpop.banish();
 				return true; /* remove this hook */

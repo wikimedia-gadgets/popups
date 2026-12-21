@@ -149,35 +149,35 @@
 		for (let i = 0; i < splitted.length; ++i) {
 			if (i % 2) {
 				// i odd, so s is a tag
-				const t = new NavlinkTag();
-				const ss = splitted[i].split('|');
-				t.id = ss[0];
-				for (let j = 1; j < ss.length; ++j) {
-					const sss = ss[j].split('=');
-					if (sss.length > 1) {
-						t[sss[0]] = sss[1];
+				const tag = new NavlinkTag();
+				const tagParts = splitted[i].split('|');
+				tag.id = tagParts[0];
+				for (let j = 1; j < tagParts.length; ++j) {
+					const keyValue = tagParts[j].split('=');
+					if (keyValue.length > 1) {
+						tag[keyValue[0]] = keyValue[1];
 					} else {
 						// no assignment (no "="), so treat this as a title (overwriting the last one)
-						t.text = popupString(sss[0]);
+						tag.text = popupString(keyValue[0]);
 					}
 				}
-				t.article = article;
+				tag.article = article;
 				const oldid = params.oldid,
 					rcid = params.rcid,
 					diff = params.diff;
 				if (typeof oldid !== 'undefined' && oldid !== null) {
-					t.oldid = oldid;
+					tag.oldid = oldid;
 				}
 				if (typeof rcid !== 'undefined' && rcid !== null) {
-					t.rcid = rcid;
+					tag.rcid = rcid;
 				}
 				if (typeof diff !== 'undefined' && diff !== null) {
-					t.diff = diff;
+					tag.diff = diff;
 				}
-				if (!t.text && t.id !== 'mainlink') {
-					t.text = popupString(t.id);
+				if (!tag.text && tag.id !== 'mainlink') {
+					tag.text = popupString(tag.id);
 				}
-				ret.push(t);
+				ret.push(tag);
 			} else {
 				// plain HTML
 				ret.push(splitted[i]);
@@ -471,10 +471,10 @@
 				}
 				if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
 					// only show the /subpage part of the title text
-					const s = this.text.split('/');
-					this.text = s[s.length - 1];
-					if (this.text === '' && s.length > 1) {
-						this.text = s[s.length - 2];
+					const titleParts = this.text.split('/');
+					this.text = titleParts[titleParts.length - 1];
+					if (this.text === '' && titleParts.length > 1) {
+						this.text = titleParts[titleParts.length - 2];
 					}
 				}
 				this.print = titledWikiLink;

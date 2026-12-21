@@ -105,12 +105,12 @@
 	}
 
 	function getTimeOffset() {
-		const tz = mw.user.options.get('timecorrection');
+		const timeCorrection = mw.user.options.get('timecorrection');
 
-		if (tz) {
-			if (tz.includes('|')) {
+		if (timeCorrection) {
+			if (timeCorrection.includes('|')) {
 				// New format
-				return parseInt(tz.split('|')[1], 10);
+				return parseInt(timeCorrection.split('|')[1], 10);
 			}
 		}
 		return 0;
@@ -118,15 +118,15 @@
 
 	function getTimeZone() {
 		if (!pg.user.timeZone) {
-			const tz = mw.user.options.get('timecorrection');
+			const timeCorrection = mw.user.options.get('timecorrection');
 			pg.user.timeZone = 'UTC';
 
-			if (tz) {
-				const tzComponents = tz.split('|');
+			if (timeCorrection) {
+				const tzComponents = timeCorrection.split('|');
 				if (tzComponents.length === 3 && tzComponents[0] === 'ZoneInfo') {
 					pg.user.timeZone = tzComponents[2];
 				} else {
-					errlog('Unexpected timezone information: ' + tz);
+					errlog('Unexpected timezone information: ' + timeCorrection);
 				}
 			}
 		}
@@ -141,8 +141,8 @@
 			// IE 11
 			return true;
 		}
-		const tz = mw.user.options.get('timecorrection');
-		if (tz && !tz.includes('ZoneInfo|')) {
+		const timeCorrection = mw.user.options.get('timecorrection');
+		if (timeCorrection && !timeCorrection.includes('ZoneInfo|')) {
 			// System| Default system time, default for users who didn't configure timezone
 			// Offset| Manual defined offset by user
 			return true;
@@ -329,9 +329,9 @@
 					'</a></td>'
 			);
 			let comment = '';
-			const c = h[i].comment || ( typeof h[i].slots !== 'undefined' ? h[i].slots.main.content : null );
-			if (c) {
-				comment = new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
+			const rawComment = h[i].comment || ( typeof h[i].slots !== 'undefined' ? h[i].slots.main.content : null );
+			if (rawComment) {
+				comment = new Previewmaker(rawComment, new Title(curart).toUrl()).editSummaryPreview();
 			} else if (h[i].commenthidden) {
 				comment = popupString('revdel');
 			}
@@ -530,13 +530,13 @@
 				pg.current.link.navpopup
 			) {
 				/* Not entirely safe, but the best we can do */
-				const p = new Previewmaker(
+				const previewmaker = new Previewmaker(
 					content,
 					pg.current.link.navpopup.article,
 					pg.current.link.navpopup
 				);
-				p.makePreview();
-				setPopupHTML(p.html, 'popupSecondPreview', popupid);
+				previewmaker.makePreview();
+				setPopupHTML(previewmaker.html, 'popupSecondPreview', popupid);
 			}
 		}
 	};
@@ -560,10 +560,10 @@
 				ret = ret + '<hr /><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
 			}
 			if (typeof content === 'string') {
-				const p = prepPreviewmaker(content, article, navpop);
-				p.makePreview();
-				if (p.html) {
-					ret += '<hr />' + p.html;
+				const previewmaker = prepPreviewmaker(content, article, navpop);
+				previewmaker.makePreview();
+				if (previewmaker.html) {
+					ret += '<hr />' + previewmaker.html;
 				}
 				if (getValueOf('popupSummaryData')) {
 					const info = getPageInfo(content, download);

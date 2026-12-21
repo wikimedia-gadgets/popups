@@ -194,15 +194,15 @@
 			return false;
 		}
 
-		let el = document.getElementById(anch);
-		while (el && typeof el.nodeName === 'string') {
-			const nt = el.nodeName.toLowerCase();
-			if (nt === 'li') {
-				return el;
-			} else if (nt === 'body') {
+		let element = document.getElementById(anch);
+		while (element && typeof element.nodeName === 'string') {
+			const nodeName = element.nodeName.toLowerCase();
+			if (nodeName === 'li') {
+				return element;
+			} else if (nodeName === 'body') {
 				return false;
-			} else if (el.parentNode) {
-				el = el.parentNode;
+			} else if (element.parentNode) {
+				element = element.parentNode;
 			} else {
 				return false;
 			}
@@ -212,10 +212,10 @@
 
 function footnotePreview(x, navpop) {
     let content = x.innerHTML;
-    const ol = x.closest('ol.mw-subreference-list');
+    const subreferenceList = x.closest('ol.mw-subreference-list');
 
-    if (ol) {
-        const referenceText = ol.parentElement.querySelector(
+    if (subreferenceList) {
+        const referenceText = subreferenceList.parentElement.querySelector(
             ':scope > .reference-text'
         );
 
@@ -299,18 +299,18 @@ function footnotePreview(x, navpop) {
 
 		if (getValueOf('simplePopups')) {
 			if (getValueOf('popupPreviewButton') && !a.simpleNoMore) {
-				const d = document.createElement('div');
-				d.className = 'popupPreviewButtonDiv';
-				const s = document.createElement('span');
-				d.appendChild(s);
-				s.className = 'popupPreviewButton';
-				s['on' + getValueOf('popupPreviewButtonEvent')] = function () {
+				const buttonDiv = document.createElement('div');
+				buttonDiv.className = 'popupPreviewButtonDiv';
+				const button = document.createElement('span');
+				buttonDiv.appendChild(button);
+				button.className = 'popupPreviewButton';
+				button['on' + getValueOf('popupPreviewButtonEvent')] = function () {
 					a.simpleNoMore = true;
-					d.style.display = 'none';
+					buttonDiv.style.display = 'none';
 					nonsimplePopupContent(a, article);
 				};
-				s.innerHTML = popupString('show preview');
-				setPopupHTML(d, 'popupPreview', a.navpopup.idNumber);
+				button.innerHTML = popupString('show preview');
+				setPopupHTML(buttonDiv, 'popupPreview', a.navpopup.idNumber);
 			}
 		}
 
@@ -532,14 +532,14 @@ function footnotePreview(x, navpop) {
 		if (download && typeof download.data === typeof '') {
 			if (art.namespaceId() === pg.nsTemplateId && getValueOf('popupPreviewRawTemplates')) {
 				// FIXME compare/consolidate with diff escaping code for wikitext
-				const h =
+				const html =
 					'<hr /><span style="font-family: monospace;">' +
 					entify(download.data).split('\n').join('<br />\n') +
 					'</span>';
-				setPopupHTML(h, 'popupPreview', navpop.idNumber);
+				setPopupHTML(html, 'popupPreview', navpop.idNumber);
 			} else {
-				const p = prepPreviewmaker(download.data, art, navpop);
-				p.showPreview();
+				const previewmaker = prepPreviewmaker(download.data, art, navpop);
+				previewmaker.showPreview();
 			}
 		}
 	}
@@ -548,8 +548,8 @@ function footnotePreview(x, navpop) {
 		// deal with tricksy anchors
 		const d = anchorize(data, article.anchorString());
 		const urlBase = joinPath([pg.wiki.articlebase, article.urlString()]);
-		const p = new Previewmaker(d, urlBase, navpop);
-		return p;
+		const previewmaker = new Previewmaker(d, urlBase, navpop);
+		return previewmaker;
 	}
 
 	// Try to imitate the way mediawiki generates HTML anchors from section titles

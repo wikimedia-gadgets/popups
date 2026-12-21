@@ -131,8 +131,8 @@
 
 	function zeroFill(s, min) {
 		min = min || 2;
-		const t = s.toString();
-		return repeatString('0', min - t.length) + t;
+		const str = s.toString();
+		return repeatString('0', min - str.length) + str;
 	}
 
 	function map(f, o) {
