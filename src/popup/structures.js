@@ -250,6 +250,7 @@ pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 	const jsHistory = '<<lastContrib|last set of edits>><<sinceMe|changes since mine>>';
 	const linkshere = '<<whatLinksHere|shortcut=l|what links here>>';
 	const related = '<<relatedChanges|shortcut=r|related changes>>';
+	const pageviews = 'if(wikimedia){<<pageviews|page views>>}';
 	const search =
 		'<menurow><<search|shortcut=s>>if(wikimedia){|<<globalsearch|shortcut=g|global>>}' +
 		'|<<google|shortcut=G|web>></menurow>';
@@ -281,7 +282,7 @@ pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 	if (!shorter) {
 		parts.push(jsHistory);
 	}
-	parts.push(move + linkshere + related);
+	parts.push(move + linkshere + related + pageviews);
 	if (!shorter) {
 		parts.push(nullPurge + search);
 	}

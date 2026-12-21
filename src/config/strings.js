@@ -133,6 +133,8 @@ pg.string = {
 	eds: 'eds',
 	editors: 'editors',
 	editorListHint: 'List the users who have edited %s',
+	'page views': 'page views',
+	pageviewsHint: 'Show how many times %s has been viewed',
 	related: 'related',
 	relatedChanges: 'relatedChanges',
 	'related changes': 'related changes',

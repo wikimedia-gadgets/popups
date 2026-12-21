@@ -710,6 +710,37 @@ function googleLink(link) {
 	});
 }
 
+/**
+ * Link to the Pageviews Analysis tool, which shows how many times a page has been viewed.
+ *
+ * @param {Object} link
+ * @return {string|null}
+ */
+function pageviewsLink(link) {
+	if (!saneLinkCheck(link)) {
+		return null;
+	}
+	if (!pg.wiki.wikimedia) {
+		return null;
+	}
+	// The tool doesn't know mobile domains such as en.m.wikipedia.org, so use the desktop domain.
+	const project = pg.wiki.hostname.replace(/(^|[.])m[.]/, '$1');
+	const url =
+		'https://pageviews.wmcloud.org/?project=' +
+		encodeURIComponent(project) +
+		'&pages=' +
+		link.article.urlString() +
+		'&uselang=' +
+		encodeURIComponent(mw.config.get('wgUserLanguage'));
+	return generalLink({
+		url: url,
+		title: tprintf('pageviewsHint', [safeDecodeURI(link.article)]),
+		newWin: link.newWin,
+		text: link.text,
+		noPopup: 1,
+	});
+}
+
 function editorListLink(link) {
 	if (!saneLinkCheck(link)) {
 		return null;

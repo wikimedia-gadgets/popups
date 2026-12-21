@@ -37,6 +37,28 @@ describe( 'links.js', () => {
 		expect( undo.href ).toContain( '&action=edit&undo=456&undoafter=123' );
 	} );
 
+	// https://phabricator.wikimedia.org/T140708
+	test.each( [
+		[ 'en.wikipedia.org', 'en.wikipedia.org' ],
+		[ 'en.m.wikipedia.org', 'en.wikipedia.org' ],
+		[ 'm.wikidata.org', 'wikidata.org' ]
+	] )( 'pageviewsLink() links to the Pageviews Analysis tool on %s', ( hostname, project ) => {
+		const originalHostname = pg.wiki.hostname;
+		pg.wiki.hostname = hostname;
+		const link = parseHTML( popups.pageviewsLink( { article: new Title( 'Foo & bar' ), text: 'page views' } ) );
+		pg.wiki.hostname = originalHostname;
+		expect( link.href ).toBe( `https://pageviews.wmcloud.org/?project=${ project }&pages=Foo_%26_bar&uselang=en` );
+		expect( link.title ).toBe( 'Show how many times Foo & bar has been viewed' );
+		expect( link.textContent ).toBe( 'page views' );
+	} );
+
+	test( 'pageviewsLink() leaves out the link on wikis that are not run by Wikimedia', () => {
+		pg.wiki.wikimedia = false;
+		const link = popups.pageviewsLink( { article: new Title( 'Foo' ), text: 'page views' } );
+		pg.wiki.wikimedia = true;
+		expect( link ).toBeNull();
+	} );
+
 	test( 'specialLink() creates links to special pages', () => {
 		const link = parseHTML( popups.specialLink( { article: new Title( 'Foo bar' ), specialpage: 'Whatlinkshere', text: 'links' } ) );
 		expect( link.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Special:Whatlinkshere&target=Foo_bar' );
