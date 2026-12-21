@@ -108,12 +108,16 @@ function loadDiff(article, oldid, diff, navpop) {
 	});
 }
 
-// Show a message where the diff would be
+/**
+ * Show a message where the diff would be
+ */
 function showDiffMessage(navpop, message) {
 	setPopupHTML('<hr />' + popupString(message), 'popupPreview', navpop.idNumber);
 }
 
-// Point the "send thanks" link at the newer revision of the diff. The URL of the diff doesn't always contain its revision ID. For example, the "most recent edit" link uses diff=cur&oldid=prev.
+/**
+ * Point the "send thanks" link at the newer revision of the diff. The URL of the diff doesn't always contain its revision ID. For example, the "most recent edit" link uses diff=cur&oldid=prev.
+ */
 function updateThankLink(navpop, article) {
 	const thank = navpop.mainDiv.querySelector('.popup_thank');
 	// Some popup structures don't have this link.
@@ -125,8 +129,10 @@ function updateThankLink(navpop, article) {
 	});
 }
 
-// Put a "mark patrolled" link to an element target
-// TODO: Allow patrol a revision, as well as a diff
+/**
+ * Put a "mark patrolled" link to an element target
+ * TODO: Allow patrol a revision, as well as a diff
+ */
 function addReviewLink(navpop, target) {
 	if (!pg.user.canReview) {
 		return;
@@ -177,8 +183,9 @@ function addReviewLink(navpop, target) {
 		});
 }
 
-// Put a "patrol" link to an element target, which marks the newer revision of the diff as patrolled
-// (action=patrol with the revid of the newer revision; the patrol token is fetched once and cached by mw.Api)
+/**
+ * Put a "patrol" link to an element target, which marks the newer revision of the diff as patrolled (action=patrol with the revid of the newer revision; the patrol token is fetched once and cached by mw.Api)
+ */
 function addPatrolLink(navpop, target) {
 	if (!pg.user.canPatrol) {
 		return;

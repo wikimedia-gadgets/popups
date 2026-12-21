@@ -126,7 +126,9 @@ function getPageInfo(data, download) {
 	return pageInfo;
 }
 
-// this could be improved!
+/**
+ * this could be improved!
+ */
 function countLinks(wikiText) {
 	return wikiText.split('[[').length - 1;
 }

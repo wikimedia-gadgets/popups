@@ -86,10 +86,6 @@ Drag.prototype.init = function (o, oRoot) {
 	if (isNaN(parseInt(o.root.style.top, 10))) {
 		o.root.style.top = '0px';
 	}
-
-	o.root.onthisStart = function () {};
-	o.root.onthisEnd = function () {};
-	o.root.onthis = function () {};
 };
 
 /**
@@ -104,10 +100,6 @@ Drag.prototype.start = function (e) {
 	if (this.startCondition && !this.startCondition(e)) {
 		return;
 	}
-	const y = parseInt(o.vmode ? o.root.style.top : o.root.style.bottom, 10);
-	const x = parseInt(o.hmode ? o.root.style.left : o.root.style.right, 10);
-	o.root.onthisStart(x, y);
-
 	o.lastMouseX = e.clientX;
 	o.lastMouseY = e.clientY;
 
@@ -145,8 +137,6 @@ Drag.prototype.drag = function (e) {
 	this.obj.root.style[o.vmode ? 'top' : 'bottom'] = ny + 'px';
 	this.obj.lastMouseX = ex;
 	this.obj.lastMouseY = ey;
-
-	this.obj.root.onthis(nx, ny);
 	return false;
 };
 
