@@ -9,7 +9,6 @@
 // TODO Make these functions return Element objects, not just raw HTML strings.
 
 function titledDiffLink(link) {
-	// article, text, title, from, to) {
 	return titledWikiLink({
 		article: link.article,
 		action: link.to + '&oldid=' + link.from,
@@ -474,7 +473,6 @@ function appendParamsToLink(linkstr, params) {
 }
 
 function changeLinkTargetLink(x) {
-	// newTarget, text, hint, summary, clickButton, minor, title (optional), alsoChangeLabel {
 	if (x.newTarget) {
 		log('changeLinkTargetLink: newTarget=' + x.newTarget);
 	}

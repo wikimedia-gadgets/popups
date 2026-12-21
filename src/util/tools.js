@@ -68,7 +68,9 @@ function entify(str) {
 		.join('&quot;');
 }
 
-// Array filter function
+/**
+ * Array filter function
+ */
 function removeNulls(val) {
 	return val !== null;
 }

@@ -12,7 +12,9 @@ const SPECIAL_PAGE_ALIASES = [
 	{ realname: 'Whatlinkshere', aliases: [ 'WhatLinksHere' ] }
 ];
 
-// Replaces XMLHttpRequest, so that the tests never use the network. Tests can look at FakeXHR.requests and call respond() on them.
+/**
+ * Replaces XMLHttpRequest, so that the tests never use the network. Tests can look at FakeXHR.requests and call respond() on them.
+ */
 class FakeXHR {
 	open( method, url ) {
 		this.method = method;
@@ -42,8 +44,10 @@ class FakeXHR {
 }
 FakeXHR.requests = [];
 
-// Runs the gadget's code without waiting for it to finish setting up.
-// Everything in src/ is inside of one function, so add a line to the end of that function which lets the tests reach what's inside. This only changes the copy that's in memory.
+/**
+ * Runs the gadget's code without waiting for it to finish setting up.
+ * Everything in src/ is inside of one function, so add a line to the end of that function which lets the tests reach what's inside. This only changes the copy that's in memory.
+ */
 function runGadget() {
 	const code = buildPopups();
 	if ( !code.endsWith( CLOSING ) ) {
@@ -66,7 +70,11 @@ function runGadget() {
 	}
 }
 
-// Loads the gadget and waits for it to finish setting up. Returns an object that gives access to every function and variable in src/, for example `const { formatBytes, pg } = await loadPopups();`.
+/**
+ * Loads the gadget and waits for it to finish setting up. Returns an object that gives access to every function and variable in src/, for example `const { formatBytes, pg } = await loadPopups();`.
+ *
+ * @return {Promise<Object>}
+ */
 async function loadPopups() {
 	delete window.pg;
 	FakeXHR.requests = [];
@@ -99,14 +107,24 @@ async function loadPopups() {
 	return popups;
 }
 
-// Turns a string of HTML into its first element.
+/**
+ * Turns a string of HTML into its first element.
+ *
+ * @param {string} html
+ * @return {HTMLElement}
+ */
 function parseHTML( html ) {
 	const div = document.createElement( 'div' );
 	div.innerHTML = html;
 	return div.firstElementChild;
 }
 
-// Creates an edit form like the one on MediaWiki's edit page.
+/**
+ * Creates an edit form like the one on MediaWiki's edit page.
+ *
+ * @param {string} text The text to put in the textbox
+ * @return {HTMLElement}
+ */
 function createEditForm( text ) {
 	const form = parseHTML( '<form><textarea></textarea><input type="text"><input type="checkbox"><input type="checkbox"></form>' );
 	document.body.appendChild( form );
