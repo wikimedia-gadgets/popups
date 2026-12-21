@@ -163,11 +163,11 @@ Insta.convert = function (wiki) {
 	/**
 	 * return the first non matching character position between two strings
 	 */
-	function getMismatchIndex(first, second) {
-		const minLength = Math.min(first.length, second.length);
+	function getMismatchIndex(a, b) {
+		const minLength = Math.min(a.length, b.length);
 		let i;
 		for (i = 0; i < minLength; i++) {
-			if (first.charAt(i) !== second.charAt(i)) {
+			if (a.charAt(i) !== b.charAt(i)) {
 				break;
 			}
 		}
