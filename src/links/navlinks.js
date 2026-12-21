@@ -64,17 +64,17 @@
 		return navlinkStringToHTML(str, article, params);
 	}
 
-	function expandConditionalNavlinkString(s, article, z, recursionCount) {
-		const oldid = z.oldid,
-			rcid = z.rcid,
-			diff = z.diff;
+	function expandConditionalNavlinkString(navlinkString, article, params, recursionCount) {
+		const oldid = params.oldid,
+			rcid = params.rcid,
+			diff = params.diff;
 		// nested conditionals (up to 10 deep) are ok, hopefully! (work from the inside out)
 		if (typeof recursionCount !== typeof 0) {
 			recursionCount = 0;
 		}
 		// (1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
 		const conditionalSplitRegex = /(;?\s*if\s*\(\s*([\w]*)\s*\)\s*\{([^{}]*)\}(\s*else\s*\{([^{}]*?)\}|))/i;
-		const splitted = s.split(conditionalSplitRegex);
+		const splitted = navlinkString.split(conditionalSplitRegex);
 		// $1: whole conditional
 		// $2: test condition
 		// $3: true expansion
@@ -137,18 +137,18 @@
 			ret += splitted[i + numParens];
 		}
 		if (conditionalSplitRegex.test(ret) && recursionCount < 10) {
-			return expandConditionalNavlinkString(ret, article, z, recursionCount + 1);
+			return expandConditionalNavlinkString(ret, article, params, recursionCount + 1);
 		}
 		return ret;
 	}
 
-	function navlinkStringToArray(s, article, params) {
-		s = expandConditionalNavlinkString(s, article, params);
-		const splitted = s.split(/<<(.*?)>>/);
+	function navlinkStringToArray(navlinkString, article, params) {
+		navlinkString = expandConditionalNavlinkString(navlinkString, article, params);
+		const splitted = navlinkString.split(/<<(.*?)>>/);
 		const ret = [];
 		for (let i = 0; i < splitted.length; ++i) {
 			if (i % 2) {
-				// i odd, so s is a tag
+				// i odd, so splitted[i] is a tag
 				const t = new NavlinkTag();
 				const ss = splitted[i].split('|');
 				t.id = ss[0];
@@ -186,8 +186,8 @@
 		return ret;
 	}
 
-	function navlinkSubstituteHTML(s) {
-		return s
+	function navlinkSubstituteHTML(navlinkString) {
+		return navlinkString
 			.split('*')
 			.join(getValueOf('popupNavLinkSeparator'))
 			.split('<menurow>')
@@ -200,8 +200,8 @@
 			.join('</ul>');
 	}
 
-	function navlinkDepth(magic, s) {
-		return s.split('<' + magic + '>').length - s.split('</' + magic + '>').length;
+	function navlinkDepth(magic, navlinkString) {
+		return navlinkString.split('<' + magic + '>').length - navlinkString.split('</' + magic + '>').length;
 	}
 
 	// navlinkString: * becomes the separator
@@ -209,8 +209,8 @@
 	//                                    and visible text 'fubar'
 	//              if(test){...} and if(test){...}else{...} work too (nested ok)
 
-	function navlinkStringToHTML(s, article, params) {
-		const p = navlinkStringToArray(s, article, params);
+	function navlinkStringToHTML(navlinkString, article, params) {
+		const p = navlinkStringToArray(navlinkString, article, params);
 		let html = '';
 		let menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
 		let menurowdepth = 0;
