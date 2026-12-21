@@ -26,6 +26,14 @@ describe( 'diffpreview.js', () => {
 		expect( result ).toEqual( { a: [ '2', '3', 'old', '5' ], b: [ '2', '3', 'new', '5' ] } );
 	} );
 
+	test( 'rmBoringLines() only keeps two lines of context around each change', () => {
+		const getLines = ( changes ) => Array.from( { length: 20 }, ( value, i ) => changes[ i ] || 'line ' + i );
+		const { o, n } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
+		const result = popups.rmBoringLines( o, n );
+		expect( result.a ).toEqual( [ 'line 3', 'line 4', 'old', 'line 6', 'line 7', 'line 13', 'line 14', 'line 15', 'line 16', 'line 17' ] );
+		expect( result.b ).toEqual( [ 'line 3', 'line 4', 'new', 'line 6', 'line 7', 'line 13', 'line 14', 'added', 'line 16', 'line 17' ] );
+	} );
+
 	test( 'downloads both revisions and shows the changes', async () => {
 		FakeXHR.requests = [];
 		pg.api.client.get = jest.fn( () => $.Deferred().resolve( { compare: { fromrevid: 123, torevid: 456 } } ).promise() );

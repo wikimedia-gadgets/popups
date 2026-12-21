@@ -31,6 +31,13 @@ describe( 'htmloutput.js', () => {
 		expect( element.lastElementChild.className ).toBe( 'popupPreview' );
 	} );
 
+	test.each( [ 'original', 'shortmenus' ] )( 'makeEmptySpans() creates each element of the %s layout once', ( structure ) => {
+		const layout = popups.pg.structures[ structure ].popupLayout();
+		const element = parseHTML( '<div>' + popups.makeEmptySpans( layout, { idNumber: 13 } ) + '</div>' );
+		const ids = [ ...element.querySelectorAll( '[id]' ) ].map( ( child ) => child.id );
+		expect( ids ).toEqual( popups.flatten( layout ).map( ( item ) => ( item.name || item ) + '13' ) );
+	} );
+
 	test( 'setPopupHTML() replaces or adds to the content of an element', () => {
 		const element = parseHTML( '<div id="popupPreview8">old</div>' );
 		document.body.appendChild( element );
@@ -50,5 +57,16 @@ describe( 'htmloutput.js', () => {
 		jest.advanceTimersByTime( 600 );
 		expect( element.innerHTML ).toBe( 'text' );
 		jest.useRealTimers();
+	} );
+
+	test( 'setPopupHTML() still adds to the content if the element did not exist at first', () => {
+		jest.useFakeTimers();
+		popups.setPopupHTML( 'new', 'popupPreview', 11, null, true );
+		const element = parseHTML( '<div id="popupPreview11">old </div>' );
+		document.body.appendChild( element );
+		jest.advanceTimersByTime( 600 );
+		jest.useRealTimers();
+		element.remove();
+		expect( element.innerHTML ).toBe( 'old new' );
 	} );
 } );

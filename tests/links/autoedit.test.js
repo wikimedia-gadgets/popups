@@ -17,6 +17,12 @@ describe( 'autoedit.js', () => {
 		expect( popups.parseCmd( 'invalid' ) ).toBe( false );
 	} );
 
+	test( 'parses commands that contain several escaped characters in a row', () => {
+		const commands = popups.parseCmd( 's/\\.\\//x/g;s/b/c/' );
+		expect( commands ).toHaveLength( 2 );
+		expect( popups.execCmds( 'a./b', commands ) ).toBe( 'axc' );
+	} );
+
 	test( 'fills in the edit form using the parameters in the URL', () => {
 		const originalUrl = location.href;
 		const form = createEditForm( 'foo and foo' );

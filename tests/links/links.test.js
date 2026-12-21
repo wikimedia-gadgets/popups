@@ -21,6 +21,14 @@ describe( 'links.js', () => {
 		expect( popups.generalLink( { text: 'no URL' } ) ).toBeNull();
 	} );
 
+	test( 'generalLink() leaves out the onclick and title if there are none', () => {
+		const link = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: null } ) );
+		expect( link.hasAttribute( 'onclick' ) ).toBe( false );
+		expect( link.title ).toBe( '' );
+		const linkWithOnclick = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: 'Hint', onclick: 'return false;' } ) );
+		expect( linkWithOnclick.getAttribute( 'onclick' ) ).toBe( 'return false;' );
+	} );
+
 	test( 'wikiLink() creates links for page actions', () => {
 		const edit = parseHTML( popups.wikiLink( { article: new Title( 'Foo & bar' ), action: 'edit', text: 'edit' } ) );
 		expect( edit.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Foo_%26_bar&action=edit' );
@@ -39,6 +47,42 @@ describe( 'links.js', () => {
 		const link = parseHTML( popups.changeLinkTargetLink( { oldTarget: '50% foo', newTarget: '50% bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' } ) );
 		const command = new URL( link.href ).searchParams.get( 'autoedit' );
 		expect( popups.execCmds( 'See [[50% foo]].', popups.parseCmd( command ) ) ).toBe( 'See [[50% bar|50% foo]].' );
+	} );
+
+	test( 'changeLinkTargetLink() only adds the minor edit and watch parameters if they are set', () => {
+		const options = { oldTarget: 'Foo', newTarget: 'Bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' };
+		const getParams = ( link ) => new URL( parseHTML( link ).href ).searchParams;
+		const withoutValues = getParams( popups.changeLinkTargetLink( options ) );
+		expect( withoutValues.has( 'autominor' ) ).toBe( false );
+		expect( withoutValues.has( 'autowatch' ) ).toBe( false );
+		const withValues = getParams( popups.changeLinkTargetLink( { ...options, minor: true, watch: false } ) );
+		expect( withValues.get( 'autominor' ) ).toBe( 'true' );
+		expect( withValues.get( 'autowatch' ) ).toBe( 'false' );
+	} );
+
+	describe( 'redirLink() with popupFixRedirs', () => {
+		beforeEach( () => {
+			pg.option.popupFixRedirs = true;
+		} );
+
+		afterEach( () => {
+			pg.option.popupFixRedirs = false;
+			delete window.popupStrings;
+		} );
+
+		test( 'shows two links that fix the redirect', () => {
+			const html = parseHTML( '<div>' + popups.redirLink( 'New page', new Title( 'Old page' ) ) + '</div>' );
+			expect( html.textContent ).toBe( 'Redirects to: (Fix target or target & label)' );
+			const [ fixTarget, fixTargetAndLabel ] = html.querySelectorAll( 'a' );
+			expect( fixTarget.title ).toBe( 'Fix this redirect, changing just the link target' );
+			expect( fixTargetAndLabel.title ).toBe( 'Fix this redirect, changing the link target and label' );
+		} );
+
+		test( 'translations can change the order of the links', () => {
+			window.popupStrings = { 'Redirects to: (Fix %s or %s)': 'Weiterleitung: $2 oder $1 korrigieren' };
+			const html = parseHTML( '<div>' + popups.redirLink( 'New page', new Title( 'Old page' ) ) + '</div>' );
+			expect( html.textContent ).toBe( 'Weiterleitung: target & label oder target korrigieren' );
+		} );
 	} );
 
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
