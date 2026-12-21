@@ -20,8 +20,8 @@ function getSharedNameConfigs() {
 			// The file names only come from the src/ folder.
 			// eslint-disable-next-line security/detect-non-literal-fs-filename
 			const code = fs.readFileSync( path.join( src, file ), 'utf8' );
-			// Code that's directly inside of the big function is indented by one tab.
-			const names = [ ...code.matchAll( /^\t(?:class|const|function|let|var) (\w+)/gm ) ].map( ( match ) => match[ 1 ] );
+			// Code that's directly inside of the big function isn't indented in the source files. scripts/build.js indents it.
+			const names = [ ...code.matchAll( /^(?:class|const|function|let|var) (\w+)/gm ) ].map( ( match ) => match[ 1 ] );
 			return { pattern: 'src/' + file.replaceAll( '\\', '/' ), names };
 		} );
 	return files.map( ( { pattern } ) => {
@@ -37,10 +37,6 @@ function getSharedNameConfigs() {
 
 module.exports = defineConfig( [
 	globalIgnores( [
-		// Not valid JavaScript on their own. main.js opens a function that run.js closes, and scripts/build.js joins them.
-		'src/main.js',
-		'src/run.js',
-
 		// Contains secrets, and isn't in git
 		'scripts/credentials.json'
 	] ),
@@ -72,6 +68,7 @@ module.exports = defineConfig( [
 		files: rootDirs.src,
 		extends: [ wikimedia( 'client', 'jquery', 'mediawiki' ) ],
 		languageOptions: {
+			sourceType: 'script',
 			globals: {
 				// Set on window by setupDebugging()
 				errlog: 'readonly',
@@ -98,6 +95,13 @@ module.exports = defineConfig( [
 
 			// The files in src/ share one big function, so they can use each other's classes.
 			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'Downloader', 'Drag', 'Navpopup', 'Title' ] } ],
+			// Only check variables that are inside of functions. The others can be used in other files, because the files in src/ share one big function.
+			'no-unused-vars': [ 'error', { vars: 'local', caughtErrors: 'none' } ],
+			// For the same reason, these functions aren't really global.
+			'no-implicit-globals': 'off',
+
+			// Allow divider comments made only of slashes, such as //////////
+			'spaced-comment': [ 'error', 'always', { exceptions: [ '/' ] } ],
 
 			// Related to MediaWiki's WordPress-style spacing
 			'array-bracket-spacing': 'off',
@@ -108,8 +112,6 @@ module.exports = defineConfig( [
 			// Fix someday
 			'comma-dangle': 'off',
 			'jsdoc/check-param-names': 'off',
-			'no-unused-vars': 'off',
-			'spaced-comment': 'off',
 			'unicorn/prefer-includes': 'off'
 		}
 	},

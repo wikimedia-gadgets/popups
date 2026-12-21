@@ -1,169 +1,169 @@
-	function popupFilterPageSize(data) {
-		return formatBytes(data.length);
+function popupFilterPageSize(data) {
+	return formatBytes(data.length);
+}
+
+function popupFilterCountLinks(data) {
+	const num = countLinks(data);
+	return String(num) + '&nbsp;' + (num !== 1 ? popupString('wikiLinks') : popupString('wikiLink'));
+}
+
+function popupFilterCountImages(data) {
+	const num = countImages(data);
+	return String(num) + '&nbsp;' + (num !== 1 ? popupString('images') : popupString('image'));
+}
+
+function popupFilterCountCategories(data) {
+	const num = countCategories(data);
+	return (
+		String(num) + '&nbsp;' + (num !== 1 ? popupString('categories') : popupString('category'))
+	);
+}
+
+function popupFilterLastModified(data, download) {
+	const lastmod = download.lastModified;
+	const now = new Date();
+	const age = now - lastmod;
+	if (lastmod && getValueOf('popupLastModified')) {
+		return tprintf('%s old', [formatAge(age)]).replace(/ /g, '&nbsp;');
 	}
+	return '';
+}
 
-	function popupFilterCountLinks(data) {
-		const num = countLinks(data);
-		return String(num) + '&nbsp;' + (num !== 1 ? popupString('wikiLinks') : popupString('wikiLink'));
+function popupFilterWikibaseItem(data, download) {
+	return download.wikibaseItem ?
+		simplePrintf('<a href="%s">%s</a>', [
+			download.wikibaseRepo.replace(/\$1/g, download.wikibaseItem),
+			download.wikibaseItem,
+		]) :
+		'';
+}
+
+function formatAge(age) {
+	// coerce into a number
+	let a = 0 + age;
+	const aa = a;
+
+	const seclen = 1000;
+	const minlen = 60 * seclen;
+	const hourlen = 60 * minlen;
+	const daylen = 24 * hourlen;
+	const weeklen = 7 * daylen;
+
+	const numweeks = (a - (a % weeklen)) / weeklen;
+	a = a - numweeks * weeklen;
+	const sweeks = addunit(numweeks, 'week');
+	const numdays = (a - (a % daylen)) / daylen;
+	a = a - numdays * daylen;
+	const sdays = addunit(numdays, 'day');
+	const numhours = (a - (a % hourlen)) / hourlen;
+	a = a - numhours * hourlen;
+	const shours = addunit(numhours, 'hour');
+	const nummins = (a - (a % minlen)) / minlen;
+	a = a - nummins * minlen;
+	const smins = addunit(nummins, 'minute');
+	const numsecs = (a - (a % seclen)) / seclen;
+	a = a - numsecs * seclen;
+	const ssecs = addunit(numsecs, 'second');
+
+	if (aa > 4 * weeklen) {
+		return sweeks;
 	}
-
-	function popupFilterCountImages(data) {
-		const num = countImages(data);
-		return String(num) + '&nbsp;' + (num !== 1 ? popupString('images') : popupString('image'));
+	if (aa > weeklen) {
+		return sweeks + ' ' + sdays;
 	}
-
-	function popupFilterCountCategories(data) {
-		const num = countCategories(data);
-		return (
-			String(num) + '&nbsp;' + (num !== 1 ? popupString('categories') : popupString('category'))
-		);
+	if (aa > daylen) {
+		return sdays + ' ' + shours;
 	}
-
-	function popupFilterLastModified(data, download) {
-		const lastmod = download.lastModified;
-		const now = new Date();
-		const age = now - lastmod;
-		if (lastmod && getValueOf('popupLastModified')) {
-			return tprintf('%s old', [formatAge(age)]).replace(/ /g, '&nbsp;');
-		}
-		return '';
+	if (aa > 6 * hourlen) {
+		return shours;
 	}
-
-	function popupFilterWikibaseItem(data, download) {
-		return download.wikibaseItem ?
-			tprintf('<a href="%s">%s</a>', [
-				download.wikibaseRepo.replace(/\$1/g, download.wikibaseItem),
-				download.wikibaseItem,
-			]) :
-			'';
+	if (aa > hourlen) {
+		return shours + ' ' + smins;
 	}
-
-	function formatAge(age) {
-		// coerce into a number
-		let a = 0 + age;
-		const aa = a;
-
-		const seclen = 1000;
-		const minlen = 60 * seclen;
-		const hourlen = 60 * minlen;
-		const daylen = 24 * hourlen;
-		const weeklen = 7 * daylen;
-
-		const numweeks = (a - (a % weeklen)) / weeklen;
-		a = a - numweeks * weeklen;
-		const sweeks = addunit(numweeks, 'week');
-		const numdays = (a - (a % daylen)) / daylen;
-		a = a - numdays * daylen;
-		const sdays = addunit(numdays, 'day');
-		const numhours = (a - (a % hourlen)) / hourlen;
-		a = a - numhours * hourlen;
-		const shours = addunit(numhours, 'hour');
-		const nummins = (a - (a % minlen)) / minlen;
-		a = a - nummins * minlen;
-		const smins = addunit(nummins, 'minute');
-		const numsecs = (a - (a % seclen)) / seclen;
-		a = a - numsecs * seclen;
-		const ssecs = addunit(numsecs, 'second');
-
-		if (aa > 4 * weeklen) {
-			return sweeks;
-		}
-		if (aa > weeklen) {
-			return sweeks + ' ' + sdays;
-		}
-		if (aa > daylen) {
-			return sdays + ' ' + shours;
-		}
-		if (aa > 6 * hourlen) {
-			return shours;
-		}
-		if (aa > hourlen) {
-			return shours + ' ' + smins;
-		}
-		if (aa > 10 * minlen) {
-			return smins;
-		}
-		if (aa > minlen) {
-			return smins + ' ' + ssecs;
-		}
-		return ssecs;
+	if (aa > 10 * minlen) {
+		return smins;
 	}
-
-	function addunit(num, str) {
-		return String(num) + ' ' + (num !== 1 ? popupString(str + 's') : popupString(str));
+	if (aa > minlen) {
+		return smins + ' ' + ssecs;
 	}
+	return ssecs;
+}
 
-	function runPopupFilters(list, data, download) {
-		const ret = [];
-		for (const item of list) {
-			// Users can also set filters by name, such as 'popupFilterPageSize'.
-			const filter = typeof item === 'string' ? pg.fn[item] : item;
-			if (typeof filter === 'function') {
-				const s = filter(data, download, download.owner.article);
-				if (s) {
-					ret.push(s);
-				}
-			} else if (item) {
-				mw.log.warn('Navigation popups: unknown filter in popupFilters or extraPopupFilters: ' + item);
+function addunit(num, str) {
+	return String(num) + ' ' + (num !== 1 ? popupString(str + 's') : popupString(str));
+}
+
+function runPopupFilters(list, data, download) {
+	const ret = [];
+	for (const item of list) {
+		// Users can also set filters by name, such as 'popupFilterPageSize'.
+		const filter = typeof item === 'string' ? pg.fn[item] : item;
+		if (typeof filter === 'function') {
+			const s = filter(data, download, download.owner.article);
+			if (s) {
+				ret.push(s);
 			}
+		} else if (item) {
+			mw.log.warn('Navigation popups: unknown filter in popupFilters or extraPopupFilters: ' + item);
 		}
-		return ret;
+	}
+	return ret;
+}
+
+function getPageInfo(data, download) {
+	if (!data || data.length === 0) {
+		return popupString('Empty page');
 	}
 
-	function getPageInfo(data, download) {
-		if (!data || data.length === 0) {
-			return popupString('Empty page');
-		}
+	const popupFilters = getValueOf('popupFilters') || [];
+	const extraPopupFilters = getValueOf('extraPopupFilters') || [];
+	const pageInfoArray = runPopupFilters(popupFilters.concat(extraPopupFilters), data, download);
 
-		const popupFilters = getValueOf('popupFilters') || [];
-		const extraPopupFilters = getValueOf('extraPopupFilters') || [];
-		const pageInfoArray = runPopupFilters(popupFilters.concat(extraPopupFilters), data, download);
-
-		let pageInfo = pageInfoArray.join(', ');
-		if (pageInfo !== '') {
-			pageInfo = upcaseFirst(pageInfo);
-		}
-		return pageInfo;
+	let pageInfo = pageInfoArray.join(', ');
+	if (pageInfo !== '') {
+		pageInfo = upcaseFirst(pageInfo);
 	}
+	return pageInfo;
+}
 
-	// this could be improved!
-	function countLinks(wikiText) {
-		return wikiText.split('[[').length - 1;
+// this could be improved!
+function countLinks(wikiText) {
+	return wikiText.split('[[').length - 1;
+}
+
+// if N = # matches, n = # brackets, then
+// String.split(regex) intersperses the N+1 split elements
+// with Nn other elements. So total length is
+// L= N+1 + Nn = N(n+1)+1. So N=(L-1)/(n+1).
+
+function countImages(wikiText) {
+	return (wikiText.split(pg.re.image).length - 1) / (pg.re.imageBracketCount + 1);
+}
+
+function countCategories(wikiText) {
+	return (wikiText.split(pg.re.category).length - 1) / (pg.re.categoryBracketCount + 1);
+}
+
+function popupFilterStubDetect(data, download, article) {
+	const counts = stubCount(data, article);
+	if (counts.real) {
+		return popupString('stub');
 	}
-
-	// if N = # matches, n = # brackets, then
-	// String.split(regex) intersperses the N+1 split elements
-	// with Nn other elements. So total length is
-	// L= N+1 + Nn = N(n+1)+1. So N=(L-1)/(n+1).
-
-	function countImages(wikiText) {
-		return (wikiText.split(pg.re.image).length - 1) / (pg.re.imageBracketCount + 1);
+	if (counts.sect) {
+		return popupString('section stub');
 	}
+	return '';
+}
 
-	function countCategories(wikiText) {
-		return (wikiText.split(pg.re.category).length - 1) / (pg.re.categoryBracketCount + 1);
-	}
-
-	function popupFilterStubDetect(data, download, article) {
-		const counts = stubCount(data, article);
-		if (counts.real) {
-			return popupString('stub');
-		}
-		if (counts.sect) {
-			return popupString('section stub');
-		}
+function popupFilterDisambigDetect(data, download, article) {
+	if (!getValueOf('popupAllDabsStubs') && article.namespace()) {
 		return '';
 	}
+	return isDisambig(data, article) ? popupString('disambig') : '';
+}
 
-	function popupFilterDisambigDetect(data, download, article) {
-		if (!getValueOf('popupAllDabsStubs') && article.namespace()) {
-			return '';
-		}
-		return isDisambig(data, article) ? popupString('disambig') : '';
-	}
-
-	function formatBytes(num) {
-		return num > 949 ?
-			Math.round(num / 100) / 10 + popupString('kB') :
-			num + '&nbsp;' + popupString('bytes');
-	}
+function formatBytes(num) {
+	return num > 949 ?
+		Math.round(num / 100) / 10 + popupString('kB') :
+		num + '&nbsp;' + popupString('bytes');
+}
