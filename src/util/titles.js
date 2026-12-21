@@ -258,7 +258,9 @@ Title.prototype.decodeNasties = function (txt) {
 		return txt; // cannot decode
 	}
 };
-// Decode valid %-encodings, and leave any other percent signs as they are
+/**
+ * Decode valid %-encodings, and leave any other percent signs as they are
+ */
 Title.prototype.decodeEscapes = function (txt) {
 	const split = txt.split(/((?:[%][0-9A-Fa-f]{2})+)/);
 	for (let i = 1; i < split.length; i = i + 2) {
@@ -266,15 +268,15 @@ Title.prototype.decodeEscapes = function (txt) {
 	}
 	return split.join('');
 };
-Title.fromAnchor = function (a) {
-	return new Title().fromAnchor(a);
+Title.fromAnchor = function (anchor) {
+	return new Title().fromAnchor(anchor);
 };
-Title.prototype.fromAnchor = function (a) {
-	if (!a) {
+Title.prototype.fromAnchor = function (anchor) {
+	if (!anchor) {
 		this.value = null;
 		return this;
 	}
-	return this.fromURL(a.href);
+	return this.fromURL(anchor.href);
 };
 Title.fromWikiText = function (txt) {
 	return new Title().fromWikiText(txt);
@@ -337,7 +339,9 @@ Title.prototype.toTalkPage = function () {
 	this.value = null;
 	return null;
 };
-// Return canonical, localized namespace
+/**
+ * Return canonical, localized namespace
+ */
 Title.prototype.namespace = function () {
 	return mw.config.get('wgFormattedNamespaces')[this.namespaceId()];
 };
@@ -567,7 +571,9 @@ function isInMainNamespace(article) {
 	return article.namespaceId() === 0;
 }
 
-// Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+/**
+ * Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+ */
 function splitTemplateTitle(article) {
 	const title = article.toString(true);
 	const match = /^(.+)\/(sandbox|testcases|doc)$/.exec(title);
@@ -577,13 +583,13 @@ function splitTemplateTitle(article) {
 	return match ? { base: match[1], subpage: match[2] } : { base: title, subpage: null };
 }
 
-function anchorContainsImage(a) {
+function anchorContainsImage(anchor) {
 	// iterate over children of anchor a
 	// see if any are images
-	if (a === null) {
+	if (anchor === null) {
 		return false;
 	}
-	const kids = a.childNodes;
+	const kids = anchor.childNodes;
 	for (let i = 0; i < kids.length; ++i) {
 		if (kids[i].nodeName === 'IMG') {
 			return true;
@@ -591,8 +597,8 @@ function anchorContainsImage(a) {
 	}
 	return false;
 }
-function isPopupLink(a) {
-	if (!(a instanceof HTMLAnchorElement)) {
+function isPopupLink(anchor) {
+	if (!(anchor instanceof HTMLAnchorElement)) {
 		return false;
 	}
 	// NB for performance reasons, TOC links generally return true
@@ -601,15 +607,15 @@ function isPopupLink(a) {
 	if (!markNopopupSpanLinks.done) {
 		markNopopupSpanLinks();
 	}
-	if (a.inNopopupSpan) {
+	if (anchor.inNopopupSpan) {
 		return false;
 	}
 
 	// FIXME is this faster inline?
-	if (a.onmousedown || a.getAttribute('nopopup')) {
+	if (anchor.onmousedown || anchor.getAttribute('nopopup')) {
 		return false;
 	}
-	const href = a.href;
+	const href = anchor.href;
 	if (href === document.location.href + '#') {
 		return false;
 	}
