@@ -66,16 +66,16 @@
 				break;
 		}
 		pendingNavpopTask(navpop);
-		const callback = function (d) {
+		const callback = function (download) {
 			log('callback of API functions was hit');
 			if (queryType === 'userinfo') {
 				// We need to do another API request
-				fetchUserGroupNames(d.data).then(() => {
-					showAPIPreview(queryType, htmlGenerator(article, d, navpop), navpop.idNumber, navpop, d);
+				fetchUserGroupNames(download.data).then(() => {
+					showAPIPreview(queryType, htmlGenerator(article, download, navpop), navpop.idNumber, navpop, download);
 				});
 				return;
 			}
-			showAPIPreview(queryType, htmlGenerator(article, d, navpop), navpop.idNumber, navpop, d);
+			showAPIPreview(queryType, htmlGenerator(article, download, navpop), navpop.idNumber, navpop, download);
 		};
 		const go = function () {
 			getPageWithCaching(url, callback, navpop);
@@ -343,10 +343,10 @@
 		return html.join('');
 	}
 
-	function adjustDate(d, offset) {
+	function adjustDate(date, offset) {
 		// offset is in minutes
-		const o = offset * 60 * 1000;
-		return new Date(Number(d) + o);
+		const offsetMs = offset * 60 * 1000;
+		return new Date(Number(date) + offsetMs);
 	}
 
 	/**

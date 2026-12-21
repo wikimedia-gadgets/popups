@@ -15,8 +15,8 @@
 		const url = imageInfoUrl(image, getValueOf('popupImageSizeLarge'));
 
 		pendingNavpopTask(navpop);
-		const callback = function (d) {
-			popupsInsertImage(navpop.idNumber, navpop, d);
+		const callback = function (download) {
+			popupsInsertImage(navpop.idNumber, navpop, download);
 		};
 		const go = function () {
 			getPageWithCaching(url, callback, navpop);

@@ -183,45 +183,45 @@
 	 * @return {string|Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
 	 */
 	function newDownload(url, id, callback, onfailure) {
-		const d = new Downloader(url);
-		if (!d.http) {
+		const download = new Downloader(url);
+		if (!download.http) {
 			return 'ohdear';
 		}
-		d.id = id;
-		d.setTarget();
+		download.id = id;
+		download.setTarget();
 		if (!onfailure) {
 			onfailure = 2;
 		}
 		const f = function () {
-			if (d.getReadyState() === 4) {
+			if (download.getReadyState() === 4) {
 				// A popup can have several downloads with the same ID, so make sure that this is the right one.
-				if (pg.misc.downloadsInProgress[d.id] === d) {
-					delete pg.misc.downloadsInProgress[d.id];
+				if (pg.misc.downloadsInProgress[download.id] === download) {
+					delete pg.misc.downloadsInProgress[download.id];
 				}
 				try {
-					if (d.getStatus() === 200) {
-						d.data = d.getData();
-						d.lastModified = d.getLastModifiedDate();
-						callback(d);
+					if (download.getStatus() === 200) {
+						download.data = download.getData();
+						download.lastModified = download.getLastModifiedDate();
+						callback(download);
 					} else if (typeof onfailure === typeof 1) {
 						// Only retry network and server errors. Errors such as 404 and 429 (too many requests) would just happen again.
-						const canRetry = d.getStatus() === 0 || d.getStatus() >= 500;
-						if (onfailure > 0 && canRetry && !d.aborted) {
+						const canRetry = download.getStatus() === 0 || download.getStatus() >= 500;
+						if (onfailure > 0 && canRetry && !download.aborted) {
 							--onfailure;
 							// Use the same Downloader again, so that it keeps its owner and can still be aborted.
-							d.setTarget();
-							d.start();
+							download.setTarget();
+							download.start();
 						}
 					} else if (typeof onfailure === 'function') {
-						onfailure(d, url, id, callback);
+						onfailure(download, url, id, callback);
 					}
 				} catch (somerr) {
 					/* ignore it */
 				}
 			}
 		};
-		d.setCallback(f);
-		return d;
+		download.setCallback(f);
+		return download;
 	}
 	/**
 	 * Simulates a download from cached data.
@@ -229,17 +229,17 @@
 	 *
 	 * @param {string} url The url.
 	 * @param {number} id The ID.
-	 * @param {Function} callback The callback, which is invoked immediately as <code>callback(d)</code>,
-	 * where <code>d</code> is the new {@link Downloader}.
+	 * @param {Function} callback The callback, which is invoked immediately as <code>callback(download)</code>,
+	 * where <code>download</code> is the new {@link Downloader}.
 	 * @param {string} data The (cached) data.
 	 * @param {Date} lastModified The (cached) last modified date.
 	 */
 	function fakeDownload(url, id, callback, data, lastModified, owner) {
-		const d = newDownload(url, id, callback);
-		d.owner = owner;
-		d.data = data;
-		d.lastModified = lastModified;
-		return callback(d);
+		const download = newDownload(url, id, callback);
+		download.owner = owner;
+		download.data = data;
+		download.lastModified = lastModified;
+		return callback(download);
 	}
 
 	/**
@@ -251,12 +251,12 @@
 	 * @return {string|Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
 	 */
 	function startDownload(url, id, callback) {
-		const d = newDownload(url, id, callback);
-		if (typeof d === typeof '') {
-			return d;
+		const download = newDownload(url, id, callback);
+		if (typeof download === typeof '') {
+			return download;
 		}
-		d.start();
-		return d;
+		download.start();
+		return download;
 	}
 
 	/**
