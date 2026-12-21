@@ -100,6 +100,8 @@ Drag.prototype.start = function (e) {
 	if (this.startCondition && !this.startCondition(e)) {
 		return;
 	}
+	// Stop the browser from starting a text selection (while dragging with shift pressed)
+	e.preventDefault();
 	o.lastMouseX = e.clientX;
 	o.lastMouseY = e.clientY;
 
@@ -112,7 +114,6 @@ Drag.prototype.start = function (e) {
 	document.onmouseup = function (e) {
 		dragObj.end(e);
 	};
-	return false;
 };
 
 /**
@@ -137,7 +138,6 @@ Drag.prototype.drag = function (e) {
 	this.obj.root.style[o.vmode ? 'top' : 'bottom'] = ny + 'px';
 	this.obj.lastMouseX = ex;
 	this.obj.lastMouseY = ey;
-	return false;
 };
 
 /**
