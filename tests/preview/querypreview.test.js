@@ -76,6 +76,23 @@ describe( 'querypreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
+	// https://phabricator.wikimedia.org/T139872
+	test.each( [
+		[ 'an image', { width: 1024, height: 768, size: 1234567 }, '1024 × 768 pixels, 1.2MB' ],
+		[ 'an audio file', { width: 0, height: 0, size: 54321 }, '54.3kB' ]
+	] )( 'shows the resolution and size of %s', ( name, imageinfo, expected ) => {
+		const file = new popups.Title( 'File:Example.png' );
+		const navpopup = { idNumber: 8, parentAnchor: parseHTML( '<a>File:Example.png</a>' ) };
+		const html = popups.APIimagepagePreviewHTML( file, download( { query: { pages: [ { ns: 6, title: 'File:Example.png', imagerepository: 'local', imageinfo: [ imageinfo ] } ] } } ), navpopup );
+		expect( parse( html ).textContent ).toBe( expected );
+	} );
+
+	test( 'requests the size of files', () => {
+		FakeXHR.requests = [];
+		popups.loadAPIPreview( 'imagepagepreview', new popups.Title( 'File:Example.png' ), { idNumber: 9, visible: true, pending: 0 } );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( '&iiprop=size' );
+	} );
+
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {
