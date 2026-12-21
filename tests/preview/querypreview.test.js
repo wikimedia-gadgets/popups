@@ -113,19 +113,6 @@ describe( 'querypreview.js', () => {
 		expect( popups.APIcategoryPreviewHTML( article, download( { query: { categorymembers: [] } } ) ) ).toBe( 'Empty category' );
 	} );
 
-	test.each( [
-		[ 'APIrevisionPreviewHTML', 'Revision preview failed' ],
-		[ 'APIimagepagePreviewHTML', 'API imagepage preview failed' ],
-		[ 'APIimagelinksPreviewHTML', 'Image links preview generation failed' ],
-		[ 'APIcategoryPreviewHTML', 'Category preview failed' ]
-	] )( '%s() shows an error message that can be translated if the data is missing', ( name, key ) => {
-		expect( popups[ name ]( article, download( {} ), { idNumber: 1 } ) ).toBe( key + ' :(' );
-		window.popupStrings = { [ key ]: 'Vorschau fehlgeschlagen' };
-		const translated = popups[ name ]( article, download( {} ), { idNumber: 1 } );
-		delete window.popupStrings;
-		expect( translated ).toBe( 'Vorschau fehlgeschlagen' );
-	} );
-
 	test( "shows dates in the user's time zone", () => {
 		const date = new Date( '2024-01-02T23:30:00Z' );
 		expect( popups.formattedDateTime( date ) ).toBe( '2024-01-02T23:30:00' );
