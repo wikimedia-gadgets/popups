@@ -374,93 +374,6 @@ Insta.convert = function (wiki) {
 		ps('</pre>');
 	}
 
-	function parseBlockImage() {
-		ps(parseImage(sh()));
-	}
-
-	/* eslint-disable no-unused-vars */
-	/**
-	 * TODO: possible bug: This always returns an empty string, so many of its variables are unused. Removing images looks intentional (see the note about image parsing at the top of this file), but the leftover parsing code can throw a TypeError, for example for [[File:A.jpg [[b|c]]]]. This function should probably be inlined: parseBlockImage() would just call sh() to skip the line, and parseInlineImages() would replace the image with an empty string.
-	 */
-	function parseImage(str) {
-		// get what's in between "[[Image:" and "]]"
-		let tag = str.slice(str.indexOf(':') + 1, str.length - 2);
-		let width;
-		let attr = [],
-			filename,
-			caption = '';
-		let thumb = 0,
-			frame = 0,
-			center = 0;
-		let align = '';
-
-		if (tag.match(/\|/)) {
-			// manage nested links
-			let nesting = 0;
-			let lastAttr;
-			for (let i = tag.length - 1; i > 0; i--) {
-				if (tag.charAt(i) === '|' && !nesting) {
-					lastAttr = tag.slice(i + 1);
-					tag = tag.slice(0, i);
-					break;
-				} else {
-					switch (tag.slice(i - 1, i + 1)) {
-						case ']]':
-							nesting++;
-							i--;
-							break;
-						case '[[':
-							nesting--;
-							i--;
-					}
-				}
-			}
-
-			attr = tag.split(/\s*\|\s*/);
-			attr.push(lastAttr);
-			filename = attr.shift();
-
-			let wMatch;
-
-			for (; attr.length; attr.shift()) {
-				wMatch = attr[0].match(/^(\d*)(?:[px]*\d*)?px$/);
-				if (wMatch) {
-					width = wMatch[1];
-				} else {
-					switch (attr[0]) {
-						case 'thumb':
-						case 'thumbnail':
-							thumb = true;
-							frame = true;
-							break;
-						case 'frame':
-							frame = true;
-							break;
-						case 'none':
-						case 'right':
-						case 'left':
-							center = false;
-							align = attr[0];
-							break;
-						case 'center':
-							center = true;
-							align = 'none';
-							break;
-						default:
-							if (attr.length === 1) {
-								caption = attr[0];
-							}
-					}
-				}
-			}
-		} else {
-			filename = tag;
-		}
-
-		return '';
-	}
-	/* eslint-enable no-unused-vars */
-
 	function parseInlineNowiki(str) {
 		let start,
 			lastend = 0;
@@ -526,7 +439,8 @@ Insta.convert = function (wiki) {
 							nestlev--;
 						} else {
 							wiki = str.slice(start, close + 2);
-							html = parseImage(wiki);
+							// Images are removed
+							html = '';
 							str = str.replace(wiki, html);
 							substart = start + html.length;
 							loop = false;
@@ -732,7 +646,8 @@ Insta.convert = function (wiki) {
 			endl('<hr />');
 		} else if (compareLineStringOrReg(Insta.BLOCK_IMAGE)) {
 			p = 0;
-			parseBlockImage();
+			// Images are removed, so skip the line.
+			sh();
 		} else {
 			// handle paragraphs
 			if (compareLineString('')) {
