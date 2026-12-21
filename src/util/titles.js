@@ -160,11 +160,11 @@
 			.split('%')
 			.join('.');
 	};
-	Title.fromURL = function (h) {
-		return new Title().fromURL(h);
+	Title.fromURL = function (url) {
+		return new Title().fromURL(url);
 	};
-	Title.prototype.fromURL = function (h) {
-		if (typeof h !== 'string') {
+	Title.prototype.fromURL = function (url) {
+		if (typeof url !== 'string') {
 			this.value = null;
 			return this;
 		}
@@ -178,12 +178,12 @@
 		// the query is treated as bona-fide utf8, but the first bit of the url is pissed around with
 
 		// we fix up & for all browsers, just in case.
-		const splitted = h.split('?');
+		const splitted = url.split('?');
 		splitted[0] = splitted[0].split('&').join('%26');
 
-		h = splitted.join('?');
+		url = splitted.join('?');
 
-		const contribs = pg.re.contribs.exec(h);
+		const contribs = pg.re.contribs.exec(url);
 		if (contribs) {
 			if (contribs[1] === 'title=') {
 				contribs[3] = contribs[3].split('+').join(' ');
@@ -197,7 +197,7 @@
 			return this;
 		}
 
-		const email = pg.re.email.exec(h);
+		const email = pg.re.email.exec(url);
 		if (email) {
 			this.setUtf(
 				this.decodeNasties(
@@ -209,14 +209,14 @@
 			return this;
 		}
 
-		const backlinks = pg.re.backlinks.exec(h);
+		const backlinks = pg.re.backlinks.exec(url);
 		if (backlinks) {
 			this.setUtf(this.decodeNasties(new Title(backlinks[3])));
 			return this;
 		}
 
 		// A dummy title object for a Special:Diff link.
-		const specialdiff = pg.re.specialdiff.exec(h);
+		const specialdiff = pg.re.specialdiff.exec(url);
 		if (specialdiff) {
 			this.setUtf(
 				this.decodeNasties(
@@ -229,11 +229,11 @@
 		// no more special cases to check --
 		// hopefully it's not a disguised user-related or specially treated special page
 		// Includes references
-		const m = pg.re.main.exec(h);
+		const m = pg.re.main.exec(url);
 		if (m === null) {
 			this.value = null;
 		} else {
-			const fromBotInterface = /[?](.+[&])?title=/.test(h);
+			const fromBotInterface = /[?](.+[&])?title=/.test(url);
 			if (fromBotInterface) {
 				m[2] = m[2].split('+').join('_');
 			}
@@ -609,22 +609,22 @@
 		if (a.onmousedown || a.getAttribute('nopopup')) {
 			return false;
 		}
-		const h = a.href;
-		if (h === document.location.href + '#') {
+		const href = a.href;
+		if (href === document.location.href + '#') {
 			return false;
 		}
-		if (!pg.re.basenames.test(h)) {
+		if (!pg.re.basenames.test(href)) {
 			return false;
 		}
-		if (!pg.re.urlNoPopup.test(h)) {
+		if (!pg.re.urlNoPopup.test(href)) {
 			return true;
 		}
 		return (
-			(pg.re.email.test(h) ||
-				pg.re.contribs.test(h) ||
-				pg.re.backlinks.test(h) ||
-				pg.re.specialdiff.test(h)) &&
-			!h.includes('&limit=')
+			(pg.re.email.test(href) ||
+				pg.re.contribs.test(href) ||
+				pg.re.backlinks.test(href) ||
+				pg.re.specialdiff.test(href)) &&
+			!href.includes('&limit=')
 		);
 	}
 
