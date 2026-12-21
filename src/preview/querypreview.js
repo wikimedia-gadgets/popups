@@ -364,11 +364,11 @@ function formattedDateTime(date) {
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
+		const localDate = convertTimeZone(date, getTimeZone());
 		return (
-			map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-') +
+			map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-') +
 			'T' +
-			map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':')
+			map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':')
 		);
 	}
 
@@ -381,13 +381,13 @@ function formattedDate(date) {
 	// fallback for IE11 and unknown timezones
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-		const d2 = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [d2.getUTCFullYear(), d2.getUTCMonth() + 1, d2.getUTCDate()]).join('-');
+		const localDate = adjustDate(date, getTimeOffset());
+		return map(zeroFill, [localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate()]).join('-');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-');
+		const localDate = convertTimeZone(date, getTimeZone());
+		return map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-');
 	}
 
 	const options = getValueOf('popupDateFormatterOptions');
@@ -399,13 +399,13 @@ function formattedTime(date) {
 	// fallback for IE11 and unknown timezones
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-		const d2 = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [d2.getUTCHours(), d2.getUTCMinutes(), d2.getUTCSeconds()]).join(':');
+		const localDate = adjustDate(date, getTimeOffset());
+		return map(zeroFill, [localDate.getUTCHours(), localDate.getUTCMinutes(), localDate.getUTCSeconds()]).join(':');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
+		const localDate = convertTimeZone(date, getTimeZone());
+		return map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':');
 	}
 
 	const options = getValueOf('popupTimeFormatterOptions');

@@ -262,104 +262,104 @@ function doneDiff(download) {
 	}
 }
 
-function rmBoringLines(a, b, context) {
+function rmBoringLines(oldRows, newRows, context) {
 	if (typeof context === 'undefined') {
 		context = 2;
 	}
 	// this is fairly slow... i think it's quicker than doing a word-based diff from the off, though
-	const aa = [],
-		aaa = [];
-	const bb = [],
-		bbb = [];
+	const oldScores = [],
+		keptOldLines = [];
+	const newScores = [],
+		keptNewLines = [];
 	let i, j;
 
-	// first, gather all disconnected nodes in a and all crossing nodes in a and b
-	for (i = 0; i < a.length; ++i) {
-		if (!a[i].paired) {
-			aa[i] = 1;
-		} else if (countCrossings(b, a, i, true)) {
-			aa[i] = 1;
-			bb[a[i].row] = 1;
+	// first, gather all disconnected nodes in oldRows and all crossing nodes in oldRows and newRows
+	for (i = 0; i < oldRows.length; ++i) {
+		if (!oldRows[i].paired) {
+			oldScores[i] = 1;
+		} else if (countCrossings(newRows, oldRows, i, true)) {
+			oldScores[i] = 1;
+			newScores[oldRows[i].row] = 1;
 		}
 	}
 
-	// pick up remaining disconnected nodes in b
-	for (i = 0; i < b.length; ++i) {
-		if (bb[i] === 1) {
+	// pick up remaining disconnected nodes in newRows
+	for (i = 0; i < newRows.length; ++i) {
+		if (newScores[i] === 1) {
 			continue;
 		}
-		if (!b[i].paired) {
-			bb[i] = 1;
+		if (!newRows[i].paired) {
+			newScores[i] = 1;
 		}
 	}
 
 	// another pass to gather context: we want the neighbours of included nodes which are not
 	// yet included we have to add in partners of these nodes, but we don't want to add context
 	// for *those* nodes in the next pass
-	for (i = 0; i < b.length; ++i) {
-		if (bb[i] === 1) {
-			for (j = Math.max(0, i - context); j < Math.min(b.length, i + context + 1); ++j) {
-				if (!bb[j]) {
+	for (i = 0; i < newRows.length; ++i) {
+		if (newScores[i] === 1) {
+			for (j = Math.max(0, i - context); j < Math.min(newRows.length, i + context + 1); ++j) {
+				if (!newScores[j]) {
 					// Use 0.5 instead of 1, so that context lines don't get their own context.
-					bb[j] = 0.5;
-					aa[b[j].row] = 0.5;
+					newScores[j] = 0.5;
+					oldScores[newRows[j].row] = 0.5;
 				}
 			}
 		}
 	}
 
-	for (i = 0; i < a.length; ++i) {
-		if (aa[i] === 1) {
-			for (j = Math.max(0, i - context); j < Math.min(a.length, i + context + 1); ++j) {
-				if (!aa[j]) {
-					aa[j] = 0.5;
-					bb[a[j].row] = 0.5;
+	for (i = 0; i < oldRows.length; ++i) {
+		if (oldScores[i] === 1) {
+			for (j = Math.max(0, i - context); j < Math.min(oldRows.length, i + context + 1); ++j) {
+				if (!oldScores[j]) {
+					oldScores[j] = 0.5;
+					newScores[oldRows[j].row] = 0.5;
 				}
 			}
 		}
 	}
 
-	for (i = 0; i < bb.length; ++i) {
-		if (bb[i] > 0) {
+	for (i = 0; i < newScores.length; ++i) {
+		if (newScores[i] > 0) {
 			// it's a row we need
-			if (b[i].paired) {
-				// in both versions; its partner should be in aa
-				bbb.push(b[i].text);
+			if (newRows[i].paired) {
+				// in both versions; its partner should be in oldScores
+				keptNewLines.push(newRows[i].text);
 			} else {
-				bbb.push(b[i]);
+				keptNewLines.push(newRows[i]);
 			}
 		}
 	}
-	for (i = 0; i < aa.length; ++i) {
-		if (aa[i] > 0) {
+	for (i = 0; i < oldScores.length; ++i) {
+		if (oldScores[i] > 0) {
 			// it's a row we need
-			if (a[i].paired) {
-				// in both versions; its partner should be in bb
-				aaa.push(a[i].text);
+			if (oldRows[i].paired) {
+				// in both versions; its partner should be in newScores
+				keptOldLines.push(oldRows[i].text);
 			} else {
-				aaa.push(a[i]);
+				keptOldLines.push(oldRows[i]);
 			}
 		}
 	}
 
-	return { a: aaa, b: bbb };
+	return { oldLines: keptOldLines, newLines: keptNewLines };
 }
 
-function stripOuterCommonLines(a, b, context) {
-	let i = 0;
-	while (i < a.length && i < b.length && a[i] === b[i]) {
-		++i;
+function stripOuterCommonLines(oldLines, newLines, context) {
+	let start = 0;
+	while (start < oldLines.length && start < newLines.length && oldLines[start] === newLines[start]) {
+		++start;
 	}
-	let j = a.length - 1;
-	let k = b.length - 1;
-	while (j >= 0 && k >= 0 && a[j] === b[k]) {
-		--j;
-		--k;
+	let oldEnd = oldLines.length - 1;
+	let newEnd = newLines.length - 1;
+	while (oldEnd >= 0 && newEnd >= 0 && oldLines[oldEnd] === newLines[newEnd]) {
+		--oldEnd;
+		--newEnd;
 	}
 
 	return {
-		a: a.slice(Math.max(0, i - 1 - context), Math.min(a.length + 1, j + context + 1)),
-		b: b.slice(Math.max(0, i - 1 - context), Math.min(b.length + 1, k + context + 1)),
+		oldLines: oldLines.slice(Math.max(0, start - 1 - context), Math.min(oldLines.length + 1, oldEnd + context + 1)),
+		newLines: newLines.slice(Math.max(0, start - 1 - context), Math.min(newLines.length + 1, newEnd + context + 1)),
 	};
 }
 
@@ -370,8 +370,8 @@ function insertDiff(navpop) {
 	let oldlines = navpop.diffData.oldRev.revision.slots.main.content.split('\n');
 	let newlines = navpop.diffData.newRev.revision.slots.main.content.split('\n');
 	let inner = stripOuterCommonLines(oldlines, newlines, getValueOf('popupDiffContextLines'));
-	oldlines = inner.a;
-	newlines = inner.b;
+	oldlines = inner.oldLines;
+	newlines = inner.newLines;
 	let truncated = false;
 	getValueOf('popupDiffMaxLines');
 	if (
@@ -385,14 +385,12 @@ function insertDiff(navpop) {
 			newlines.slice(0, pg.option.popupDiffMaxLines),
 			pg.option.popupDiffContextLines
 		);
-		oldlines = inner.a;
-		newlines = inner.b;
+		oldlines = inner.oldLines;
+		newlines = inner.newLines;
 	}
 
 	const lineDiff = diff(oldlines, newlines);
-	const lines2 = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
-	const oldlines2 = lines2.a;
-	const newlines2 = lines2.b;
+	const shownLines = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
 
 	let html = '<hr />';
 	if (getValueOf('popupDiffDates')) {
@@ -400,7 +398,7 @@ function insertDiff(navpop) {
 		html += '<hr />';
 	}
 	html += shortenDiffString(
-		diffString(oldlines2.join('\n'), newlines2.join('\n')),
+		diffString(shownLines.oldLines.join('\n'), shownLines.newLines.join('\n')),
 		getValueOf('popupDiffContextCharacters')
 	).join('<hr />');
 	setPopupTipsAndHTML(
