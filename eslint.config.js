@@ -18,7 +18,11 @@ module.exports = defineConfig( [
 	// scripts, tests, jest.config.js, etc.
 	{
 		ignores: rootDirs.src,
-		extends: [ wikimedia( 'server' ) ]
+		extends: [ wikimedia( 'server' ) ],
+		rules: {
+			// Off because we don't like it
+			'max-len': 'off'
+		}
 	},
 	{
 		files: rootDirs.tests,
@@ -49,20 +53,22 @@ module.exports = defineConfig( [
 			reportUnusedDisableDirectives: 'off'
 		},
 		rules: {
-			// Off in Twinkle because we don't like these
+			// Off because we don't like these
 			indent: 'off',
 			'jsdoc/require-param': 'off',
 			'jsdoc/require-returns': 'off',
+			'max-len': 'off',
 			'no-alert': 'off',
+			'no-implicit-globals': 'off',
 			'no-jquery/no-global-selector': 'off',
 			'no-shadow': 'off',
+			'no-undef': 'off',
 
 			// The files in src/ share one big function, so they can use each other's classes.
 			'jsdoc/no-undefined-types': [ 'error', { definedTypes: [ 'Downloader', 'Drag', 'Navpopup', 'Title' ] } ],
+
 			// Only check variables that are inside of functions. The others can be used in other files, because the files in src/ share one big function.
 			'no-unused-vars': [ 'error', { vars: 'local', caughtErrors: 'none' } ],
-			// For the same reason, these functions aren't really global.
-			'no-implicit-globals': 'off',
 
 			// Allow divider comments made only of slashes, such as //////////
 			'spaced-comment': [ 'error', 'always', { exceptions: [ '/' ] } ],
@@ -74,17 +80,7 @@ module.exports = defineConfig( [
 			'template-curly-spacing': 'off',
 
 			// Fix someday
-			'comma-dangle': 'off',
-			'jsdoc/check-param-names': 'off',
-			'no-undef': 'off',
-			'unicorn/prefer-includes': 'off'
-		}
-	},
-
-	// Rules we don't want anywhere
-	{
-		rules: {
-			'max-len': 'off' // "don't like" in Twinkle
+			'comma-dangle': 'off'
 		}
 	}
 ] );

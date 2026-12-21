@@ -28,8 +28,8 @@ describe( 'diffpreview.js', () => {
 
 	test( 'rmBoringLines() only keeps two lines of context around each change', () => {
 		const getLines = ( changes ) => Array.from( { length: 20 }, ( value, i ) => changes[ i ] || 'line ' + i );
-		const { o, n } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
-		const result = popups.rmBoringLines( o, n );
+		const { oldRows, newRows } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
+		const result = popups.rmBoringLines( oldRows, newRows );
 		expect( result.a ).toEqual( [ 'line 3', 'line 4', 'old', 'line 6', 'line 7', 'line 13', 'line 14', 'line 15', 'line 16', 'line 17' ] );
 		expect( result.b ).toEqual( [ 'line 3', 'line 4', 'new', 'line 6', 'line 7', 'line 13', 'line 14', 'added', 'line 16', 'line 17' ] );
 	} );
@@ -52,6 +52,70 @@ describe( 'diffpreview.js', () => {
 		expect( preview.querySelector( 'del' ).textContent ).toBe( 'two' );
 		expect( preview.querySelector( 'ins' ).textContent ).toBe( '2' );
 		expect( preview.querySelectorAll( '.popup_diff_dates tr' ) ).toHaveLength( 2 );
+		expect( navpopup.pending ).toBe( 0 );
+	} );
+
+	describe( 'problems with the revisions', () => {
+		const loadDiff = async ( response ) => {
+			FakeXHR.requests = [];
+			pg.user.canPatrol = true;
+			pg.user.canReview = true;
+			pg.api.client.get = jest.fn( () => response.promise() );
+			const navpopup = new popups.Navpopup();
+			navpopup.idNumber = 1;
+			navpopup.mainDiv.innerHTML = '<span class="popup_thank"></span>';
+			navpopup.unhide();
+			popups.loadDiff( new popups.Title( 'Foo' ), '123', 'prev', navpopup );
+			await new Promise( ( resolve ) => {
+				setTimeout( resolve, 20 );
+			} );
+			return navpopup;
+		};
+
+		afterEach( () => {
+			pg.user.canPatrol = false;
+			pg.user.canReview = false;
+		} );
+
+		test.each( [
+			[ 'This is the first revision', { torevid: 456 }, true ],
+			[ 'There is no newer revision', { fromrevid: 123 }, false ],
+			[ 'The revisions are the same', { fromrevid: 456, torevid: 456 }, true ]
+		] )( 'shows "%s" and does not download the revisions', async ( message, compare, hasThankLink ) => {
+			const navpopup = await loadDiff( $.Deferred().resolve( { compare } ) );
+			expect( document.getElementById( 'popupPreview1' ).textContent ).toBe( message );
+			expect( FakeXHR.requests ).toHaveLength( 0 );
+			// Only the compare request, and not the one for the review link
+			expect( pg.api.client.get ).toHaveBeenCalledTimes( 1 );
+			const thankLinks = [ ...navpopup.mainDiv.querySelectorAll( '.popup_thank a' ) ].map( ( a ) => a.href );
+			expect( thankLinks ).toEqual( hasThankLink ? [ 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/456' ] : [] );
+		} );
+
+		test( 'shows a patrol link for the first revision', async () => {
+			await loadDiff( $.Deferred().resolve( { compare: { torevid: 456 } } ) );
+			expect( document.getElementById( 'popupMiscTools1' ).textContent ).toBe( popups.popupString( 'patrol' ) );
+		} );
+
+		test.each( [
+			[ 'missingcontent', 'The text of a revision is hidden or missing' ],
+			[ 'nosuchrevid', 'A revision does not exist or was deleted' ],
+			[ 'missingtitle', 'Could not get diff' ],
+			[ 'http', 'Could not get diff' ]
+		] )( 'shows an error message if the API returns the error %s', async ( code, message ) => {
+			await loadDiff( $.Deferred().reject( code, {} ) );
+			expect( document.getElementById( 'popupPreview1' ).textContent ).toBe( message );
+			expect( FakeXHR.requests ).toHaveLength( 0 );
+		} );
+	} );
+
+	test.each( [
+		[ 'a revision is missing', { pages: [ { revisions: [ revision( 123, 'one' ) ] } ] } ],
+		[ 'the text of a revision is hidden', { pages: [ { revisions: [ revision( 123, 'one' ), revision( 456, undefined ) ] } ] } ],
+		[ 'there are no pages', { badrevids: {} } ]
+	] )( 'shows an error message if the download is unusable because %s', ( name, query ) => {
+		const navpopup = { idNumber: 1, pending: 1, diffData: { oldRev: { revid: 123 }, newRev: { revid: 456 } } };
+		popups.doneDiff( { data: JSON.stringify( { query } ), owner: navpopup } );
+		expect( document.getElementById( 'popupPreview1' ).textContent ).toBe( 'Could not get diff' );
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 

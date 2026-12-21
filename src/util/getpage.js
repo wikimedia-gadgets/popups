@@ -16,9 +16,9 @@
 function getPageWithCaching(url, onComplete, owner) {
 	log('getPageWithCaching, url=' + url);
 	const i = findInPageCache(url);
-	let d;
+	let download;
 	if (i > -1) {
-		d = fakeDownload(
+		download = fakeDownload(
 			url,
 			owner.idNumber,
 			onComplete,
@@ -27,20 +27,20 @@ function getPageWithCaching(url, onComplete, owner) {
 			owner
 		);
 	} else {
-		d = getPage(url, onComplete, owner);
-		if (d && owner && owner.addDownload) {
-			owner.addDownload(d);
-			d.owner = owner;
+		download = getPage(url, onComplete, owner);
+		if (download && owner && owner.addDownload) {
+			owner.addDownload(download);
+			download.owner = owner;
 		}
 	}
 }
 
 function getPage(url, onComplete, owner) {
 	log('getPage');
-	const callback = function (d) {
-		if (!d.aborted) {
-			addPageToCache(d);
-			onComplete(d);
+	const callback = function (download) {
+		if (!download.aborted) {
+			addPageToCache(download);
+			onComplete(download);
 		}
 	};
 	return startDownload(url, owner.idNumber, callback);

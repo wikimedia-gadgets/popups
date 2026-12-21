@@ -37,13 +37,13 @@ function doSelectionPopup() {
 	if (close > 0 && sel.slice(close + 2).includes('[[')) {
 		return;
 	}
-	const a = document.createElement('a');
-	a.href = pg.wiki.titlebase + article.urlString();
-	showPopupForLink(a);
-	if (a.navpopup) {
-		a.navpopup.addHook(
+	const anchor = document.createElement('a');
+	anchor.href = pg.wiki.titlebase + article.urlString();
+	showPopupForLink(anchor);
+	if (anchor.navpopup) {
+		anchor.navpopup.addHook(
 			() => {
-				runStopPopupTimer(a.navpopup);
+				runStopPopupTimer(anchor.navpopup);
 			},
 			'unhide',
 			'after'
