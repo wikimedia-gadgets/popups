@@ -34,13 +34,17 @@ function parseCmd(str) {
  * Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
  */
 function unEscape(str, sep) {
-	return str
-		.split('\\\\')
-		.join('\\')
-		.split('\\' + sep)
-		.join(sep)
-		.split('\\n')
-		.join('\n');
+	// Do this in one pass, so that an escaped backslash followed by "n" or the separator stays a backslash.
+	return str.replace(/\\([\s\S])/g, (match, char) => {
+		if (char === 'n') {
+			return '\n';
+		}
+		if (char === '\\' || char === sep) {
+			return char;
+		}
+		// Keep other escapes, such as "\[" in regular expressions.
+		return match;
+	});
 }
 
 function parseSubstitute(str) {
@@ -135,10 +139,11 @@ function autoEdit() {
 		if (mw.util.getParamValue('autoimpl') !== popupString('autoedit_version')) {
 			return false;
 		}
-		if (
-			mw.util.getParamValue('autowatchlist') &&
-			mw.util.getParamValue('actoken') === autoClickToken()
-		) {
+		// Only do what a link that popups made in this browser session asks for. Otherwise any website could link to an edit page that already has changes and an edit summary in it.
+		if (mw.util.getParamValue('actoken') !== autoClickToken()) {
+			return false;
+		}
+		if (mw.util.getParamValue('autowatchlist')) {
 			pg.fn.modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
 		}
 		if (!document.editform) {
