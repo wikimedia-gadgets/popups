@@ -21,12 +21,14 @@ describe( 'links.js', () => {
 		expect( popups.generalLink( { text: 'no URL' } ) ).toBeNull();
 	} );
 
-	test( 'generalLink() leaves out the onclick and title if there are none', () => {
+	test( 'generalLink() leaves out the click action and title if there are none', () => {
 		const link = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: null } ) );
-		expect( link.hasAttribute( 'onclick' ) ).toBe( false );
+		expect( link.hasAttribute( 'data-popups-action' ) ).toBe( false );
 		expect( link.title ).toBe( '' );
-		const linkWithOnclick = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: 'Hint', onclick: 'return false;' } ) );
-		expect( linkWithOnclick.getAttribute( 'onclick' ) ).toBe( 'return false;' );
+		const linkWithAction = parseHTML( popups.generalLink( { url: '#', text: 'A', title: 'Hint', clickAction: { name: 'purgePopups', args: [ "it's" ] } } ) );
+		expect( linkWithAction.hasAttribute( 'onclick' ) ).toBe( false );
+		expect( linkWithAction.dataset.popupsAction ).toBe( 'purgePopups' );
+		expect( JSON.parse( linkWithAction.dataset.popupsArgs ) ).toEqual( [ "it's" ] );
 	} );
 
 	test( 'wikiLink() creates links for page actions', () => {
@@ -97,6 +99,85 @@ describe( 'links.js', () => {
 		expect( info.edits ).toHaveLength( 4 );
 		expect( info.firstNewEditor ).toMatchObject( { index: 2, oldid: 2 } );
 		expect( info.myLastEdit ).toMatchObject( { index: 3, oldid: 1 } );
+	} );
+
+	describe( 'links that run a function in popups', () => {
+		let navpopup;
+
+		beforeEach( () => {
+			navpopup = new popups.Navpopup();
+			navpopup.createMainDiv();
+		} );
+
+		afterEach( () => {
+			navpopup.mainDiv.remove();
+		} );
+
+		/**
+		 * Puts the HTML in the popup and clicks its link.
+		 *
+		 * @param {string} html
+		 * @return {Event} The click event
+		 */
+		const click = ( html ) => {
+			navpopup.mainDiv.innerHTML = html;
+			const link = navpopup.mainDiv.querySelector( 'a' );
+			expect( link.getAttribute( 'href' ) ).toBe( '#' );
+			expect( link.hasAttribute( 'onclick' ) ).toBe( false );
+			const event = new window.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+			link.dispatchEvent( event );
+			return event;
+		};
+
+		test.each( [
+			[ 'lastContrib', 'getLastContrib' ],
+			[ 'sinceMe', 'getDiffSinceMyEdit' ]
+		] )( 'the %s link calls %s with the title', ( id, name ) => {
+			const original = pg.fn[ name ];
+			pg.fn[ name ] = jest.fn();
+			try {
+				const title = "Foo's %27 \\ bar";
+				const event = click( popups.magicHistoryLink( { id, article: new popups.Title( title ), text: 'x', newWin: true } ) );
+				expect( pg.fn[ name ] ).toHaveBeenCalledWith( title, true );
+				expect( event.defaultPrevented ).toBe( true );
+			} finally {
+				pg.fn[ name ] = original;
+			}
+		} );
+
+		test( 'the popups menu links call their function', () => {
+			const original = pg.fn.togglePreviews;
+			pg.fn.togglePreviews = jest.fn();
+			try {
+				click( popups.popupMenuLink( { id: 'togglePreviews', text: 'toggle previews' } ) );
+				expect( pg.fn.togglePreviews ).toHaveBeenCalledWith();
+			} finally {
+				pg.fn.togglePreviews = original;
+			}
+		} );
+
+		test( 'the watch link calls modifyWatchlist() and keeps its URL', () => {
+			const original = pg.fn.modifyWatchlist;
+			pg.fn.modifyWatchlist = jest.fn();
+			try {
+				const tag = { id: 'watch', action: 'watch', article: new popups.Title( "Foo's page" ), text: 'watch' };
+				navpopup.mainDiv.innerHTML = popups.magicWatchLink.call( tag, tag );
+				const link = navpopup.mainDiv.querySelector( 'a' );
+				expect( link.hasAttribute( 'onclick' ) ).toBe( false );
+				expect( link.href ).toContain( 'action=watch' );
+				link.click();
+				expect( pg.fn.modifyWatchlist ).toHaveBeenCalledWith( "Foo's page", 'watch' );
+			} finally {
+				pg.fn.modifyWatchlist = original;
+			}
+		} );
+
+		test( 'ignores actions that are not on the list', () => {
+			navpopup.mainDiv.innerHTML = '<a href="#" data-popups-action="setupPopups" data-popups-args="[]">x</a>';
+			const event = new window.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+			navpopup.mainDiv.firstElementChild.dispatchEvent( event );
+			expect( event.defaultPrevented ).toBe( false );
+		} );
 	} );
 
 	test( 'modifyWatchlist() watches a page and shows a notification', async () => {

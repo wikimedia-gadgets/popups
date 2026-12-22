@@ -105,7 +105,7 @@ function wikiLink(link) {
 		title: hint,
 		oldid: link.oldid,
 		noPopup: link.noPopup,
-		onclick: link.onclick,
+		clickAction: link.clickAction,
 	});
 }
 
@@ -154,7 +154,7 @@ function titledWikiLink(link) {
 		text: typeof link.text !== 'undefined' ? link.text : null,
 		className: link.className,
 		noPopup: link.noPopup,
-		onclick: link.onclick,
+		clickAction: link.clickAction,
 	});
 }
 
@@ -264,11 +264,7 @@ pg.fn.togglePreviews = function togglePreviews() {
 };
 
 function magicWatchLink(link) {
-	// Yuck!! Would require a thorough redesign to add this as a click event though ...
-	link.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
-		link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-		this.id,
-	]);
+	link.clickAction = { name: 'modifyWatchlist', args: [link.article.toString(true), this.id] };
 	return wikiLink(link);
 }
 
@@ -300,56 +296,72 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 };
 
 function magicHistoryLink(link) {
-	// FIXME use onclick change href trick to sort this out instead of window.open
-
-	let jsUrl = '',
-		title = '',
-		onClick = '';
+	let title = '',
+		name = '';
 	switch (link.id) {
 		case 'lastContrib':
-			onClick = simplePrintf("pg.fn.getLastContrib('%s',%s)", [
-				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin,
-			]);
+			name = 'getLastContrib';
 			title = popupString('lastContribHint');
 			break;
 		case 'sinceMe':
-			onClick = simplePrintf("pg.fn.getDiffSinceMyEdit('%s',%s)", [
-				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin,
-			]);
+			name = 'getDiffSinceMyEdit';
 			title = popupString('sinceMeHint');
 			break;
 	}
-	// This link runs a function in Popups.
-	// eslint-disable-next-line no-script-url
-	jsUrl = 'javascript:' + onClick; // jshint ignore:line
-	onClick += ';return false;';
-
 	return generalLink({
-		url: jsUrl,
-		newWin: false, // can't have new windows with JS links, I think
-		title: title,
-		text: link.text,
-		noPopup: link.noPopup,
-		onclick: onClick,
-	});
-}
-
-function popupMenuLink(link) {
-	// This link runs a function in Popups.
-	// eslint-disable-next-line no-script-url
-	const jsUrl = simplePrintf('javascript:pg.fn.%s()', [link.id]); // jshint ignore:line
-	const title = popupString(simplePrintf('%sHint', [link.id]));
-	const onClick = simplePrintf('pg.fn.%s();return false;', [link.id]);
-	return generalLink({
-		url: jsUrl,
+		url: '#',
 		newWin: false,
 		title: title,
 		text: link.text,
 		noPopup: link.noPopup,
-		onclick: onClick,
+		clickAction: { name: name, args: [link.article.toString(true), link.newWin] },
 	});
+}
+
+function popupMenuLink(link) {
+	return generalLink({
+		url: '#',
+		newWin: false,
+		title: popupString(link.id + 'Hint'),
+		text: link.text,
+		noPopup: link.noPopup,
+		clickAction: { name: link.id, args: [] },
+	});
+}
+
+/**
+ * The functions that a link from generalLink() with a clickAction can run. They go through pg.fn, so that user scripts can replace them.
+ */
+const linkClickActions = {
+	modifyWatchlist: (title, action) => pg.fn.modifyWatchlist(title, action),
+	getLastContrib: (title, newWin) => pg.fn.getLastContrib(title, newWin),
+	getDiffSinceMyEdit: (title, newWin) => pg.fn.getDiffSinceMyEdit(title, newWin),
+	togglePreviews: () => pg.fn.togglePreviews(),
+	disablePopups: () => pg.fn.disablePopups(),
+	purgePopups: () => pg.fn.purgePopups(),
+};
+
+/**
+ * If a click in a popup was on a link from generalLink() with a clickAction, runs the action instead of following the link.
+ *
+ * @param {Event} event
+ * @return {boolean} Whether an action ran
+ */
+function runLinkClickAction(event) {
+	const target = event && event.target;
+	const link = target instanceof Element && target.closest('a[data-popups-action]');
+	if (!link || !Object.prototype.hasOwnProperty.call(linkClickActions, link.dataset.popupsAction)) {
+		return false;
+	}
+	event.preventDefault();
+	let args;
+	try {
+		args = JSON.parse(link.dataset.popupsArgs);
+	} catch (e) {
+		args = [];
+	}
+	linkClickActions[link.dataset.popupsAction](...(Array.isArray(args) ? args : []));
+	return true;
 }
 
 function specialLink(link) {
@@ -422,7 +434,9 @@ function specialLink(link) {
  * when you hover over the link
  * @param {boolean} link.newWin Should open in a new Window
  * @param {number} link.noPopup Should nest new popups from link (0 or 1)
- * @param {string} link.onclick
+ * @param {Object} [link.clickAction] What to do when the link is clicked, instead of following it, see linkClickActions
+ * @param {string} link.clickAction.name
+ * @param {Array} link.clickAction.args
  * @return {string|null} null if no url is given
  */
 function generalLink(link) {
@@ -434,10 +448,10 @@ function generalLink(link) {
 
 	elem.href = link.url;
 	elem.title = link.title || '';
-	// The onclick event adds raw JS in textual form to the HTML.
-	// TODO: We should look into removing this, and/or auditing what gets sent.
-	if ( link.onclick ) {
-		elem.setAttribute( 'onclick', link.onclick );
+	// runLinkClickAction() reads these when the link is clicked. This doesn't put any JavaScript into the HTML.
+	if (link.clickAction) {
+		elem.dataset.popupsAction = link.clickAction.name;
+		elem.dataset.popupsArgs = JSON.stringify(link.clickAction.args || []);
 	}
 
 	if ( link.noPopup ) {
