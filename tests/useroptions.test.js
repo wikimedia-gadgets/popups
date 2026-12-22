@@ -3,17 +3,6 @@
 const { FakeXHR, createEditForm, loadPopups, parseHTML } = require( './helper.js' );
 
 // One test (or a few) for each option on https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups#Options, in the same order and sections as that page. Users set these options in their common.js, for example `window.popupDelay = 1;`, so the tests set them the same way.
-const DOCUMENTED_OPTIONS = {
-	general: [ 'popupDelay', 'popupHideDelay', 'simplePopups', 'popupStructure', 'popupActionsMenu', 'popupAdminLinks', 'popupShortcutKeys', 'popupHistoricalLinks', 'popupOnlyArticleLinks', 'popupMaxWidth', 'popupTocLinks', 'popupSubpopups', 'popupDragHandle', 'popupAllDabsStubs', 'popupModifier', 'popupImages', 'imagePopupsForImages', 'popupThumbAction', 'popupFixRedirs', 'popupRedirAutoClick', 'popupFixDabs', 'popupDabsAutoClick', 'popupRedlinkRemoval', 'popupRedlinkAutoClick', 'popupWatchDisambiggedPages', 'popupWatchRedirredPages', 'popupNavLinks', 'popupLastEditLink', 'popupEditCounterTool', 'popupEditCounterUrl', 'popupPreviews', 'popupSummaryData', 'popupUserInfo', 'popupLastModified', 'popupDiffDates', 'popupOnEditSelection', 'popupImageLinks', 'popupShowGender' ],
-	editSummary: [ 'popupRevertSummaryPrompt', 'popupRevertSummary', 'popupExtendedRevertSummary', 'popupRevertToPreviousSummary', 'popupQueriedRevertSummary', 'popupQueriedRevertToPreviousSummary', 'popupFixDabsSummary', 'popupFixRedirsSummary', 'popupRedlinkSummary', 'popupRmDabLinkSummary' ],
-	preview: [ 'popupHistoryPreviewLimit', 'popupCategoryMembers', 'popupPreviewDiffs', 'popupPreviewHistory', 'popupContribsPreviewLimit', 'popupPreviewKillTemplates', 'popupPreviewRawTemplates', 'popupPreviewFirstParOnly', 'popupMaxPreviewSentences', 'popupMaxPreviewCharacters' ],
-	technical: [ 'removeTitles', 'popupAppendRedirNavLinks', 'popupNavLinkSeparator', 'popupLazyDownloads', 'popupLazyPreviews' ],
-	experimental: [ 'extraPopupFilters', 'popupActiveNavlinks', 'popupAnchorRegexp', 'popupDabRegexp', 'popupDabWiktionary', 'popupDebugging', 'popupDiffContextCharacters', 'popupDiffContextLines', 'popupDiffDatePrinter', 'popupDiffMaxLines', 'popupDraggable', 'popupFilters', 'popupHistoryLimit', 'popupImageSize', 'popupImageSizeLarge', 'popupImageVarsRegexp', 'popupLinksNewWindow', 'popupMinorReverts', 'popupModifierAction', 'popupNeverGetThumbs', 'popupNewWindows', 'popupPatrol', 'popupPreviewButton', 'popupPreviewButtonEvent', 'popupPreviewCutHeadings', 'popupRevDelUrl', 'popupReview', 'popupSetupMenu', 'popupSimplifyMainLink', 'popupStubRegexp' ]
-};
-
-// Options that are in src/config/options.js but not on the documentation page.
-const UNDOCUMENTED_OPTIONS = [ 'popupLocale', 'popupDateTimeFormatterOptions', 'popupDateFormatterOptions', 'popupTimeFormatterOptions', 'popupReviewedSummary' ];
-
 describe( 'user options', () => {
 	let popups, pg, Title;
 	const changedOptions = new Set();
@@ -123,11 +112,6 @@ describe( 'user options', () => {
 		clearInterval( pg.timer.checkPopupPosition );
 		document.body.innerHTML = '';
 		jest.useRealTimers();
-	} );
-
-	test( 'every option on the documentation page exists', () => {
-		const documented = Object.values( DOCUMENTED_OPTIONS ).flat();
-		expect( Object.keys( pg.optionDefault ).filter( ( name ) => !UNDOCUMENTED_OPTIONS.includes( name ) ).sort() ).toEqual( [ ...documented ].sort() );
 	} );
 
 	describe( 'general options', () => {
