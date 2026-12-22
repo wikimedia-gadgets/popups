@@ -66,15 +66,15 @@ function copyStructure(oldStructure, newStructure) {
 
 copyStructure('original', 'nostalgia');
 pg.structures.nostalgia.popupTopLinks = function (popupInfo) {
-	let str = '';
-	str += '<b><<mainlink|shortcut= >></b>';
+	let navlinkString = '';
+	navlinkString += '<b><<mainlink|shortcut= >></b>';
 
 	// user links
 	// contribs - log - count - email - block
 	// count only if applicable; block only if popupAdminLinks
-	str += 'if(user){<br><<contribs|shortcut=c>>';
-	str += 'if(wikimedia){*<<count|shortcut=#>>}';
-	str += 'if(ipuser){}else{*<<email|shortcut=E>>}if(admin){*<<block|shortcut=b>>}}';
+	navlinkString += 'if(user){<br><<contribs|shortcut=c>>';
+	navlinkString += 'if(wikimedia){*<<count|shortcut=#>>}';
+	navlinkString += 'if(ipuser){}else{*<<email|shortcut=E>>}if(admin){*<<block|shortcut=b>>}}';
 
 	// editing links
 	// talkpage   -> edit|new - history - un|watch - article|edit
@@ -87,7 +87,7 @@ pg.structures.nostalgia.popupTopLinks = function (popupInfo) {
 	const historystr = '<<history|shortcut=h>>';
 	const watchstr = '<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
 
-	str +=
+	navlinkString +=
 		'<br>if(talk){' +
 		editOldidStr +
 		'|<<new|shortcut=+>>' +
@@ -107,14 +107,14 @@ pg.structures.nostalgia.popupTopLinks = function (popupInfo) {
 		'<b><<talk|shortcut=t>></b>|<<editTalk|edit>>|<<newTalk|shortcut=+|new>>}';
 
 	// misc links
-	str += '<br><<whatLinksHere|shortcut=l>>*<<relatedChanges|shortcut=r>>';
-	str += 'if(admin){<br>}else{*}<<move|shortcut=m>>';
+	navlinkString += '<br><<whatLinksHere|shortcut=l>>*<<relatedChanges|shortcut=r>>';
+	navlinkString += 'if(admin){<br>}else{*}<<move|shortcut=m>>';
 
 	// admin links
-	str +=
+	navlinkString +=
 		'if(admin){*<<unprotect|unprotectShort>>|<<protect|shortcut=p>>*' +
 		'<<undelete|undeleteShort>>|<<delete|shortcut=d>>}';
-	return navlinkStringToHTML(str, popupInfo.article, popupInfo.params);
+	return navlinkStringToHTML(navlinkString, popupInfo.article, popupInfo.params);
 };
 pg.structures.nostalgia.popupRedirTopLinks = pg.structures.nostalgia.popupTopLinks;
 

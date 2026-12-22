@@ -45,8 +45,8 @@ function popupsInsertImage(id, navpop, download) {
 	log('popupsInsertImage');
 	let imagepage, imageinfo;
 	try {
-		const jsObj = getJsObj(download.data);
-		imagepage = anyChild(jsObj.query.pages);
+		const jsObject = getJsObject(download.data);
+		imagepage = anyChild(jsObject.query.pages);
 		if (typeof imagepage.imageinfo === 'undefined') {
 			return;
 		}
@@ -121,7 +121,7 @@ function toggleSize(img, image, navpop) {
 		return;
 	}
 	getPageWithCaching(imageInfoUrl(image, width), (download) => {
-		const imagepage = anyChild(getJsObj(download.data).query.pages);
+		const imagepage = anyChild(getJsObject(download.data).query.pages);
 		const imageinfo = imagepage.imageinfo && imagepage.imageinfo[0];
 		if (imageinfo && imageinfo.thumburl) {
 			img.src = imageinfo.thumburl;
@@ -160,8 +160,8 @@ function getValidImageFromWikiText(wikiText) {
 	return mw.config.get('wgFormattedNamespaces')[pg.nsImageId] + ':' + upcaseFirst(matched);
 }
 
-function removeMatchesUnless(str, removeRegex, parencount, keepRegex) {
-	const split = str.split(removeRegex);
+function removeMatchesUnless(text, removeRegex, parencount, keepRegex) {
+	const split = text.split(removeRegex);
 	const step = parencount + 1;
 	for (let i = 0; i < split.length; ++i) {
 		if (i % step === 0 || keepRegex.test(split[i])) {

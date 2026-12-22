@@ -243,7 +243,7 @@ function doneDiff(download) {
 		revisions = [];
 	try {
 		// Process the downloads
-		pages = getJsObj(download.data).query.pages;
+		pages = getJsObject(download.data).query.pages;
 		for (let i = 0; i < pages.length; i++) {
 			revisions = revisions.concat(pages[i].revisions);
 		}
@@ -262,7 +262,7 @@ function doneDiff(download) {
 	}
 }
 
-function rmBoringLines(oldRows, newRows, context) {
+function removeBoringLines(oldRows, newRows, context) {
 	if (typeof context === 'undefined') {
 		context = 2;
 	}
@@ -390,7 +390,7 @@ function insertDiff(navpop) {
 	}
 
 	const lineDiff = diff(oldlines, newlines);
-	const shownLines = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
+	const shownLines = removeBoringLines(lineDiff.oldRows, lineDiff.newRows);
 
 	let html = '<hr />';
 	if (getValueOf('popupDiffDates')) {

@@ -349,8 +349,8 @@ function editPreviewTable(article, edits, reallyContribs) {
 
 function adjustDate(date, offset) {
 	// offset is in minutes
-	const offsetMs = offset * 60 * 1000;
-	return new Date(Number(date) + offsetMs);
+	const offsetMilliseconds = offset * 60 * 1000;
+	return new Date(Number(date) + offsetMilliseconds);
 }
 
 /**
@@ -421,8 +421,8 @@ function formattedTime(date) {
  * Get the proper groupnames for the technicalgroups
  */
 function fetchUserGroupNames(userinfoResponse) {
-	const queryObj = getJsObj(userinfoResponse).query;
-	const user = anyChild(queryObj.users);
+	const queryObject = getJsObject(userinfoResponse).query;
+	const user = anyChild(queryObject.users);
 	const messages = [];
 	// There is no user for IP addresses, because that API request doesn't include list=users.
 	if (user && user.groups) {
@@ -432,8 +432,8 @@ function fetchUserGroupNames(userinfoResponse) {
 			}
 		});
 	}
-	if (queryObj.globaluserinfo && queryObj.globaluserinfo.groups) {
-		queryObj.globaluserinfo.groups.forEach((groupName) => {
+	if (queryObject.globaluserinfo && queryObject.globaluserinfo.groups) {
+		queryObject.globaluserinfo.groups.forEach((groupName) => {
 			messages.push('group-' + groupName + '-member');
 		});
 	}
@@ -488,8 +488,8 @@ function isMissingPage(page) {
 
 function APIrevisionPreviewHTML(article, download, navpop) {
 	try {
-		const jsObj = getJsObj(download.data);
-		const page = anyChild(jsObj.query.pages);
+		const jsObject = getJsObject(download.data);
+		const page = anyChild(jsObject.query.pages);
 		if (page.missing) {
 			// TODO we need to fix this proper later on
 			download.owner = null;
@@ -513,8 +513,8 @@ function APIrevisionPreviewHTML(article, download, navpop) {
 		download.lastModified = new Date(page.revisions[0].timestamp);
 		if (page.pageprops.wikibase_item) {
 			download.wikibaseItem = page.pageprops.wikibase_item;
-			download.wikibaseRepo = jsObj.query.wikibase.repo.url.base +
-									jsObj.query.wikibase.repo.url.articlepath;
+			download.wikibaseRepo = jsObject.query.wikibase.repo.url.base +
+									jsObject.query.wikibase.repo.url.articlepath;
 		}
 	} catch (someError) {
 		return 'Revision preview failed :(';
@@ -523,8 +523,8 @@ function APIrevisionPreviewHTML(article, download, navpop) {
 
 function APIbacklinksPreviewHTML(article, download) {
 	try {
-		const jsObj = getJsObj(download.data);
-		const list = jsObj.query.backlinks;
+		const jsObject = getJsObject(download.data);
+		const list = jsObject.query.backlinks;
 
 		let html = [];
 		if (!list) {
@@ -537,7 +537,7 @@ function APIbacklinksPreviewHTML(article, download) {
 			);
 		}
 		html = html.join(', ');
-		if (jsObj.continue && jsObj.continue.blcontinue) {
+		if (jsObject.continue && jsObject.continue.blcontinue) {
 			html += popupString(' and more');
 		}
 		return html;
@@ -578,8 +578,8 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 
 function APIimagepagePreviewHTML(article, download, navpop) {
 	try {
-		const jsObj = getJsObj(download.data);
-		const page = anyChild(jsObj.query.pages);
+		const jsObject = getJsObject(download.data);
+		const page = anyChild(jsObject.query.pages);
 		const content =
 			page && page.revisions && page.revisions[0] &&
 			page.revisions[0].slots && page.revisions[0].slots.main &&
@@ -648,8 +648,8 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 
 function APIimagelinksPreviewHTML(article, download) {
 	try {
-		const jsobj = getJsObj(download.data);
-		const list = jsobj.query.imageusage;
+		const jsObject = getJsObject(download.data);
+		const list = jsObject.query.imageusage;
 		if (list) {
 			const ret = [];
 			for (let i = 0; i < list.length; i++) {
@@ -669,8 +669,8 @@ function APIimagelinksPreviewHTML(article, download) {
 
 function APIcategoryPreviewHTML(article, download) {
 	try {
-		const jsobj = getJsObj(download.data);
-		const list = jsobj.query.categorymembers;
+		const jsObject = getJsObject(download.data);
+		const list = jsObject.query.categorymembers;
 		let ret = [];
 		for (let p = 0; p < list.length; p++) {
 			ret.push(list[p].title);
@@ -679,7 +679,7 @@ function APIcategoryPreviewHTML(article, download) {
 			return popupString('Empty category');
 		}
 		ret = '<h2>' + tprintf('Category members (%s shown)', [ret.length]) + '</h2>' + linkList(ret);
-		if (jsobj.continue && jsobj.continue.cmcontinue) {
+		if (jsObject.continue && jsObject.continue.cmcontinue) {
 			ret += popupString(' and more');
 		}
 		return ret;
@@ -690,16 +690,16 @@ function APIcategoryPreviewHTML(article, download) {
 
 function APIuserInfoPreviewHTML(article, download) {
 	let ret = [];
-	let queryobj = {};
+	let queryObject = {};
 	try {
-		queryobj = getJsObj(download.data).query;
+		queryObject = getJsObject(download.data).query;
 	} catch (someError) {
 		return 'Userinfo preview failed :(';
 	}
 
-	const user = anyChild(queryobj.users);
+	const user = anyChild(queryObject.users);
 	if (user) {
-		const globaluserinfo = queryobj.globaluserinfo;
+		const globaluserinfo = queryObject.globaluserinfo;
 		if (user.invalid) {
 			ret.push(popupString('Invalid or IP user'));
 		} else if (user.missing) {
@@ -780,18 +780,18 @@ function APIuserInfoPreviewHTML(article, download) {
 		}
 	}
 
-	if (queryobj.usercontribs && queryobj.usercontribs.length) {
+	if (queryObject.usercontribs && queryObject.usercontribs.length) {
 		ret.push(
-			popupString('last edit on ') + formattedDate(new Date(queryobj.usercontribs[0].timestamp))
+			popupString('last edit on ') + formattedDate(new Date(queryObject.usercontribs[0].timestamp))
 		);
 	}
 
-	if (queryobj.blocks) {
+	if (queryObject.blocks) {
 		ret.push(popupString('IP user')); // we only request list=blocks for IPs
-		for (let l = 0; l < queryobj.blocks.length; l++) {
+		for (let l = 0; l < queryObject.blocks.length; l++) {
 			let rbstr =
-				queryobj.blocks[l].rangestart === queryobj.blocks[l].rangeend ? 'BLOCK' : 'RANGEBLOCK';
-			rbstr = !Array.isArray(queryobj.blocks[l].restrictions) ?
+				queryObject.blocks[l].rangestart === queryObject.blocks[l].rangeend ? 'BLOCK' : 'RANGEBLOCK';
+			rbstr = !Array.isArray(queryObject.blocks[l].restrictions) ?
 				'Has ' + rbstr.toLowerCase() + 's' :
 				rbstr + 'ED';
 			ret.push('<b>' + popupString(rbstr) + '</b>');
@@ -818,12 +818,12 @@ function APIcontribsPreviewHTML(article, download, navpop) {
 
 function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
 	try {
-		const jsobj = getJsObj(download.data);
+		const jsObject = getJsObject(download.data);
 		let edits = [];
 		if (reallyContribs) {
-			edits = jsobj.query.usercontribs;
+			edits = jsObject.query.usercontribs;
 		} else {
-			edits = anyChild(jsobj.query.pages).revisions;
+			edits = anyChild(jsObject.query.pages).revisions;
 		}
 
 		const ret = editPreviewTable(article, edits, reallyContribs);

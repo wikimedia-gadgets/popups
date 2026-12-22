@@ -142,8 +142,8 @@ Title.prototype.anchorString = function () {
 	}
 	return split.join('');
 };
-Title.prototype.anchorFromUtf = function (str) {
-	this.anchor = encodeURIComponent(str.split(' ').join('_'))
+Title.prototype.anchorFromUtf = function (sectionName) {
+	this.anchor = encodeURIComponent(sectionName.split(' ').join('_'))
 		.split('%3A')
 		.join(':')
 		.split("'")
@@ -495,13 +495,13 @@ function parseParams(url) {
 // (b) change spaces to underscores
 // (c) encodeURI (just the straight one, no pg.re.urlNoPopup)
 
-function myDecodeURI(str) {
+function myDecodeURI(uri) {
 	let ret;
-	// FIXME decodeURIComponent??
+	// FIXME: decodeURIComponent??
 	try {
-		ret = decodeURI(str.toString());
+		ret = decodeURI(uri.toString());
 	} catch (summat) {
-		return str;
+		return uri;
 	}
 	for (let i = 0; i < pg.misc.decodeExtras.length; ++i) {
 		const from = pg.misc.decodeExtras[i].from;
@@ -511,9 +511,9 @@ function myDecodeURI(str) {
 	return ret;
 }
 
-function safeDecodeURI(str) {
-	const ret = myDecodeURI(str);
-	return ret || str;
+function safeDecodeURI(uri) {
+	const ret = myDecodeURI(uri);
+	return ret || uri;
 }
 
 ////////////

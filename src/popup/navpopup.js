@@ -482,8 +482,7 @@ Navpopup.prototype.showSoonIfStable = function (time) {
 			newY = Navpopup.tracker.y;
 		const dx = savedThis.stableX - newX,
 			dy = savedThis.stableY - newY;
-		const fuzzSquared = 0; // savedThis.fuzz * savedThis.fuzz;
-		if ((dx * dx) <= fuzzSquared && (dy * dy) <= fuzzSquared) {
+		if (dx === 0 && dy === 0) {
 			log('mouse is stable');
 			clearInterval(savedThis.showSoonStableTimer);
 			savedThis.reposition(newX + 2, newY + 2);

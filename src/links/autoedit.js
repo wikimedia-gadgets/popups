@@ -1,6 +1,6 @@
 function substitute(data, cmdBody) {
-	const fromRe = RegExp(cmdBody.from, cmdBody.flags);
-	return data.replace(fromRe, cmdBody.to);
+	const fromRegex = RegExp(cmdBody.from, cmdBody.flags);
+	return data.replace(fromRegex, cmdBody.to);
 }
 
 function execCmds(data, cmdList) {
@@ -10,15 +10,15 @@ function execCmds(data, cmdList) {
 	return data;
 }
 
-function parseCmd(str) {
+function parseCmd(text) {
 	// returns a list of commands
-	if (!str.length) {
+	if (!text.length) {
 		return [];
 	}
 	let command = false;
-	switch (str.charAt(0)) {
+	switch (text.charAt(0)) {
 		case 's':
-			command = parseSubstitute(str);
+			command = parseSubstitute(text);
 			break;
 		default:
 			return false;
@@ -33,49 +33,49 @@ function parseCmd(str) {
  * FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
  * Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
  */
-function unEscape(str, sep) {
-	return str
+function unEscape(text, separator) {
+	return text
 		.split('\\\\')
 		.join('\\')
-		.split('\\' + sep)
-		.join(sep)
+		.split('\\' + separator)
+		.join(separator)
 		.split('\\n')
 		.join('\n');
 }
 
-function parseSubstitute(str) {
+function parseSubstitute(text) {
 	// takes a string like s/a/b/flags;othercmds and parses it
 
-	let from, to, flags, tmp;
+	let from, to, flags, parsed;
 
-	if (str.length < 4) {
+	if (text.length < 4) {
 		return false;
 	}
-	const sep = str.charAt(1);
-	str = str.slice(2);
+	const separator = text.charAt(1);
+	text = text.slice(2);
 
-	tmp = skipOver(str, sep);
-	if (tmp) {
-		from = tmp.segment;
-		str = tmp.remainder;
+	parsed = skipOver(text, separator);
+	if (parsed) {
+		from = parsed.segment;
+		text = parsed.remainder;
 	} else {
 		return false;
 	}
 
-	tmp = skipOver(str, sep);
-	if (tmp) {
-		to = tmp.segment;
-		str = tmp.remainder;
+	parsed = skipOver(text, separator);
+	if (parsed) {
+		to = parsed.segment;
+		text = parsed.remainder;
 	} else {
 		return false;
 	}
 
 	flags = '';
-	if (str.length) {
-		tmp = skipOver(str, ';') || skipToEnd(str);
-		if (tmp) {
-			flags = tmp.segment;
-			str = tmp.remainder;
+	if (text.length) {
+		parsed = skipOver(text, ';') || skipToEnd(text);
+		if (parsed) {
+			flags = parsed.segment;
+			text = parsed.remainder;
 		}
 	}
 
@@ -84,29 +84,29 @@ function parseSubstitute(str) {
 		from: from,
 		to: to,
 		flags: flags,
-		remainder: str,
+		remainder: text,
 	};
 }
 
-function skipOver(str, sep) {
-	const endSegment = findNext(str, sep);
+function skipOver(text, separator) {
+	const endSegment = findNext(text, separator);
 	if (endSegment < 0) {
 		return false;
 	}
-	const segment = unEscape(str.slice(0, endSegment), sep);
-	return { segment: segment, remainder: str.slice(endSegment + 1) };
+	const segment = unEscape(text.slice(0, endSegment), separator);
+	return { segment: segment, remainder: text.slice(endSegment + 1) };
 }
 
-function skipToEnd(str) {
-	return { segment: str, remainder: '' };
+function skipToEnd(text) {
+	return { segment: text, remainder: '' };
 }
 
-function findNext(str, delimiter) {
-	for (let i = 0; i < str.length; ++i) {
-		if (str.charAt(i) === '\\') {
+function findNext(text, delimiter) {
+	for (let i = 0; i < text.length; ++i) {
+		if (text.charAt(i) === '\\') {
 			// Skip the escaped character.
 			++i;
-		} else if (str.charAt(i) === delimiter) {
+		} else if (text.charAt(i) === delimiter) {
 			return i;
 		}
 	}
@@ -261,8 +261,8 @@ function bannerMessage(message) {
 
 function getRvSummary(template, json) {
 	try {
-		const jsObj = getJsObj(json);
-		const edit = anyChild(jsObj.query.pages).revisions[0];
+		const jsObject = getJsObject(json);
+		const edit = anyChild(jsObject.query.pages).revisions[0];
 		const timestamp = edit.timestamp
 			.split(/[A-Z]/g)
 			.join(' ')

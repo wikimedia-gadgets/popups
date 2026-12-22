@@ -40,8 +40,8 @@ function popupFilterWikibaseItem(data, download) {
 
 function formatAge(age) {
 	// coerce into a number
-	const ageMs = 0 + age;
-	let remaining = ageMs;
+	const ageMilliseconds = 0 + age;
+	let remaining = ageMilliseconds;
 
 	const seclen = 1000;
 	const minlen = 60 * seclen;
@@ -65,32 +65,32 @@ function formatAge(age) {
 	remaining = remaining - numsecs * seclen;
 	const ssecs = addunit(numsecs, 'second');
 
-	if (ageMs > 4 * weeklen) {
+	if (ageMilliseconds > 4 * weeklen) {
 		return sweeks;
 	}
-	if (ageMs > weeklen) {
+	if (ageMilliseconds > weeklen) {
 		return sweeks + ' ' + sdays;
 	}
-	if (ageMs > daylen) {
+	if (ageMilliseconds > daylen) {
 		return sdays + ' ' + shours;
 	}
-	if (ageMs > 6 * hourlen) {
+	if (ageMilliseconds > 6 * hourlen) {
 		return shours;
 	}
-	if (ageMs > hourlen) {
+	if (ageMilliseconds > hourlen) {
 		return shours + ' ' + smins;
 	}
-	if (ageMs > 10 * minlen) {
+	if (ageMilliseconds > 10 * minlen) {
 		return smins;
 	}
-	if (ageMs > minlen) {
+	if (ageMilliseconds > minlen) {
 		return smins + ' ' + ssecs;
 	}
 	return ssecs;
 }
 
-function addunit(num, str) {
-	return String(num) + ' ' + (num !== 1 ? popupString(str + 's') : popupString(str));
+function addunit(count, unit) {
+	return String(count) + ' ' + (count !== 1 ? popupString(unit + 's') : popupString(unit));
 }
 
 function runPopupFilters(list, data, download) {
