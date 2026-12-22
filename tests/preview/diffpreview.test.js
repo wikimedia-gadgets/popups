@@ -55,6 +55,42 @@ describe( 'diffpreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
+	// https://phabricator.wikimedia.org/T138899
+	test( 'shows who made each revision and their edit summaries', async () => {
+		FakeXHR.requests = [];
+		pg.cache.pages = [];
+		pg.api.client.get = jest.fn( () => $.Deferred().resolve( { compare: { fromrevid: 123, torevid: 456 } } ).promise() );
+		const navpopup = new popups.Navpopup();
+		navpopup.idNumber = 1;
+		navpopup.unhide();
+		popups.loadDiff( new popups.Title( 'Foo' ), '123', '456', navpopup );
+		await new Promise( ( resolve ) => {
+			setTimeout( resolve, 20 );
+		} );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( 'rvprop=ids|timestamp|user|comment|content' );
+
+		FakeXHR.requests[ 0 ].respond( { query: { pages: [ { revisions: [
+			{ ...revision( 123, 'one two' ), user: '192.0.2.1', comment: '', commenthidden: true },
+			{ ...revision( 456, 'one 2' ), user: 'Example', comment: '/* History */ fixed [[Bar|a link]] <b>' }
+		] } ] } } );
+		const rows = document.querySelectorAll( '#popupPreview1 .popup_diff_dates tr' );
+		const newCells = rows[ 0 ].children;
+		const oldCells = rows[ 1 ].children;
+		expect( newCells[ 2 ].textContent ).toBe( 'Example' );
+		expect( newCells[ 2 ].querySelector( 'a' ).href ).toBe( 'https://en.wikipedia.org/w/index.php?title=User:Example' );
+		expect( newCells[ 3 ].textContent.replace( /\s+/g, ' ' ) ).toBe( '→ History: fixed a link <b>' );
+		expect( newCells[ 3 ].querySelector( 'b' ) ).toBeNull();
+		expect( oldCells[ 2 ].querySelector( 'a' ).href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Special:Contributions&target=192.0.2.1' );
+		expect( oldCells[ 3 ].textContent ).toBe( popups.popupString( 'revdel' ) );
+	} );
+
+	test( 'strikes out hidden users and edit summaries that administrators can see', () => {
+		const html = popups.diffDatesTableRow( { ...revision( 1, '' ), user: 'Example', userhidden: true, comment: 'secret', commenthidden: true }, 'Old revision', new popups.Title( 'Foo' ) );
+		const row = parseHTML( '<table><tbody>' + html + '</tbody></table>' ).querySelector( 'tr' );
+		expect( row.children[ 2 ].querySelector( 's.history-deleted' ).textContent ).toBe( 'Example' );
+		expect( row.children[ 3 ].querySelector( 's.history-deleted' ).textContent ).toBe( 'secret' );
+	} );
+
 	describe( 'problems with the revisions', () => {
 		const loadDiff = async ( response ) => {
 			FakeXHR.requests = [];
