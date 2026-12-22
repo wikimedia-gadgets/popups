@@ -555,13 +555,13 @@ Insta.convert = function (wiki) {
 				// [[/Relative links]]
 				.replace(/\[\[(\/[^|]*?)\]\]/g, ($0, $1) => printf(
 						"<a href='?'>?</a>",
-						Insta.conf.baseUrl + htmlEscapeAttr($1),
+						htmlEscapeAttr(Insta.conf.baseUrl + $1),
 						htmlEscapeText($1)
 					))
 				// [[/Replaced|Relative links]]
 				.replace(/\[\[(\/.*?)\|(.+?)\]\]/g, ($0, $1, $2) => printf(
 						"<a href='?'>?</a>",
-						Insta.conf.baseUrl + htmlEscapeAttr($1),
+						htmlEscapeAttr(Insta.conf.baseUrl + $1),
 						htmlEscapeText($2)
 					))
 				// [[Common links]]

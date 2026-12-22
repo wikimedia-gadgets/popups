@@ -565,7 +565,7 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 			pg.current.link.navpopup
 		) {
 			/* Not entirely safe, but the best we can do */
-			const previewmaker = new Previewmaker(
+			const previewmaker = prepPreviewmaker(
 				content,
 				pg.current.link.navpopup.article,
 				pg.current.link.navpopup

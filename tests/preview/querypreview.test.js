@@ -118,6 +118,22 @@ describe( 'querypreview.js', () => {
 		expect( html.includes( 'This page does not exist' ) ).toBe( expected !== '' );
 	} );
 
+	test( 'shows the description page of a file on Commons with the local URL of the file as the base of relative links', () => {
+		const element = parseHTML( '<div id="popupSecondPreview7"></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 7, article: new popups.Title( "File:A' onmouseenter='alert(1)//.jpg" ) };
+		popups.pg.current.link = { navpopup };
+		popups.pg.fn.APIsharedImagePagePreviewHTML( {
+			requestid: 7,
+			query: { pages: [ { revisions: [ { slots: { main: { contentmodel: 'wikitext', content: 'See [[/foo]].' } } } ] } ] }
+		} );
+		element.remove();
+		popups.pg.current.link = null;
+		const link = element.querySelector( 'a' );
+		expect( link.getAttributeNames() ).toEqual( [ 'href' ] );
+		expect( link.getAttribute( 'href' ) ).toBe( popups.pg.wiki.articlebase + "/File:A'_onmouseenter='alert(1)//.jpg/foo" );
+	} );
+
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {

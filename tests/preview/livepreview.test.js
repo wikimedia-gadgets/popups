@@ -66,4 +66,15 @@ describe( 'livepreview.js', () => {
 			popups.setupLivePreview();
 		}
 	} );
+
+	test( 'escapes quotes in the page URL of relative links', () => {
+		const html = popups.wiki2html( '[[/foo]] and [[/bar|Bar]]', "https://en.wikipedia.org/wiki/User:Example/a'onmouseenter='alert(1)//" );
+		const links = parseHTML( '<div>' + html + '</div>' ).querySelectorAll( 'a' );
+		expect( links ).toHaveLength( 2 );
+		for ( const link of links ) {
+			expect( link.getAttributeNames() ).toEqual( [ 'href' ] );
+		}
+		expect( links[ 0 ].getAttribute( 'href' ) ).toBe( "https://en.wikipedia.org/wiki/User:Example/a'onmouseenter='alert(1)///foo" );
+		expect( links[ 1 ].textContent ).toBe( 'Bar' );
+	} );
 } );
