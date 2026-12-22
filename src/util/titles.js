@@ -163,7 +163,18 @@ Title.prototype.anchorFromUtf = function (str) {
 Title.fromURL = function (url) {
 	return new Title().fromURL(url);
 };
+/**
+ * Sets the title from a URL. The title is null if the URL isn't a link to a page on this wiki, or if the title contains characters that MediaWiki doesn't allow in titles.
+ */
 Title.prototype.fromURL = function (url) {
+	this.parseURL(url);
+	this.rejectIllegalTitle();
+	return this;
+};
+/**
+ * @private
+ */
+Title.prototype.parseURL = function (url) {
 	if (typeof url !== 'string') {
 		this.value = null;
 		return this;
@@ -285,7 +296,19 @@ Title.prototype.fromWikiText = function (txt) {
 	// FIXME - testing needed
 	txt = myDecodeURI(txt);
 	this.setUtf(txt);
+	this.rejectIllegalTitle();
 	return this;
+};
+/**
+ * Titles from URLs and wikitext can contain anything once they are decoded, for example "<" from "%3C". MediaWiki doesn't allow these characters in titles, so such a title can't be a real page, and it isn't safe to put it in HTML without escaping it.
+ *
+ * @private
+ */
+Title.prototype.rejectIllegalTitle = function () {
+	// eslint-disable-next-line no-control-regex
+	if (typeof this.value === 'string' && /[<>[\]{}|\u0000-\u001F\u007F]/.test(this.value)) {
+		this.value = null;
+	}
 };
 Title.prototype.hintValue = function () {
 	if (!this.value) {
