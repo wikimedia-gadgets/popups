@@ -51,7 +51,7 @@ function doSelectionPopup() {
 	}
 }
 
-function doSeparateSelectionPopup(str, article) {
+function doSeparateSelectionPopup(text, article) {
 	let div = document.getElementById('selectionPreview');
 	if (!div) {
 		div = document.createElement('div');
@@ -63,7 +63,7 @@ function doSeparateSelectionPopup(str, article) {
 			return;
 		}
 	}
-	const previewmaker = prepPreviewmaker(str, article, newNavpopup(document.createElement('a'), article));
+	const previewmaker = prepPreviewmaker(text, article, newNavpopup(document.createElement('a'), article));
 	previewmaker.makePreview();
 	if (previewmaker.html) {
 		div.innerHTML = previewmaker.html;

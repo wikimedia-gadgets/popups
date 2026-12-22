@@ -1,7 +1,7 @@
 /**
  * this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
  */
-function setPopupHTML(str, elementId, popupId, onSuccess, append) {
+function setPopupHTML(content, elementId, popupId, onSuccess, append) {
 	if (typeof popupId === 'undefined') {
 		popupId = pg.idNumber;
 	}
@@ -11,10 +11,10 @@ function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 		if (!append) {
 			popupElement.innerHTML = '';
 		}
-		if (isString(str)) {
-			popupElement.innerHTML += str;
+		if (isString(content)) {
+			popupElement.innerHTML += content;
 		} else {
-			popupElement.appendChild(str);
+			popupElement.appendChild(content);
 		}
 		if (onSuccess) {
 			onSuccess();
@@ -24,14 +24,14 @@ function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 	} else {
 		// call this function again in a little while...
 		setTimeout(() => {
-			setPopupHTML(str, elementId, popupId, onSuccess, append);
+			setPopupHTML(content, elementId, popupId, onSuccess, append);
 		}, 600);
 	}
 	return null;
 }
 
-function setPopupTrailer(str, id) {
-	return setPopupHTML(str, 'popupData', id);
+function setPopupTrailer(html, id) {
+	return setPopupHTML(html, 'popupData', id);
 }
 
 /**

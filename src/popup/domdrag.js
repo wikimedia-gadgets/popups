@@ -95,7 +95,7 @@ Drag.prototype.init = function (o, oRoot) {
  * @param {Event} e
  */
 Drag.prototype.start = function (e) {
-	const o = this.obj; // = this;
+	const o = this.obj;
 	e = this.fixE(e);
 	if (this.startCondition && !this.startCondition(e)) {
 		return;

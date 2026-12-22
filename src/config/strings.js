@@ -301,19 +301,19 @@ pg.string = {
 	autoedit_version: 'np20140416',
 };
 
-function popupString(str) {
-	if (typeof popupStrings !== 'undefined' && popupStrings && popupStrings[str]) {
-		return popupStrings[str];
+function popupString(key) {
+	if (typeof popupStrings !== 'undefined' && popupStrings && popupStrings[key]) {
+		return popupStrings[key];
 	}
-	if (pg.string[str]) {
-		return pg.string[str];
+	if (pg.string[key]) {
+		return pg.string[key];
 	}
-	return str;
+	return key;
 }
 
-function tprintf(str, subs) {
+function tprintf(key, subs) {
 	if (typeof subs !== typeof []) {
 		subs = [subs];
 	}
-	return simplePrintf(popupString(str), subs);
+	return simplePrintf(popupString(key), subs);
 }

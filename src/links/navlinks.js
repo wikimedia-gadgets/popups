@@ -3,19 +3,19 @@
 //
 
 function defaultNavlinkSpec() {
-	let str = '';
-	str += '<b><<mainlink|shortcut= >></b>';
+	let navlinkString = '';
+	navlinkString += '<b><<mainlink|shortcut= >></b>';
 	if (getValueOf('popupLastEditLink')) {
-		str +=
+		navlinkString +=
 			'*<<lastEdit|shortcut=/>>|<<lastContrib>>|<<sinceMe>>if(oldid){|<<oldEdit>>|<<diffCur>>}';
 	}
 
 	// user links
 	// contribs - log - count - email - block
 	// count only if applicable; block only if popupAdminLinks
-	str += 'if(user){<br><<contribs|shortcut=c>>*<<userlog|shortcut=L|log>>';
-	str += 'if(ipuser){*<<arin>>}if(wikimedia){*<<count|shortcut=#>>}';
-	str +=
+	navlinkString += 'if(user){<br><<contribs|shortcut=c>>*<<userlog|shortcut=L|log>>';
+	navlinkString += 'if(ipuser){*<<arin>>}if(wikimedia){*<<count|shortcut=#>>}';
+	navlinkString +=
 		'if(ipuser){}else{*<<email|shortcut=E>>}if(admin){*<<block|shortcut=b>>|<<blocklog|log>>}}';
 
 	// editing links
@@ -29,7 +29,7 @@ function defaultNavlinkSpec() {
 	const historystr = '<<history|shortcut=h>>|<<editors|shortcut=E|>>';
 	const watchstr = '<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
 
-	str +=
+	navlinkString +=
 		'<br>if(talk){' +
 		editOldidStr +
 		'|<<new|shortcut=+>>' +
@@ -49,19 +49,19 @@ function defaultNavlinkSpec() {
 		'<b><<talk|shortcut=t>></b>|<<editTalk|edit>>|<<newTalk|shortcut=+|new>>}';
 
 	// misc links
-	str += '<br><<whatLinksHere|shortcut=l>>*<<relatedChanges|shortcut=r>>*<<move|shortcut=m>>';
+	navlinkString += '<br><<whatLinksHere|shortcut=l>>*<<relatedChanges|shortcut=r>>*<<move|shortcut=m>>';
 
 	// admin links
-	str +=
+	navlinkString +=
 		'if(admin){<br><<unprotect|unprotectShort>>|<<protect|shortcut=p>>|<<protectlog|log>>*' +
 		'<<undelete|undeleteShort>>|<<delete|shortcut=d>>|<<deletelog|log>>}';
-	return str;
+	return navlinkString;
 }
 
 function navLinksHTML(article, hint, params) {
-	const str = '<span class="popupNavLinks">' + defaultNavlinkSpec() + '</span>';
+	const navlinkString = '<span class="popupNavLinks">' + defaultNavlinkSpec() + '</span>';
 	// BAM
-	return navlinkStringToHTML(str, article, params);
+	return navlinkStringToHTML(navlinkString, article, params);
 }
 
 function expandConditionalNavlinkString(navlinkString, article, params, recursionCount) {
@@ -210,20 +210,20 @@ function navlinkDepth(magic, navlinkString) {
 //              if(test){...} and if(test){...}else{...} work too (nested ok)
 
 function navlinkStringToHTML(navlinkString, article, params) {
-	const p = navlinkStringToArray(navlinkString, article, params);
+	const navlinkParts = navlinkStringToArray(navlinkString, article, params);
 	let html = '';
 	let menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
 	let menurowdepth = 0;
-	for (let i = 0; i < p.length; ++i) {
-		if (typeof p[i] === typeof '') {
-			html += navlinkSubstituteHTML(p[i]);
-			menudepth += navlinkDepth('menu', p[i]);
-			menurowdepth += navlinkDepth('menurow', p[i]);
-		} else if (typeof p[i].type !== 'undefined' && p[i].type === 'navlinkTag') {
+	for (let i = 0; i < navlinkParts.length; ++i) {
+		if (typeof navlinkParts[i] === typeof '') {
+			html += navlinkSubstituteHTML(navlinkParts[i]);
+			menudepth += navlinkDepth('menu', navlinkParts[i]);
+			menurowdepth += navlinkDepth('menurow', navlinkParts[i]);
+		} else if (typeof navlinkParts[i].type !== 'undefined' && navlinkParts[i].type === 'navlinkTag') {
 			if (menudepth > 0 && menurowdepth === 0) {
-				html += '<li class="popup_menu_item">' + p[i].html() + '</li>';
+				html += '<li class="popup_menu_item">' + navlinkParts[i].html() + '</li>';
 			} else {
-				html += p[i].html();
+				html += navlinkParts[i].html();
 			}
 		}
 	}

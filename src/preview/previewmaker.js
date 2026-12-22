@@ -80,50 +80,50 @@ Previewmaker.prototype.kill = function (opening, closing, subopening, subclosing
  * @private
  */
 Previewmaker.prototype.killStuff = function (
-	txt,
+	text,
 	opening,
 	closing,
 	subopening,
 	subclosing,
-	repl
+	replacement
 ) {
-	const openingRe = this.makeRegexp(opening);
-	const closingRe = this.makeRegexp(closing, '^');
-	const subOpeningRe = subopening ? this.makeRegexp(subopening, '^') : null;
-	const subClosingRe = subclosing ? this.makeRegexp(subclosing, '^') : closingRe;
-	if (!openingRe || !closingRe) {
-		alert('Navigation Popups error: openingRe or closingRe is null! something is wrong.');
+	const openingRegex = this.makeRegexp(opening);
+	const closingRegex = this.makeRegexp(closing, '^');
+	const subOpeningRegex = subopening ? this.makeRegexp(subopening, '^') : null;
+	const subClosingRegex = subclosing ? this.makeRegexp(subclosing, '^') : closingRegex;
+	if (!openingRegex || !closingRegex) {
+		alert('Navigation Popups error: openingRegex or closingRegex is null! something is wrong.');
 		return;
 	}
-	if (!openingRe.test(txt)) {
-		return txt;
+	if (!openingRegex.test(text)) {
+		return text;
 	}
 	let ret = '';
-	const openingMatch = openingRe.exec(txt);
-	ret = txt.slice(0, openingMatch.index);
-	txt = txt.slice(openingMatch.index + openingMatch[0].length);
+	const openingMatch = openingRegex.exec(text);
+	ret = text.slice(0, openingMatch.index);
+	text = text.slice(openingMatch.index + openingMatch[0].length);
 	let depth = 1;
-	while (txt.length > 0) {
+	while (text.length > 0) {
 		let removal = 0;
-		if (depth === 1 && closingRe.test(txt)) {
+		if (depth === 1 && closingRegex.test(text)) {
 			depth--;
-			removal = closingRe.exec(txt)[0].length;
-		} else if (depth > 1 && subClosingRe.test(txt)) {
+			removal = closingRegex.exec(text)[0].length;
+		} else if (depth > 1 && subClosingRegex.test(text)) {
 			depth--;
-			removal = subClosingRe.exec(txt)[0].length;
-		} else if (subOpeningRe && subOpeningRe.test(txt)) {
+			removal = subClosingRegex.exec(text)[0].length;
+		} else if (subOpeningRegex && subOpeningRegex.test(text)) {
 			depth++;
-			removal = subOpeningRe.exec(txt)[0].length;
+			removal = subOpeningRegex.exec(text)[0].length;
 		}
 		if (!removal) {
 			removal = 1;
 		}
-		txt = txt.slice(removal);
+		text = text.slice(removal);
 		if (depth === 0) {
 			break;
 		}
 	}
-	return ret + (repl || '') + txt;
+	return ret + (replacement || '') + text;
 };
 
 /**
@@ -132,10 +132,10 @@ Previewmaker.prototype.killStuff = function (
 Previewmaker.prototype.makeRegexp = function (pattern, prefix, suffix) {
 	prefix = prefix || '';
 	suffix = suffix || '';
-	let reStr = '';
+	let regexString = '';
 	let flags = '';
 	if (isString(pattern)) {
-		reStr = prefix + literalizeRegex(pattern) + suffix;
+		regexString = prefix + literalizeRegex(pattern) + suffix;
 	} else if (isRegExp(pattern)) {
 		let source = pattern.toString().slice(1);
 		const parts = source.split('/');
@@ -143,13 +143,13 @@ Previewmaker.prototype.makeRegexp = function (pattern, prefix, suffix) {
 		parts[parts.length - 1] = '';
 		source = parts.join('/');
 		source = source.slice(0, source.length - 1);
-		reStr = prefix + source + suffix;
+		regexString = prefix + source + suffix;
 	} else {
 		log('makeRegexp failed');
 	}
 
-	log('makeRegexp: got reStr=' + reStr + ', flags=' + flags);
-	return RegExp(reStr, flags);
+	log('makeRegexp: got regexString=' + regexString + ', flags=' + flags);
+	return RegExp(regexString, flags);
 };
 
 /**
@@ -401,13 +401,13 @@ pg.escapeHtmlAllowEntities = function (html) {
  * @private
  */
 Previewmaker.prototype.esWiki2HtmlPart = function (data) {
-	const reLinks = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]]([a-z]*))/gi; // match a wikilink
-	reLinks.lastIndex = 0; // reset regex
+	const linkRegex = /(?:\[\[([^|\]]*)(?:\|([^|\]]*))*]]([a-z]*))/gi; // match a wikilink
+	linkRegex.lastIndex = 0; // reset regex
 
 	let match;
 	let result = '';
 	let postfixIndex = 0;
-	while ((match = reLinks.exec(data))) {
+	while ((match = linkRegex.exec(data))) {
 		// match all wikilinks
 		// FIXME: the way that link is built here isn't perfect. It is clickable, but popups preview won't recognize it in some cases.
 		result +=
@@ -418,7 +418,7 @@ Previewmaker.prototype.esWiki2HtmlPart = function (data) {
 			'">' +
 			pg.escapeHtmlAllowEntities((match[2] ? match[2] : match[1]) + match[3]) +
 			'</a>';
-		postfixIndex = reLinks.lastIndex;
+		postfixIndex = linkRegex.lastIndex;
 	}
 	// append the rest
 	result += pg.escapeHtmlAllowEntities(data.slice(postfixIndex));
@@ -426,15 +426,15 @@ Previewmaker.prototype.esWiki2HtmlPart = function (data) {
 	return result;
 };
 Previewmaker.prototype.editSummaryPreview = function () {
-	const reAes = /\/\* *(.*?) *\*\//g; // match the first section marker
-	reAes.lastIndex = 0; // reset regex
+	const sectionMarkerRegex = /\/\* *(.*?) *\*\//g; // match the first section marker
+	sectionMarkerRegex.lastIndex = 0; // reset regex
 
-	const match = reAes.exec(this.data);
+	const match = sectionMarkerRegex.exec(this.data);
 	if (match) {
 		// we have a section link. Split it, process it, combine it.
 		const prefix = this.data.slice(0, match.index).trimEnd();
 		const section = match[1];
-		const postfix = this.data.slice(reAes.lastIndex);
+		const postfix = this.data.slice(sectionMarkerRegex.lastIndex);
 
 		let start = "<span class='autocomment'>";
 		let end = '</span>';

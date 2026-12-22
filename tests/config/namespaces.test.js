@@ -25,9 +25,9 @@ describe( 'namespaces.js', () => {
 	} );
 
 	test( 'matches every name of the file namespace', () => {
-		// nsReImage() returns part of a regular expression, so put it into a full one.
+		// imageNamespaceRegex() returns part of a regular expression, so put it into a full one.
 		// eslint-disable-next-line security/detect-non-literal-regexp
-		const regex = new RegExp( `^${ popups.nsReImage() }:` );
+		const regex = new RegExp( `^${ popups.imageNamespaceRegex() }:` );
 		expect( regex.test( 'File:Example.png' ) ).toBe( true );
 		expect( regex.test( 'Image:Example.png' ) ).toBe( true );
 		expect( regex.test( 'Category:Example' ) ).toBe( false );

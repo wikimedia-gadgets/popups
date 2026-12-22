@@ -111,8 +111,8 @@ Insta.convert = function (wiki) {
 	function shiftLine() {
 		return lines.shift();
 	}
-	function emit(str) {
-		output += str;
+	function emit(text) {
+		output += text;
 	}
 
 	/**
@@ -138,8 +138,8 @@ Insta.convert = function (wiki) {
 		return result + format;
 	}
 
-	function htmlEntities(str) {
-		return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+	function htmlEntities(text) {
+		return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 	}
 
 	// Wiki text parsing to html is a nightmare.
@@ -148,16 +148,16 @@ Insta.convert = function (wiki) {
 	// unescaped ampersands in wikitext will remain unescaped and can cause invalid HTML.
 	// Browsers should all be able to handle it though. We also escape significant wikimarkup
 	// characters to prevent further matching on the processed text.
-	function htmlEscapeText(str) {
-		return str
+	function htmlEscapeText(text) {
+		return text
 			.replace(/</g, '&lt;')
 			.replace(/>/g, '&gt;')
 			.replace(/:/g, '&#58;')
 			.replace(/\[/g, '&#91;')
 			.replace(/]/g, '&#93;');
 	}
-	function htmlEscapeAttr(str) {
-		return htmlEscapeText(str).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+	function htmlEscapeAttr(text) {
+		return htmlEscapeText(text).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
 	}
 
 	/**
@@ -188,8 +188,8 @@ Insta.convert = function (wiki) {
 	/**
 	 * compare current line against a string
 	 */
-	function compareLineString(str) {
-		return lines[0] === str;
+	function compareLineString(text) {
+		return lines[0] === text;
 	}
 	/**
 	 * return char at pos
@@ -198,8 +198,8 @@ Insta.convert = function (wiki) {
 		return lines[0].charAt(pos);
 	}
 
-	function endl(str) {
-		emit(str);
+	function endl(text) {
+		emit(text);
 		shiftLine();
 	}
 
@@ -368,7 +368,7 @@ Insta.convert = function (wiki) {
 		emit('</pre>');
 	}
 
-	function parseInlineNowiki(str) {
+	function parseInlineNowiki(text) {
 		let start,
 			lastend = 0;
 		let substart = 0,
@@ -378,24 +378,24 @@ Insta.convert = function (wiki) {
 			subloop;
 		let html = '';
 
-		while ((start = str.indexOf('<nowiki>', substart)) !== -1) {
-			html += parseInlineWiki(str.slice(lastend, start));
+		while ((start = text.indexOf('<nowiki>', substart)) !== -1) {
+			html += parseInlineWiki(text.slice(lastend, start));
 			start += 8;
 			substart = start;
 			subloop = true;
 			do {
-				open = str.indexOf('<nowiki>', substart);
-				close = str.indexOf('</nowiki>', substart);
+				open = text.indexOf('<nowiki>', substart);
+				close = text.indexOf('</nowiki>', substart);
 				if (close <= open || open === -1) {
 					if (close === -1) {
-						return html + htmlEntities(str.slice(start));
+						return html + htmlEntities(text.slice(start));
 					}
 					substart = close + 9;
 					if (nestlev) {
 						nestlev--;
 					} else {
 						lastend = substart;
-						html += htmlEntities(str.slice(start, lastend - 9));
+						html += htmlEntities(text.slice(start, lastend - 9));
 						subloop = false;
 					}
 				} else {
@@ -405,37 +405,37 @@ Insta.convert = function (wiki) {
 			} while (subloop);
 		}
 
-		return html + parseInlineWiki(str.slice(lastend));
+		return html + parseInlineWiki(text.slice(lastend));
 	}
 
-	function parseInlineImages(str) {
+	function parseInlineImages(text) {
 		let start,
 			substart = 0,
 			nestlev = 0;
 		let loop, close, open, wiki, html;
 
-		while ((start = str.indexOf('[[', substart)) !== -1) {
+		while ((start = text.indexOf('[[', substart)) !== -1) {
 			if (
-				str.slice(start + 2).match(RegExp('^(Image|File|' + Insta.conf.locale.image + '):', 'i'))
+				text.slice(start + 2).match(RegExp('^(Image|File|' + Insta.conf.locale.image + '):', 'i'))
 			) {
 				loop = true;
 				substart = start;
 				do {
 					substart += 2;
-					close = str.indexOf(']]', substart);
-					open = str.indexOf('[[', substart);
+					close = text.indexOf(']]', substart);
+					open = text.indexOf('[[', substart);
 					if (close <= open || open === -1) {
 						if (close === -1) {
-							return str;
+							return text;
 						}
 						substart = close;
 						if (nestlev) {
 							nestlev--;
 						} else {
-							wiki = str.slice(start, close + 2);
+							wiki = text.slice(start, close + 2);
 							// Images are removed
 							html = '';
-							str = str.replace(wiki, html);
+							text = text.replace(wiki, html);
 							substart = start + html.length;
 							loop = false;
 						}
@@ -449,22 +449,22 @@ Insta.convert = function (wiki) {
 			}
 		}
 
-		return str;
+		return text;
 	}
 
 	/**
 	 * the output of this function doesn't respect the FILO structure of HTML but since most browsers can handle it I'll save myself the hassle
 	 */
-	function parseInlineFormatting(str) {
+	function parseInlineFormatting(text) {
 		let italic,
 			bold,
 			quotePos,
 			pos,
 			output = '';
-		while ((quotePos = str.indexOf("''", pos)) + 1) {
-			output += str.slice(pos, quotePos);
+		while ((quotePos = text.indexOf("''", pos)) + 1) {
+			output += text.slice(pos, quotePos);
 			pos = quotePos + 2;
-			if (str.charAt(quotePos + 2) === "'") {
+			if (text.charAt(quotePos + 2) === "'") {
 				pos++;
 				bold = !bold;
 				output += bold ? '<b>' : '</b>';
@@ -473,14 +473,14 @@ Insta.convert = function (wiki) {
 				output += italic ? '<i>' : '</i>';
 			}
 		}
-		return output + str.slice(pos);
+		return output + text.slice(pos);
 	}
 
-	function parseInlineWiki(str) {
-		str = parseInlineImages(str);
+	function parseInlineWiki(text) {
+		text = parseInlineImages(text);
 
 		// math
-		str = str.replace(/<(?:)math>(.*?)<\/math>/gi, '');
+		text = text.replace(/<(?:)math>(.*?)<\/math>/gi, '');
 
 		// Build a Mediawiki-formatted date string
 		let date = new Date();
@@ -498,8 +498,8 @@ Insta.convert = function (wiki) {
 		);
 
 		// text formatting
-		str =
-			str
+		text =
+			text
 				// signatures
 				.replace(/~{5}(?!~)/g, date)
 				.replace(/~{4}(?!~)/g, Insta.conf.user.name + ' ' + date)
@@ -618,7 +618,7 @@ Insta.convert = function (wiki) {
 				.replace('__NOINDEX__', '')
 				.replace('__INDEX__', '')
 				.replace('__NOEDITSECTION__', '');
-		return parseInlineFormatting(str);
+		return parseInlineFormatting(text);
 	}
 
 	// begin parsing

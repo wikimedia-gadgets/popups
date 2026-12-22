@@ -90,15 +90,15 @@ function setTitleBase() {
 // Global regexps
 
 function setMainRegex() {
-	const reStart = '[^:]*://';
+	const regexStart = '[^:]*://';
 	let preTitles =
 		// Take customizable wgScript into account (it isn't guaranteed to be index.php)
 		'(?:' + literalizeRegex(mw.config.get('wgScript')) + '|' +
 		// handle index.php (likely to work even if different from wgScript) and legacy wiki.phtml
 		literalizeRegex(mw.config.get('wgScriptPath')) + '/(?:index[.]php|wiki[.]phtml))';
 	preTitles += '[?]title=|' + literalizeRegex(pg.wiki.articlePath + '/');
-	const reEnd = '(' + preTitles + ')([^&?#]*)[^#]*(?:#(.+))?';
-	pg.re.main = RegExp(reStart + literalizeRegex(pg.wiki.sitebase) + reEnd);
+	const regexEnd = '(' + preTitles + ')([^&?#]*)[^#]*(?:#(.+))?';
+	pg.re.main = RegExp(regexStart + literalizeRegex(pg.wiki.sitebase) + regexEnd);
 }
 
 function buildSpecialPageGroup(specialPageObj) {
@@ -114,7 +114,7 @@ function buildSpecialPageGroup(specialPageObj) {
 
 function setRegexps() {
 	setMainRegex();
-	const specialNs = nsRe(pg.nsSpecialId);
+	const specialNs = namespaceRegex(pg.nsSpecialId);
 	pg.re.urlNoPopup = RegExp('((title=|/)' + specialNs + '(?:%3A|:)|section=[0-9]|^#$)');
 
 	pg.wiki.specialpagealiases.forEach((specialpage) => {
@@ -126,7 +126,7 @@ function setRegexps() {
 					buildSpecialPageGroup(specialpage) +
 					')' +
 					'(&target=|/|/' +
-					nsRe(pg.nsUserId) +
+					namespaceRegex(pg.nsUserId) +
 					':)([^?&#]*)',
 				'i'
 			);
@@ -143,7 +143,7 @@ function setRegexps() {
 					buildSpecialPageGroup(specialpage) +
 					')' +
 					'(&target=|/|/(?:' +
-					nsRe(pg.nsUserId) +
+					namespaceRegex(pg.nsUserId) +
 					':)?)(.*)',
 				'i'
 			);
@@ -160,7 +160,7 @@ function setRegexps() {
 		}
 	});
 
-	const imageNs = nsReImage();
+	const imageNs = imageNamespaceRegex();
 	// note: tries to get images in infobox templates too, e.g. movie pages, album pages etc
 	//                    (^|\[\[)image: *([^|\]]*[^|\] ]) *
 	//                    (^|\[\[)image: *([^|\]]*[^|\] ])([^0-9\]]*([0-9]+) *px)?
@@ -181,7 +181,7 @@ function setRegexps() {
 	);
 	pg.re.imageBracketCount = 6;
 
-	pg.re.category = RegExp('\\[\\[' + nsRe(pg.nsCategoryId) + ': *([^|\\]]*[^|\\] ]) *', 'i');
+	pg.re.category = RegExp('\\[\\[' + namespaceRegex(pg.nsCategoryId) + ': *([^|\\]]*[^|\\] ]) *', 'i');
 	pg.re.categoryBracketCount = 1;
 
 	pg.re.ipUser = RegExp(

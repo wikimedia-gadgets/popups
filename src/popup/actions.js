@@ -184,19 +184,19 @@ function mouseOverWikiLink(evt) {
  * @return {Element|boolean} The targeted element, or false if one can't be found.
  */
 function footnoteTarget(anchor) {
-	const aTitle = Title.fromAnchor(anchor);
+	const anchorTitle = Title.fromAnchor(anchor);
 	// We want ".3A" rather than "%3A" or "?" here, so use the anchor property directly.
-	const anch = aTitle.anchor;
-	if (!/^(cite_note-|_note-|endnote)/.test(anch)) {
+	const anchorName = anchorTitle.anchor;
+	if (!/^(cite_note-|_note-|endnote)/.test(anchorName)) {
 		return false;
 	}
 
-	const lTitle = Title.fromURL(location.href);
-	if (lTitle.toString(true) !== aTitle.toString(true)) {
+	const locationTitle = Title.fromURL(location.href);
+	if (locationTitle.toString(true) !== anchorTitle.toString(true)) {
 		return false;
 	}
 
-	let element = document.getElementById(anch);
+	let element = document.getElementById(anchorName);
 	while (element && typeof element.nodeName === 'string') {
 		const nodeName = element.nodeName.toLowerCase();
 		if (nodeName === 'li') {
@@ -562,20 +562,20 @@ function prepPreviewmaker(data, article, navpop) {
 /**
  * Try to imitate the way mediawiki generates HTML anchors from section titles
  */
-function anchorize(wikitext, anch) {
-	if (!anch) {
+function anchorize(wikitext, anchor) {
+	if (!anchor) {
 		return wikitext;
 	}
-	const anchRe = RegExp(
+	const anchorRegex = RegExp(
 		'(?:=+\\s*' +
-			literalizeRegex(anch).replace(/[_ ]/g, '[_ ]') +
+			literalizeRegex(anchor).replace(/[_ ]/g, '[_ ]') +
 			'\\s*=+|\\{\\{\\s*' +
 			getValueOf('popupAnchorRegexp') +
 			'\\s*(?:\\|[^|}]*)*?\\s*' +
-			literalizeRegex(anch) +
+			literalizeRegex(anchor) +
 			'\\s*(?:\\|[^}]*)?}})'
 	);
-	const match = wikitext.match(anchRe);
+	const match = wikitext.match(anchorRegex);
 	if (match && match.length > 0 && match[0]) {
 		return wikitext.slice(wikitext.indexOf(match[0]));
 	}
@@ -587,7 +587,7 @@ function anchorize(wikitext, anch) {
 			.replace(/[[]{2}([^|\]]*?[|])?(.*?)[\]]{2}/g, '$2')
 			.replace(/'''([^'])/g, '$1')
 			.replace(/''([^'])/g, '$1');
-		if (lines[i].match(anchRe)) {
+		if (lines[i].match(anchorRegex)) {
 			return wikitext.split('\n').slice(i).join('\n').replace(/^[^=]*/, '');
 		}
 	}

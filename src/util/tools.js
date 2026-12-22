@@ -20,23 +20,23 @@
 
 // Source: http://aktuell.de.selfhtml.org/artikel/javascript/utf8b64/utf8.htm
 
-function getJsObj(json) {
+function getJsObject(json) {
 	try {
-		const jsonRet = JSON.parse(json);
-		if (jsonRet.warnings) {
-			for (let w = 0; w < jsonRet.warnings.length; w++) {
-				if (jsonRet.warnings[w]['*']) {
-					log(jsonRet.warnings[w]['*']);
+		const parsedJson = JSON.parse(json);
+		if (parsedJson.warnings) {
+			for (let w = 0; w < parsedJson.warnings.length; w++) {
+				if (parsedJson.warnings[w]['*']) {
+					log(parsedJson.warnings[w]['*']);
 				} else {
-					log(jsonRet.warnings[w].warnings);
+					log(parsedJson.warnings[w].warnings);
 				}
 			}
-		} else if (jsonRet.error) {
-			errlog(jsonRet.error.code + ': ' + jsonRet.error.info);
+		} else if (parsedJson.error) {
+			errlog(parsedJson.error.code + ': ' + parsedJson.error.info);
 		}
-		return jsonRet;
+		return parsedJson;
 	} catch (someError) {
-		errlog('Something went wrong with getJsObj, json=' + json);
+		errlog('Something went wrong with getJsObject, json=' + json);
 		return 1;
 	}
 }
@@ -46,19 +46,19 @@ function anyChild(obj) {
 	return children.length ? children[0] : null;
 }
 
-function upcaseFirst(str) {
-	if (typeof str !== typeof '' || str === '') {
+function upcaseFirst(text) {
+	if (typeof text !== typeof '' || text === '') {
 		return '';
 	}
-	return str.charAt(0).toUpperCase() + str.slice(1);
+	return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function literalizeRegex(str) {
-	return mw.util.escapeRegExp(str);
+function literalizeRegex(text) {
+	return mw.util.escapeRegExp(text);
 }
 
-function entify(str) {
-	return str.split('&')
+function entify(text) {
+	return text.split('&')
 		.join('&amp;')
 		.split('<')
 		.join('&lt;')
@@ -79,12 +79,12 @@ function joinPath(list) {
 	return list.filter(removeNulls).join('/');
 }
 
-function simplePrintf(str, subs) {
-	if (!str || !subs) {
-		return str;
+function simplePrintf(text, subs) {
+	if (!text || !subs) {
+		return text;
 	}
 	const ret = [];
-	const s = str.split(/(%s|\$[0-9]+)/);
+	const s = text.split(/(%s|\$[0-9]+)/);
 	let i = 0;
 	do {
 		ret.push(s.shift());
@@ -123,18 +123,18 @@ function isArray(x) {
 	return x instanceof Array;
 }
 
-function repeatString(str, mult) {
+function repeatString(text, count) {
 	let ret = '';
-	for (let i = 0; i < mult; ++i) {
-		ret += str;
+	for (let i = 0; i < count; ++i) {
+		ret += text;
 	}
 	return ret;
 }
 
 function zeroFill(value, min) {
 	min = min || 2;
-	const str = value.toString();
-	return repeatString('0', min - str.length) + str;
+	const text = value.toString();
+	return repeatString('0', min - text.length) + text;
 }
 
 function map(f, o) {

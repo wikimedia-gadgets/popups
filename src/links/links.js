@@ -499,8 +499,6 @@ function changeLinkTargetLink(link) {
 	currentArticleRegexBit = '\\s*(' + currentArticleRegexBit + '(?:#[^\\[\\|]*)?)\\s*';
 	// e.g. Computer (archaic) -> \s*([Cc]omputer[_ ](?:%2528|\()archaic(?:%2528|\)))\s*
 
-	// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
-
 	const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
 	const editLink = titledWikiLink({
 		article: new Title(title),
@@ -762,9 +760,9 @@ function getHistory(wikipage, onComplete) {
 }
 
 function processHistory(download) {
-	const jsobj = getJsObj(download.data);
+	const jsObject = getJsObject(download.data);
 	try {
-		const revisions = anyChild(jsobj.query.pages).revisions;
+		const revisions = anyChild(jsObject.query.pages).revisions;
 		const edits = [];
 		for (let i = 0; i < revisions.length; ++i) {
 			edits.push({ oldid: revisions[i].revid, editor: revisions[i].user });
