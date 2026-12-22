@@ -119,43 +119,8 @@ function isRegExp(x) {
 	return x instanceof RegExp;
 }
 
-function isArray(x) {
-	return x instanceof Array;
-}
-
-function repeatString(str, mult) {
-	let ret = '';
-	for (let i = 0; i < mult; ++i) {
-		ret += str;
-	}
-	return ret;
-}
-
 function zeroFill(value, min) {
-	min = min || 2;
-	const str = value.toString();
-	return repeatString('0', min - str.length) + str;
-}
-
-function map(f, o) {
-	if (isArray(o)) {
-		return mapArray(f, o);
-	}
-	return mapObject(f, o);
-}
-function mapArray(f, o) {
-	const ret = [];
-	for (let i = 0; i < o.length; ++i) {
-		ret.push(f(o[i]));
-	}
-	return ret;
-}
-function mapObject(f, o) {
-	const ret = {};
-	for (const i in o) {
-		ret[i] = f(o[i]);
-	}
-	return ret;
+	return value.toString().padStart(min || 2, '0');
 }
 
 pg.escapeQuotesHTML = function (text) {
