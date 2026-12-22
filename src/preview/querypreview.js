@@ -137,10 +137,6 @@ function getTimeZone() {
  * Should we use an offset or can we use proper timezones
  */
 function useTimeOffset() {
-	if (typeof Intl.DateTimeFormat.prototype.formatToParts === 'undefined') {
-		// IE 11
-		return true;
-	}
 	const timeCorrection = mw.user.options.get('timecorrection');
 	if (timeCorrection && !timeCorrection.includes('ZoneInfo|')) {
 		// System| Default system time, default for users who didn't configure timezone
@@ -362,7 +358,7 @@ function convertTimeZone(date, timeZone) {
 }
 
 function formattedDateTime(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		return formattedDate(date) + ' ' + formattedTime(date);
 	}
@@ -382,7 +378,7 @@ function formattedDateTime(date) {
 }
 
 function formattedDate(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());
@@ -400,7 +396,7 @@ function formattedDate(date) {
 }
 
 function formattedTime(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());

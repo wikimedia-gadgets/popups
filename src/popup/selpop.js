@@ -6,11 +6,6 @@ function getEditboxSelection() {
 	} catch (dang) {
 		return;
 	}
-	// IE, Opera
-	if (document.selection) {
-		return document.selection.createRange().text;
-	}
-	// Mozilla
 	const selStart = editbox.selectionStart;
 	const selEnd = editbox.selectionEnd;
 	return editbox.value.slice(selStart, selEnd);

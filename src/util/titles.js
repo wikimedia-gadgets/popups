@@ -160,15 +160,7 @@ Title.prototype.fromURL = function (url) {
 		return this;
 	}
 
-	// NOTE : playing with decodeURI, encodeURI, escape, unescape,
-	// we seem to be able to replicate the IE borked encoding
-
-	// IE doesn't do this new-fangled utf-8 thing.
-	// and it's worse than that.
-	// IE seems to treat the query string differently to the rest of the url
-	// the query is treated as bona-fide utf8, but the first bit of the url is pissed around with
-
-	// we fix up & for all browsers, just in case.
+	// Encode & in the path, so that it is not read as a query parameter separator.
 	const splitted = url.split('?');
 	splitted[0] = splitted[0].split('&').join('%26');
 
@@ -229,13 +221,7 @@ Title.prototype.fromURL = function (url) {
 			m[2] = m[2].split('+').join('_');
 		}
 		const extracted = m[2] + (m[3] ? '#' + m[3] : '');
-		if (pg.flag.isSafari && /%25[0-9A-Fa-f]{2}/.test(extracted)) {
-			// Fix Safari issue
-			// Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
-			this.setUtf(decodeURIComponent(unescape(extracted)));
-		} else {
-			this.setUtf(this.decodeNasties(extracted));
-		}
+		this.setUtf(this.decodeNasties(extracted));
 	}
 	return this;
 };

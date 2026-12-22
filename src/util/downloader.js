@@ -11,9 +11,7 @@
  * @param {string} url The url to download. This can be omitted and supplied later.
  */
 function Downloader(url) {
-	if (typeof XMLHttpRequest !== 'undefined') {
-		this.http = new XMLHttpRequest();
-	}
+	this.http = new XMLHttpRequest();
 
 	/**
 	 * The url to download
@@ -180,13 +178,10 @@ Downloader.prototype.getStatus = function () {
  * @param {string} url The url to download
  * @param {number} id The ID of the {@link Downloader} object
  * @param {Function} callback The callback function invoked on success
- * @return {string|Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
+ * @return {Downloader} the {@link Downloader} object created
  */
 function newDownload(url, id, callback, onfailure) {
 	const download = new Downloader(url);
-	if (!download.http) {
-		return 'ohdear';
-	}
 	download.id = id;
 	download.setTarget();
 	if (!onfailure) {
@@ -248,13 +243,10 @@ function fakeDownload(url, id, callback, data, lastModified, owner) {
  * @param {string} url The url to download
  * @param {number} id The ID of the {@link Downloader} object
  * @param {Function} callback The callback function invoked on success
- * @return {string|Downloader} the {@link Downloader} object created, or 'ohdear' if an unsupported browser
+ * @return {Downloader} the {@link Downloader} object created
  */
 function startDownload(url, id, callback) {
 	const download = newDownload(url, id, callback);
-	if (typeof download === typeof '') {
-		return download;
-	}
 	download.start();
 	return download;
 }
