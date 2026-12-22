@@ -31,6 +31,25 @@ describe( 'dab.js', () => {
 		expect( popups.execCmds( '[[Mercury]] and [[mercury|it]]', commands ) ).toBe( '[[Mercury (planet)|Mercury]] and [[Mercury (planet)|it]]' );
 	} );
 
+	test.each( [
+		'x~;s~.+~Replaced~;s~y',
+		'a\\~b',
+		'Cost $1 and $& (dollars)'
+	] )( 'puts the link target %j into the page as it is', ( target ) => {
+		const link = parseHTML( popups.retargetDab( target, 'Mercury', 'Mercury', 'Example' ) );
+		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );
+		expect( commands ).toHaveLength( 3 );
+		expect( popups.execCmds( 'Text [[Mercury]] and [[mercury|it]].', commands ) ).toBe( `Text [[${ target }|Mercury]] and [[${ target }|it]].` );
+	} );
+
+	test( 'handles disambiguation pages whose titles contain the separator', () => {
+		const oldTarget = 'A~;s~.+~Replaced~;s~B';
+		const link = parseHTML( popups.retargetDab( 'Target', oldTarget, oldTarget, 'Example' ) );
+		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );
+		expect( commands ).toHaveLength( 3 );
+		expect( popups.execCmds( `Text [[${ oldTarget }]].`, commands ) ).toBe( `Text [[Target|${ oldTarget }]].` );
+	} );
+
 	test( 'creates a link that removes red links', () => {
 		const link = parseHTML( popups.popupRedlinkHTML( new popups.Title( 'Missing page' ) ) );
 		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );

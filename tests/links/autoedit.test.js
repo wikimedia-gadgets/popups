@@ -28,6 +28,7 @@ describe( 'autoedit.js', () => {
 		const form = createEditForm( 'foo and foo' );
 		const params = new URLSearchParams( {
 			autoimpl: popups.popupString( 'autoedit_version' ),
+			actoken: popups.autoClickToken(),
 			autoedit: 's~foo~bar~g',
 			autosummary: 'Example summary',
 			autominor: 'true'
@@ -42,6 +43,35 @@ describe( 'autoedit.js', () => {
 		history.replaceState( null, '', originalUrl );
 		form.remove();
 		delete document.editform;
+	} );
+
+	test( 'ignores the parameters in the URL if the token is missing or wrong', () => {
+		const originalUrl = location.href;
+		for ( const token of [ null, 'wrong' ] ) {
+			const form = createEditForm( 'foo and foo' );
+			const params = new URLSearchParams( {
+				autoimpl: popups.popupString( 'autoedit_version' ),
+				autoedit: 's~foo~bar~g',
+				autosummary: 'Example summary'
+			} );
+			if ( token ) {
+				params.set( 'actoken', token );
+			}
+			history.replaceState( null, '', `/w/index.php?title=Example&action=edit&${ params }` );
+			popups.autoEdit.alreadyRan = false;
+			popups.autoEdit();
+			expect( form.wpTextbox1.value ).toBe( 'foo and foo' );
+			expect( form.wpSummary.value ).toBe( '' );
+			form.remove();
+			delete document.editform;
+		}
+		history.replaceState( null, '', originalUrl );
+	} );
+
+	test( 'keeps an escaped backslash before "n" or the separator', () => {
+		const commands = popups.parseCmd( 's~a~\\\\n\\\\\\~~' );
+		expect( commands ).toHaveLength( 1 );
+		expect( commands[ 0 ].to ).toBe( '\\n\\~' );
 	} );
 
 	test( 'adds information about the revision to a revert summary', () => {
