@@ -137,10 +137,6 @@ function getTimeZone() {
  * Should we use an offset or can we use proper timezones
  */
 function useTimeOffset() {
-	if (typeof Intl.DateTimeFormat.prototype.formatToParts === 'undefined') {
-		// IE 11
-		return true;
-	}
 	const timeCorrection = mw.user.options.get('timecorrection');
 	if (timeCorrection && !timeCorrection.includes('ZoneInfo|')) {
 		// System| Default system time, default for users who didn't configure timezone

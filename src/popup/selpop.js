@@ -1,16 +1,10 @@
 function getEditboxSelection() {
-	// see http://www.webgurusforum.com/8/12/0
 	let editbox;
 	try {
 		editbox = document.editform.wpTextbox1;
 	} catch (dang) {
 		return;
 	}
-	// IE, Opera
-	if (document.selection) {
-		return document.selection.createRange().text;
-	}
-	// Mozilla
 	const selStart = editbox.selectionStart;
 	const selEnd = editbox.selectionEnd;
 	return editbox.value.slice(selStart, selEnd);

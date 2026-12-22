@@ -8,7 +8,7 @@ function popupHandleEscape(evt) {
 }
 
 function popupHandleKeypress(evt) {
-	const keyCode = window.event ? window.event.keyCode : evt.keyCode ? evt.keyCode : evt.which;
+	const keyCode = evt.keyCode || evt.which;
 	if (!keyCode || !pg.current.link || !pg.current.link.navpopup) {
 		return;
 	}
@@ -55,16 +55,12 @@ function addPopupShortcuts() {
 function rmPopupShortcuts() {
 	popupHandleKeypress.lastPopupLinkSelected = null;
 	document.removeEventListener('keydown', popupHandleEscape);
-	try {
-		if (document.oldPopupOnkeypress && document.oldPopupOnkeypress === popupHandleKeypress) {
-			// panic
-			document.onkeypress = null;
-			return;
-		}
-		document.onkeypress = document.oldPopupOnkeypress;
-	} catch (nasties) {
-		/* IE goes here */
+	if (document.oldPopupOnkeypress && document.oldPopupOnkeypress === popupHandleKeypress) {
+		// panic
+		document.onkeypress = null;
+		return;
 	}
+	document.onkeypress = document.oldPopupOnkeypress;
 }
 
 function addLinkProperty(html, property) {
