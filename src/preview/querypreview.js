@@ -533,7 +533,7 @@ function APIbacklinksPreviewHTML(article, download) {
 		for (let i = 0; i < list.length; i++) {
 			const t = new Title(list[i].title);
 			html.push(
-				'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + entify(t.toString()) + '</a>'
+				'<a href="' + pg.wiki.titlebase + t.urlString() + '">' + pg.escapeQuotesHTML(t.toString()) + '</a>'
 			);
 		}
 		html = html.join(', ');

@@ -57,17 +57,6 @@ function literalizeRegex(str) {
 	return mw.util.escapeRegExp(str);
 }
 
-function entify(str) {
-	return str.split('&')
-		.join('&amp;')
-		.split('<')
-		.join('&lt;')
-		.split('>')
-		.join('&gt;')
-		.split('"')
-		.join('&quot;');
-}
-
 /**
  * Array filter function
  */

@@ -69,16 +69,16 @@ function shortenDiffString(str, context) {
 function diffString(oldText, newText) {
 	const splitRe = /([[]{2}|[\]]{2}|[{]{2,3}|[}]{2,3}|[|]|=|<|>|[*:]+|\s|\b)/;
 
-	//  We need to split the strings oldText and newText first, and entify() the parts
+	//  We need to split the strings oldText and newText first, and escape the parts
 	//  individually, so that the HTML entities are never cut apart. (AxelBoldt)
 	let i;
 	const oldWords = oldText.split(splitRe);
 	const newWords = newText.split(splitRe);
 	for (i = 0; i < oldWords.length; ++i) {
-		oldWords[i] = entify(oldWords[i]);
+		oldWords[i] = pg.escapeQuotesHTML(oldWords[i]);
 	}
 	for (i = 0; i < newWords.length; ++i) {
-		newWords[i] = entify(newWords[i]);
+		newWords[i] = pg.escapeQuotesHTML(newWords[i]);
 	}
 
 	const out = diff(oldWords, newWords);
