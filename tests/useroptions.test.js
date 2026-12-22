@@ -2,7 +2,7 @@
 
 const { FakeXHR, createEditForm, loadPopups, parseHTML } = require( './helper.js' );
 
-// One test (or a few) for each option on https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups#Options, in the same order and sections as that page. Users set these options in their common.js, for example `window.popupDelay = 1;`, so the tests set them the same way.
+// One test (or a few) for each option on https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups#Options. Users set these options in their common.js, for example `window.popupDelay = 1;`, so the tests set them the same way.
 describe( 'user options', () => {
 	let popups, pg, Title;
 	const changedOptions = new Set();
