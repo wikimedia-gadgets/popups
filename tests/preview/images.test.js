@@ -35,6 +35,26 @@ describe( 'images.js', () => {
 		expect( element.querySelector( 'a' ).href ).toBe( 'https://example.org/File:Example.png' );
 	} );
 
+	// https://phabricator.wikimedia.org/T187064
+	test.each( [
+		[ 'leaves out images from the bad image list in the popup of a page', 'Foo & bar', false ],
+		[ "shows images from the bad image list in the popup of the file's own page", 'File:Example.png', true ]
+	] )( '%s', ( name, title, shown ) => {
+		FakeXHR.requests = [];
+		pg.cache.pages = [];
+		const element = parseHTML( '<div>' + popups.imageHTML( null, 3 ) + '</div>' );
+		document.body.appendChild( element );
+		const article = new popups.Title( title );
+		pg.current.article = article;
+		popups.loadImage( new popups.Title( 'File:Example.png' ), { idNumber: 3, visible: true, pending: 0, article } );
+		const url = FakeXHR.requests[ 0 ].url;
+		expect( url ).toContain( 'iiprop=url|mime|badfile' );
+		expect( url.includes( '&iibadfilecontexttitle=Foo_%26_bar' ) ).toBe( !shown );
+		FakeXHR.requests[ 0 ].respond( { query: { pages: [ { title: 'File:Example.png', imageinfo: [ { thumburl: 'https://example.org/thumb.png', badfile: true } ] } ] } } );
+		element.remove();
+		expect( element.querySelector( 'img' ).src === 'https://example.org/thumb.png' ).toBe( shown );
+	} );
+
 	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Feature_request:_Show_larger_version_of_image_on_click_with_"sizetoggle"
 	test( 'downloads a larger thumbnail when the image is enlarged', () => {
 		FakeXHR.requests = [];
