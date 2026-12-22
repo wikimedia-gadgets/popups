@@ -93,6 +93,18 @@ describe( 'titles.js', () => {
 		expect( isPopupLink( 'https://example.org/wiki/Foo' ) ).toBe( false );
 	} );
 
+	// https://phabricator.wikimedia.org/T395898
+	test( 'does not give popups to links to talk page comments and threads, or to button links', () => {
+		const isPopupLink = ( html ) => popups.isPopupLink( parseHTML( html ) );
+		expect( isPopupLink( '<a class="ext-discussiontools-init-timestamplink" href="/wiki/Talk:Foo">12:00, 1 January 2024</a>' ) ).toBe( false );
+		expect( isPopupLink( '<a href="/wiki/Talk:Foo#c-Example-20240130130500-Some_heading">Latest comment</a>' ) ).toBe( false );
+		expect( isPopupLink( '<a href="/wiki/Talk:Foo#h-Some_heading-20240130130500">Latest thread</a>' ) ).toBe( false );
+		expect( isPopupLink( '<a role="button" href="/wiki/Talk:Foo">subscribe</a>' ) ).toBe( false );
+		// Normal section links still get popups, even if the section's name starts with "c-".
+		expect( isPopupLink( '<a href="/wiki/Talk:Foo#Some_heading">section</a>' ) ).toBe( true );
+		expect( isPopupLink( '<a href="/wiki/Foo#c-section">section</a>' ) ).toBe( true );
+	} );
+
 	test( 'only gives popups to link elements', () => {
 		const isPopupLink = ( html ) => popups.isPopupLink( parseHTML( html ) );
 		expect( isPopupLink( '<a href="/wiki/abc">abc</a>' ) ).toBe( true );
