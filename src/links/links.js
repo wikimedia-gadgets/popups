@@ -462,14 +462,14 @@ function generalLink(link) {
 }
 
 function appendParamsToLink(linkstr, params) {
-	const parts = linkstr.split(/(href="[^"]+?)"/i);
-	if (parts.length < 2) {
+	const template = document.createElement('template');
+	template.innerHTML = linkstr;
+	const link = template.content.querySelector('a[href]');
+	if (!link) {
 		return null;
 	}
-	let ret = parts.shift() + parts.shift();
-	ret += '&' + params + '"';
-	ret += parts.join('');
-	return ret;
+	link.setAttribute('href', link.getAttribute('href') + '&' + params);
+	return template.innerHTML;
 }
 
 function changeLinkTargetLink(link) {
