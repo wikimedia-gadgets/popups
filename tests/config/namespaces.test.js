@@ -33,6 +33,20 @@ describe( 'namespaces.js', () => {
 		expect( regex.test( 'Category:Example' ) ).toBe( false );
 	} );
 
+	test( 'matches namespace names that contain a space', () => {
+		const namespaceIds = mw.config.get( 'wgNamespaceIds' );
+		// Vietnamese
+		namespaceIds[ 'tập_tin' ] = 6;
+		// eslint-disable-next-line security/detect-non-literal-regexp
+		const regex = new RegExp( `^${ popups.nsReImage() }:` );
+		const previewmaker = new popups.Previewmaker( '[[Tập tin:Example.png|nhỏ|Caption]] Text', '', {} );
+		previewmaker.killImages();
+		delete namespaceIds[ 'tập_tin' ];
+		expect( regex.test( 'Tập tin:Example.png' ) ).toBe( true );
+		expect( regex.test( 'Tập_tin:Example.png' ) ).toBe( true );
+		expect( previewmaker.data ).toBe( 'Text' );
+	} );
+
 	test( 'only recognizes interwiki links on Wikimedia wikis', () => {
 		expect( pg.re.interwiki.test( 'fr:Exemple' ) ).toBe( true );
 		pg.wiki.wikimedia = false;
