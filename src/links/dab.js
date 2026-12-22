@@ -102,7 +102,7 @@ function makeFixDabs(wikiText, navpop) {
 	if (
 		getValueOf('popupFixDabs') &&
 		isDisambig(wikiText, navpop.article) &&
-		Title.fromURL(location.href).namespaceId() !== pg.nsSpecialId &&
+		mw.config.get('wgNamespaceNumber') !== pg.nsSpecialId &&
 		navpop.article.talkPage()
 	) {
 		setPopupHTML(makeFixDab(wikiText, navpop), 'popupFixDab', navpop.idNumber);
