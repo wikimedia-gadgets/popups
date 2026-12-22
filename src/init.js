@@ -78,10 +78,7 @@ function setTitleBase() {
 	pg.wiki.apicommonsbase = protocol + '//' + pg.wiki.commons + pg.wiki.APIPath;
 	pg.re.basenames = RegExp(
 		'^(' +
-			map(literalizeRegex, [
-				pg.wiki.titlebase,
-				pg.wiki.articlebase,
-			]).join('|') +
+			[pg.wiki.titlebase, pg.wiki.articlebase].map(literalizeRegex).join('|') +
 			')'
 	);
 }

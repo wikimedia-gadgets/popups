@@ -370,9 +370,9 @@ function formattedDateTime(date) {
 	if (getMWDateFormat() === 'ISO 8601') {
 		const localDate = convertTimeZone(date, getTimeZone());
 		return (
-			map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-') +
+			[localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()].map((number) => zeroFill(number)).join('-') +
 			'T' +
-			map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':')
+			[localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()].map((number) => zeroFill(number)).join(':')
 		);
 	}
 
@@ -386,12 +386,12 @@ function formattedDate(date) {
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate()]).join('-');
+		return [localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate()].map((number) => zeroFill(number)).join('-');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
 		const localDate = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()]).join('-');
+		return [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()].map((number) => zeroFill(number)).join('-');
 	}
 
 	const options = getValueOf('popupDateFormatterOptions');
@@ -404,12 +404,12 @@ function formattedTime(date) {
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [localDate.getUTCHours(), localDate.getUTCMinutes(), localDate.getUTCSeconds()]).join(':');
+		return [localDate.getUTCHours(), localDate.getUTCMinutes(), localDate.getUTCSeconds()].map((number) => zeroFill(number)).join(':');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
 		const localDate = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()]).join(':');
+		return [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()].map((number) => zeroFill(number)).join(':');
 	}
 
 	const options = getValueOf('popupTimeFormatterOptions');
