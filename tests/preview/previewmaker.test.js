@@ -36,6 +36,26 @@ describe( 'previewmaker.js', () => {
 		expect( previewmaker.data ).toBe( expected );
 	} );
 
+	// https://phabricator.wikimedia.org/T138903
+	test.each( [
+		[ 'a<includeonly>{{{1}}}</includeonly>b', 'ab' ],
+		[ 'a<INCLUDEONLY >x\ny</includeonly >b<includeonly>c</includeonly>d', 'abd' ],
+		// MediaWiki hides everything after an <includeonly> that isn't closed.
+		[ 'a<includeonly>b\nc', 'a' ],
+		// The contents of <noinclude> and <onlyinclude> are shown on the page itself.
+		[ '<onlyinclude>a</onlyinclude><noinclude>b</noinclude>', '<onlyinclude>a</onlyinclude><noinclude>b</noinclude>' ]
+	] )( 'killIncludeonly() removes <includeonly> sections from %j', ( wikitext, expected ) => {
+		const previewmaker = create( wikitext );
+		previewmaker.killIncludeonly();
+		expect( previewmaker.data ).toBe( expected );
+	} );
+
+	test( 'previews of templates leave out <includeonly> sections and show <noinclude> sections', () => {
+		const previewmaker = create( '<includeonly>{{#if:{{{1|}}}|[[Category:Foo]]}}</includeonly>A box about examples.<noinclude> Documentation.</noinclude>', 'Template:Example' );
+		previewmaker.makePreview();
+		expect( parseHTML( '<div>' + previewmaker.html + '</div>' ).textContent.trim() ).toBe( 'A box about examples. Documentation.' );
+	} );
+
 	test( 'limits the number of sentences, without splitting at abbreviations', () => {
 		pg.option.popupMaxPreviewSentences = 2;
 		const previewmaker = create( 'Dr. Example is here. This is second. This is third.' );
