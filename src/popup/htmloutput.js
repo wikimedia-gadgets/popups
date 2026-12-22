@@ -58,6 +58,7 @@ function fillEmptySpans(args) {
 		article = new Title().fromAnchor(anchor);
 		hint = anchor.originalTitle || article.hintValue();
 		params = parseParams(anchor.href);
+		// TODO: possible bug: popupHistoricalLinks = false has no effect, because the structures make their links from popupInfo.params, which still has the oldid.
 		oldid = getValueOf('popupHistoricalLinks') ? params.oldid : null;
 		rcid = params.rcid;
 	}

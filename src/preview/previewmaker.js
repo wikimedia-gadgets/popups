@@ -299,6 +299,7 @@ Previewmaker.prototype.firstBit = function () {
 	let sentenceCount = this.maxSentences;
 	let preview = this.firstSentences(text, sentenceCount);
 
+	// TODO: possible bug: This only leaves out whole sentences, so if the first sentence is longer than popupMaxPreviewCharacters, the preview is longer too.
 	do {
 		preview = this.firstSentences(text, sentenceCount);
 		--sentenceCount;
