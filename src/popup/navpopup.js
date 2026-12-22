@@ -224,9 +224,8 @@ Mousetracker.prototype.disable = function () {
 
 /**
  * Creates a new Navpopup.
- * Gets a UID for the popup and
+ * Gets a UID for the popup and creates its main div.
  *
- * @param {Object} init Contructor object. If <code>init.draggable</code> is true or absent, the popup becomes draggable.
  * @constructor
  * @class The Navpopup class. This generates popup hints, and does some management of them.
  */
@@ -330,10 +329,6 @@ function Navpopup() {
 	 */
 	this.mainDiv = null;
 	this.createMainDiv();
-
-	//  if (!init || typeof init.popupsDraggable=='undefined' || init.popupsDraggable) {
-	//      this.makeDraggable(true);
-	//  }
 }
 
 /**
@@ -390,16 +385,11 @@ Navpopup.prototype.limitHorizontalPosition = function () {
 	}
 	this.updateDimensions();
 	const x = this.left;
-	const w = this.width;
+	const width = this.width;
 	const cWidth = document.body.clientWidth;
 
-	//  log('limitHorizontalPosition: x='+x+
-	//          ', this.left=' + this.left +
-	//          ', this.width=' + this.width +
-	//          ', cWidth=' + cWidth);
-
 	if (
-		(x + w) >= cWidth ||
+		(x + width) >= cWidth ||
 		(x > 0 &&
 			this.maxWidth &&
 			this.width < this.maxWidth &&
@@ -492,8 +482,8 @@ Navpopup.prototype.showSoonIfStable = function (time) {
 			newY = Navpopup.tracker.y;
 		const dx = savedThis.stableX - newX,
 			dy = savedThis.stableY - newY;
-		const fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-		if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
+		const fuzzSquared = 0; // savedThis.fuzz * savedThis.fuzz;
+		if ((dx * dx) <= fuzzSquared && (dy * dy) <= fuzzSquared) {
 			log('mouse is stable');
 			clearInterval(savedThis.showSoonStableTimer);
 			savedThis.reposition(newX + 2, newY + 2);
@@ -647,10 +637,10 @@ Navpopup.prototype.makeDraggable = function (handleName) {
 	if (!dragHandle) {
 		dragHandle = this.mainDiv;
 	}
-	const np = this;
+	const navpop = this;
 	drag.endHook = function (x, y) {
 		Navpopup.tracker.dirty = true;
-		np.reposition(x, y);
+		navpop.reposition(x, y);
 	};
 	drag.init(dragHandle, this.mainDiv);
 };
@@ -750,9 +740,9 @@ Navpopup.prototype.addDownload = function (download) {
  */
 Navpopup.prototype.abortDownloads = function () {
 	for (let i = 0; i < this.downloads.length; ++i) {
-		const d = this.downloads[i];
-		if (d && d.abort) {
-			d.abort();
+		const download = this.downloads[i];
+		if (download && download.abort) {
+			download.abort();
 		}
 	}
 	this.downloads = [];

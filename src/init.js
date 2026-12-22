@@ -114,14 +114,14 @@ function buildSpecialPageGroup(specialPageObj) {
 
 function setRegexps() {
 	setMainRegex();
-	const sp = nsRe(pg.nsSpecialId);
-	pg.re.urlNoPopup = RegExp('((title=|/)' + sp + '(?:%3A|:)|section=[0-9]|^#$)');
+	const specialNs = nsRe(pg.nsSpecialId);
+	pg.re.urlNoPopup = RegExp('((title=|/)' + specialNs + '(?:%3A|:)|section=[0-9]|^#$)');
 
 	pg.wiki.specialpagealiases.forEach((specialpage) => {
 		if (specialpage.realname === 'Contributions') {
 			pg.re.contribs = RegExp(
 				'(title=|/)' +
-					sp +
+					specialNs +
 					'(?:%3A|:)(?:' +
 					buildSpecialPageGroup(specialpage) +
 					')' +
@@ -132,13 +132,13 @@ function setRegexps() {
 			);
 		} else if (specialpage.realname === 'Diff') {
 			pg.re.specialdiff = RegExp(
-				'/' + sp + '(?:%3A|:)(?:' + buildSpecialPageGroup(specialpage) + ')/([^?#]*)',
+				'/' + specialNs + '(?:%3A|:)(?:' + buildSpecialPageGroup(specialpage) + ')/([^?#]*)',
 				'i'
 			);
 		} else if (specialpage.realname === 'Emailuser') {
 			pg.re.email = RegExp(
 				'(title=|/)' +
-					sp +
+					specialNs +
 					'(?:%3A|:)(?:' +
 					buildSpecialPageGroup(specialpage) +
 					')' +
@@ -150,7 +150,7 @@ function setRegexps() {
 		} else if (specialpage.realname === 'Whatlinkshere') {
 			pg.re.backlinks = RegExp(
 				'(title=|/)' +
-					sp +
+					specialNs +
 					'(?:%3A|:)(?:' +
 					buildSpecialPageGroup(specialpage) +
 					')' +
@@ -160,21 +160,21 @@ function setRegexps() {
 		}
 	});
 
-	const im = nsReImage();
+	const imageNs = nsReImage();
 	// note: tries to get images in infobox templates too, e.g. movie pages, album pages etc
 	//                    (^|\[\[)image: *([^|\]]*[^|\] ]) *
 	//                    (^|\[\[)image: *([^|\]]*[^|\] ])([^0-9\]]*([0-9]+) *px)?
 	//                                                      $4 = 120 as in 120px
 	pg.re.image = RegExp(
 		'(^|\\[\\[)' +
-			im +
+			imageNs +
 			': *([^|\\]]*[^|\\] ])' +
 			'([^0-9\\]]*([0-9]+) *px)?|(?:\\n *[|]?|[|]) *' +
 			'(' +
 			getValueOf('popupImageVarsRegexp') +
 			')' +
 			' *= *(?:\\[\\[ *)?(?:' +
-			im +
+			imageNs +
 			':)?' +
 			'([^|]*?)(?:\\]\\])? *[|]? *\\n',
 		'img'
@@ -248,8 +248,9 @@ function getMwApi() {
 	return pg.api.client;
 }
 
-// We need a callback since this might end up asynchronous because of
-// the mw.loader.using() call.
+/**
+ * We need a callback since this might end up asynchronous because of the mw.loader.using() call.
+ */
 function setupPopups(callback) {
 	if (setupPopups.completed) {
 		if (typeof callback === 'function') {

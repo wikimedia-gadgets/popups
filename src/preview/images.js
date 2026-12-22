@@ -1,4 +1,6 @@
-// load image of type Title.
+/**
+ * load image of type Title.
+ */
 function loadImage(image, navpop) {
 	if (typeof image.stripNamespace !== 'function') {
 		alert('loadImages bad');
@@ -15,21 +17,23 @@ function loadImage(image, navpop) {
 	const url = imageInfoUrl(image, getValueOf('popupImageSizeLarge'));
 
 	pendingNavpopTask(navpop);
-	const callback = function (d) {
-		popupsInsertImage(navpop.idNumber, navpop, d);
+	const callback = function (download) {
+		popupsInsertImage(navpop.idNumber, navpop, download);
 	};
-	const go = function () {
+	const downloadImageInfo = function () {
 		getPageWithCaching(url, callback, navpop);
 		return true;
 	};
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-		go();
+		downloadImageInfo();
 	} else {
-		navpop.addHook(go, 'unhide', 'after', 'DOWNLOAD_IMAGE_QUERY_DATA');
+		navpop.addHook(downloadImageInfo, 'unhide', 'after', 'DOWNLOAD_IMAGE_QUERY_DATA');
 	}
 }
 
-// Returns the API URL for getting information about an image, including a thumbnail that is at least as wide as the given width (in pixels), if the image is large enough.
+/**
+ * Returns the API URL for getting information about an image, including a thumbnail that is at least as wide as the given width (in pixels), if the image is large enough.
+ */
 function imageInfoUrl(image, width) {
 	let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query';
 	url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + width;
@@ -71,8 +75,8 @@ function popupsInsertImage(id, navpop, download) {
 		log("fullsize imagethumb, but not sure if it's an image");
 	}
 
-	const a = document.getElementById('popupImageLink' + id);
-	if (a === null) {
+	const anchor = document.getElementById('popupImageLink' + id);
+	if (anchor === null) {
 		return null;
 	}
 
@@ -80,26 +84,28 @@ function popupsInsertImage(id, navpop, download) {
 	switch (getValueOf('popupThumbAction')) {
 		case 'imagepage':
 			if (pg.current.article.namespaceId() !== pg.nsImageId) {
-				a.href = imageinfo.descriptionurl;
+				anchor.href = imageinfo.descriptionurl;
 				// FIXME: unreliable pg.idNumber
 				popTipsSoonFn('popupImage' + id)();
 				break;
 			}
 		/* falls through */
 		case 'sizetoggle':
-			a.onclick = function () {
+			anchor.onclick = function () {
 				toggleSize(popupImage, new Title(imagepage.title), navpop);
 			};
-			a.title = popupString('Toggle image size');
+			anchor.title = popupString('Toggle image size');
 			return;
 		case 'linkfull':
-			a.href = imageinfo.url;
-			a.title = popupString('Open full-size image');
+			anchor.href = imageinfo.url;
+			anchor.title = popupString('Open full-size image');
 			return;
 	}
 }
 
-// Toggles the image between inline small and navpop fullwidth.
+/**
+ * Toggles the image between inline small and navpop fullwidth.
+ */
 function toggleSize(img, image, navpop) {
 	if (img.style.width) {
 		img.style.width = '';
@@ -123,25 +129,27 @@ function toggleSize(img, image, navpop) {
 	}, navpop);
 }
 
-// Returns one title of an image from wikiText.
+/**
+ * Returns one title of an image from wikiText.
+ */
 function getValidImageFromWikiText(wikiText) {
 	// nb in pg.re.image we're interested in the second bracketed expression
 	// this may change if the regex changes :-(
 	let matched = null;
 	let match;
 	// strip html comments, used by evil bots :-(
-	const t = removeMatchesUnless(
+	const withoutComments = removeMatchesUnless(
 		wikiText,
 		/(<!--[\s\S]*?-->)/,
 		1,
 		/^<!--[^[]*popup/i
 	);
 
-	while ((match = pg.re.image.exec(t))) {
+	while ((match = pg.re.image.exec(withoutComments))) {
 		// now find a sane image name - exclude templates by seeking {
-		const m = match[2] || match[6];
-		if (m && isValidImageName(m)) {
-			matched = m;
+		const imageName = match[2] || match[6];
+		if (imageName && isValidImageName(imageName)) {
+			matched = imageName;
 			break;
 		}
 	}
@@ -152,11 +160,11 @@ function getValidImageFromWikiText(wikiText) {
 	return mw.config.get('wgFormattedNamespaces')[pg.nsImageId] + ':' + upcaseFirst(matched);
 }
 
-function removeMatchesUnless(str, re1, parencount, re2) {
-	const split = str.split(re1);
-	const c = parencount + 1;
+function removeMatchesUnless(str, removeRegex, parencount, keepRegex) {
+	const split = str.split(removeRegex);
+	const step = parencount + 1;
 	for (let i = 0; i < split.length; ++i) {
-		if (i % c === 0 || re2.test(split[i])) {
+		if (i % step === 0 || keepRegex.test(split[i])) {
 			continue;
 		}
 		split[i] = '';

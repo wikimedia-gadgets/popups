@@ -1,5 +1,4 @@
 function substitute(data, cmdBody) {
-	// alert('sub\nfrom: '+cmdBody.from+'\nto: '+cmdBody.to+'\nflags: '+cmdBody.flags);
 	const fromRe = RegExp(cmdBody.from, cmdBody.flags);
 	return data.replace(fromRe, cmdBody.to);
 }
@@ -16,22 +15,24 @@ function parseCmd(str) {
 	if (!str.length) {
 		return [];
 	}
-	let p = false;
+	let command = false;
 	switch (str.charAt(0)) {
 		case 's':
-			p = parseSubstitute(str);
+			command = parseSubstitute(str);
 			break;
 		default:
 			return false;
 	}
-	if (p) {
-		return [p].concat(parseCmd(p.remainder));
+	if (command) {
+		return [command].concat(parseCmd(command.remainder));
 	}
 	return false;
 }
 
-// FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
-// Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
+/**
+ * FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
+ * Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
+ */
 function unEscape(str, sep) {
 	return str
 		.split('\\\\')
@@ -100,12 +101,12 @@ function skipToEnd(str) {
 	return { segment: str, remainder: '' };
 }
 
-function findNext(str, ch) {
+function findNext(str, delimiter) {
 	for (let i = 0; i < str.length; ++i) {
 		if (str.charAt(i) === '\\') {
 			// Skip the escaped character.
 			++i;
-		} else if (str.charAt(i) === ch) {
+		} else if (str.charAt(i) === delimiter) {
 			return i;
 		}
 	}
@@ -174,20 +175,20 @@ function autoEdit() {
 				pg.wiki.apiwikibase +
 				'?action=query&format=json&formatversion=2&prop=revisions&revids=' +
 				rvid;
-			startDownload(url, null, autoEdit2);
+			startDownload(url, null, autoEditSetSummary);
 		} else {
-			autoEdit2();
+			autoEditSetSummary();
 		}
 	});
 }
 
-function autoEdit2(d) {
+function autoEditSetSummary(download) {
 	let summary = mw.util.getParamValue('autosummary');
 	let summaryprompt = mw.util.getParamValue('autosummaryprompt');
 	let summarynotice = '';
-	if (d && d.data && mw.util.getParamValue('autorv')) {
-		const s = getRvSummary(summary, d.data);
-		if (s === false) {
+	if (download && download.data && mw.util.getParamValue('autorv')) {
+		const rvSummary = getRvSummary(summary, download.data);
+		if (rvSummary === false) {
 			summaryprompt = true;
 			summarynotice = popupString(
 				'Failed to get revision information, please edit manually.\n\n'
@@ -198,7 +199,7 @@ function autoEdit2(d) {
 				'(unknown)',
 			]);
 		} else {
-			summary = s;
+			summary = rvSummary;
 		}
 	}
 	if (summaryprompt) {
@@ -216,14 +217,14 @@ function autoEdit2(d) {
 	}
 	// Attempt to avoid possible premature clicking of the save button
 	// (maybe delays in updates to the DOM are to blame?? or a red herring)
-	setTimeout(autoEdit3, 100);
+	setTimeout(autoEditClickButton, 100);
 }
 
 function autoClickToken() {
 	return mw.user.sessionId();
 }
 
-function autoEdit3() {
+function autoEditClickButton() {
 	if (mw.util.getParamValue('actoken') !== autoClickToken()) {
 		return;
 	}
@@ -249,19 +250,19 @@ function autoEdit3() {
 	}
 }
 
-function bannerMessage(s) {
+function bannerMessage(message) {
 	const headings = document.getElementsByTagName('h1');
 	if (headings.length) {
 		const div = document.createElement('div');
-		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(s) + '</b>';
+		div.innerHTML = '<b style="font-size: large">' + pg.escapeQuotesHTML(message) + '</b>';
 		headings[0].parentNode.insertBefore(div, headings[0]);
 	}
 }
 
 function getRvSummary(template, json) {
 	try {
-		const o = getJsObj(json);
-		const edit = anyChild(o.query.pages).revisions[0];
+		const jsObj = getJsObj(json);
+		const edit = anyChild(jsObj.query.pages).revisions[0];
 		const timestamp = edit.timestamp
 			.split(/[A-Z]/g)
 			.join(' ')

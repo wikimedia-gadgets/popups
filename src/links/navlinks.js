@@ -64,17 +64,17 @@ function navLinksHTML(article, hint, params) {
 	return navlinkStringToHTML(str, article, params);
 }
 
-function expandConditionalNavlinkString(s, article, z, recursionCount) {
-	const oldid = z.oldid,
-		rcid = z.rcid,
-		diff = z.diff;
+function expandConditionalNavlinkString(navlinkString, article, params, recursionCount) {
+	const oldid = params.oldid,
+		rcid = params.rcid,
+		diff = params.diff;
 	// nested conditionals (up to 10 deep) are ok, hopefully! (work from the inside out)
 	if (typeof recursionCount !== typeof 0) {
 		recursionCount = 0;
 	}
 	// (1     if \\( (2  2)  \\)   {(3   3)}  (4   else    {(5    5)}  4)1)
 	const conditionalSplitRegex = /(;?\s*if\s*\(\s*([\w]*)\s*\)\s*\{([^{}]*)\}(\s*else\s*\{([^{}]*?)\}|))/i;
-	const splitted = s.split(conditionalSplitRegex);
+	const splitted = navlinkString.split(conditionalSplitRegex);
 	// $1: whole conditional
 	// $2: test condition
 	// $3: true expansion
@@ -137,47 +137,47 @@ function expandConditionalNavlinkString(s, article, z, recursionCount) {
 		ret += splitted[i + numParens];
 	}
 	if (conditionalSplitRegex.test(ret) && recursionCount < 10) {
-		return expandConditionalNavlinkString(ret, article, z, recursionCount + 1);
+		return expandConditionalNavlinkString(ret, article, params, recursionCount + 1);
 	}
 	return ret;
 }
 
-function navlinkStringToArray(s, article, params) {
-	s = expandConditionalNavlinkString(s, article, params);
-	const splitted = s.split(/<<(.*?)>>/);
+function navlinkStringToArray(navlinkString, article, params) {
+	navlinkString = expandConditionalNavlinkString(navlinkString, article, params);
+	const splitted = navlinkString.split(/<<(.*?)>>/);
 	const ret = [];
 	for (let i = 0; i < splitted.length; ++i) {
 		if (i % 2) {
-			// i odd, so s is a tag
-			const t = new NavlinkTag();
-			const ss = splitted[i].split('|');
-			t.id = ss[0];
-			for (let j = 1; j < ss.length; ++j) {
-				const sss = ss[j].split('=');
-				if (sss.length > 1) {
-					t[sss[0]] = sss[1];
+			// i odd, so splitted[i] is a tag
+			const tag = new NavlinkTag();
+			const tagParts = splitted[i].split('|');
+			tag.id = tagParts[0];
+			for (let j = 1; j < tagParts.length; ++j) {
+				const keyValue = tagParts[j].split('=');
+				if (keyValue.length > 1) {
+					tag[keyValue[0]] = keyValue[1];
 				} else {
 					// no assignment (no "="), so treat this as a title (overwriting the last one)
-					t.text = popupString(sss[0]);
+					tag.text = popupString(keyValue[0]);
 				}
 			}
-			t.article = article;
+			tag.article = article;
 			const oldid = params.oldid,
 				rcid = params.rcid,
 				diff = params.diff;
 			if (typeof oldid !== 'undefined' && oldid !== null) {
-				t.oldid = oldid;
+				tag.oldid = oldid;
 			}
 			if (typeof rcid !== 'undefined' && rcid !== null) {
-				t.rcid = rcid;
+				tag.rcid = rcid;
 			}
 			if (typeof diff !== 'undefined' && diff !== null) {
-				t.diff = diff;
+				tag.diff = diff;
 			}
-			if (!t.text && t.id !== 'mainlink') {
-				t.text = popupString(t.id);
+			if (!tag.text && tag.id !== 'mainlink') {
+				tag.text = popupString(tag.id);
 			}
-			ret.push(t);
+			ret.push(tag);
 		} else {
 			// plain HTML
 			ret.push(splitted[i]);
@@ -186,8 +186,8 @@ function navlinkStringToArray(s, article, params) {
 	return ret;
 }
 
-function navlinkSubstituteHTML(s) {
-	return s
+function navlinkSubstituteHTML(navlinkString) {
+	return navlinkString
 		.split('*')
 		.join(getValueOf('popupNavLinkSeparator'))
 		.split('<menurow>')
@@ -200,8 +200,8 @@ function navlinkSubstituteHTML(s) {
 		.join('</ul>');
 }
 
-function navlinkDepth(magic, s) {
-	return s.split('<' + magic + '>').length - s.split('</' + magic + '>').length;
+function navlinkDepth(magic, navlinkString) {
+	return navlinkString.split('<' + magic + '>').length - navlinkString.split('</' + magic + '>').length;
 }
 
 // navlinkString: * becomes the separator
@@ -209,8 +209,8 @@ function navlinkDepth(magic, s) {
 //                                    and visible text 'fubar'
 //              if(test){...} and if(test){...}else{...} work too (nested ok)
 
-function navlinkStringToHTML(s, article, params) {
-	const p = navlinkStringToArray(s, article, params);
+function navlinkStringToHTML(navlinkString, article, params) {
+	const p = navlinkStringToArray(navlinkString, article, params);
 	let html = '';
 	let menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
 	let menurowdepth = 0;
@@ -219,13 +219,6 @@ function navlinkStringToHTML(s, article, params) {
 			html += navlinkSubstituteHTML(p[i]);
 			menudepth += navlinkDepth('menu', p[i]);
 			menurowdepth += navlinkDepth('menurow', p[i]);
-			//          if (menudepth === 0) {
-			//              tagType='span';
-			//          } else if (menurowdepth === 0) {
-			//              tagType='li';
-			//          } else {
-			//              tagType = null;
-			//          }
 		} else if (typeof p[i].type !== 'undefined' && p[i].type === 'navlinkTag') {
 			if (menudepth > 0 && menurowdepth === 0) {
 				html += '<li class="popup_menu_item">' + p[i].html() + '</li>';
@@ -268,12 +261,8 @@ NavlinkTag.prototype.html = function () {
 };
 
 NavlinkTag.prototype.getNewWin = function () {
-	getValueOf('popupLinksNewWindow');
-	if (typeof pg.option.popupLinksNewWindow[this.id] === 'undefined') {
-		this.newWin = null;
-	}
-	// TODO: possible bug: There should probably be an else before this. It always overwrites the null from above with undefined. This has no visible effect, because generalLink() treats both the same way.
-	this.newWin = pg.option.popupLinksNewWindow[this.id];
+	// This is undefined if there is no setting for the link. generalLink() then uses popupNewWindows.
+	this.newWin = getValueOf('popupLinksNewWindow')[this.id];
 };
 
 NavlinkTag.prototype.getPrintFunction = function () {
@@ -334,7 +323,6 @@ NavlinkTag.prototype.getPrintFunction = function () {
 	if (this.id !== 'mainlink') {
 		// FIXME anchor handling should be done differently with Title object
 		this.article = this.article.removeAnchor();
-		// if (typeof this.text=='undefined') this.text=popupString(this.id);
 	}
 
 	switch (this.id) {
@@ -471,10 +459,10 @@ NavlinkTag.prototype.getPrintFunction = function () {
 			}
 			if (getValueOf('popupSimplifyMainLink') && isInStrippableNamespace(this.article)) {
 				// only show the /subpage part of the title text
-				const s = this.text.split('/');
-				this.text = s[s.length - 1];
-				if (this.text === '' && s.length > 1) {
-					this.text = s[s.length - 2];
+				const titleParts = this.text.split('/');
+				this.text = titleParts[titleParts.length - 1];
+				if (this.text === '' && titleParts.length > 1) {
+					this.text = titleParts[titleParts.length - 2];
 				}
 			}
 			this.print = titledWikiLink;

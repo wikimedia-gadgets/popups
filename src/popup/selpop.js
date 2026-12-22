@@ -37,13 +37,13 @@ function doSelectionPopup() {
 	if (close > 0 && sel.slice(close + 2).includes('[[')) {
 		return;
 	}
-	const a = document.createElement('a');
-	a.href = pg.wiki.titlebase + article.urlString();
-	mouseOverWikiLink2(a);
-	if (a.navpopup) {
-		a.navpopup.addHook(
+	const anchor = document.createElement('a');
+	anchor.href = pg.wiki.titlebase + article.urlString();
+	showPopupForLink(anchor);
+	if (anchor.navpopup) {
+		anchor.navpopup.addHook(
 			() => {
-				runStopPopupTimer(a.navpopup);
+				runStopPopupTimer(anchor.navpopup);
 			},
 			'unhide',
 			'after'
@@ -63,10 +63,10 @@ function doSeparateSelectionPopup(str, article) {
 			return;
 		}
 	}
-	const p = prepPreviewmaker(str, article, newNavpopup(document.createElement('a'), article));
-	p.makePreview();
-	if (p.html) {
-		div.innerHTML = p.html;
+	const previewmaker = prepPreviewmaker(str, article, newNavpopup(document.createElement('a'), article));
+	previewmaker.makePreview();
+	if (previewmaker.html) {
+		div.innerHTML = previewmaker.html;
 	}
 	div.ranSetupTooltipsAlready = false;
 	popTipsSoonFn('selectionPreview')();

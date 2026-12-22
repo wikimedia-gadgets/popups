@@ -68,7 +68,9 @@ function entify(str) {
 		.join('&quot;');
 }
 
-// Array filter function
+/**
+ * Array filter function
+ */
 function removeNulls(val) {
 	return val !== null;
 }
@@ -121,18 +123,18 @@ function isArray(x) {
 	return x instanceof Array;
 }
 
-function repeatString(s, mult) {
+function repeatString(str, mult) {
 	let ret = '';
 	for (let i = 0; i < mult; ++i) {
-		ret += s;
+		ret += str;
 	}
 	return ret;
 }
 
-function zeroFill(s, min) {
+function zeroFill(value, min) {
 	min = min || 2;
-	const t = s.toString();
-	return repeatString('0', min - t.length) + t;
+	const str = value.toString();
+	return repeatString('0', min - str.length) + str;
 }
 
 function map(f, o) {

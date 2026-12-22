@@ -151,11 +151,11 @@ Title.prototype.anchorFromUtf = function (str) {
 		.split('%')
 		.join('.');
 };
-Title.fromURL = function (h) {
-	return new Title().fromURL(h);
+Title.fromURL = function (url) {
+	return new Title().fromURL(url);
 };
-Title.prototype.fromURL = function (h) {
-	if (typeof h !== 'string') {
+Title.prototype.fromURL = function (url) {
+	if (typeof url !== 'string') {
 		this.value = null;
 		return this;
 	}
@@ -169,26 +169,26 @@ Title.prototype.fromURL = function (h) {
 	// the query is treated as bona-fide utf8, but the first bit of the url is pissed around with
 
 	// we fix up & for all browsers, just in case.
-	const splitted = h.split('?');
+	const splitted = url.split('?');
 	splitted[0] = splitted[0].split('&').join('%26');
 
-	h = splitted.join('?');
+	url = splitted.join('?');
 
-	const contribs = pg.re.contribs.exec(h);
+	const contribs = pg.re.contribs.exec(url);
 	if (contribs) {
 		if (contribs[1] === 'title=') {
 			contribs[3] = contribs[3].split('+').join(' ');
 		}
-		const u = new Title(contribs[3]);
+		const userTitle = new Title(contribs[3]);
 		this.setUtf(
 			this.decodeNasties(
-				mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + u.stripNamespace()
+				mw.config.get('wgFormattedNamespaces')[pg.nsUserId] + ':' + userTitle.stripNamespace()
 			)
 		);
 		return this;
 	}
 
-	const email = pg.re.email.exec(h);
+	const email = pg.re.email.exec(url);
 	if (email) {
 		this.setUtf(
 			this.decodeNasties(
@@ -200,14 +200,14 @@ Title.prototype.fromURL = function (h) {
 		return this;
 	}
 
-	const backlinks = pg.re.backlinks.exec(h);
+	const backlinks = pg.re.backlinks.exec(url);
 	if (backlinks) {
 		this.setUtf(this.decodeNasties(new Title(backlinks[3])));
 		return this;
 	}
 
 	// A dummy title object for a Special:Diff link.
-	const specialdiff = pg.re.specialdiff.exec(h);
+	const specialdiff = pg.re.specialdiff.exec(url);
 	if (specialdiff) {
 		this.setUtf(
 			this.decodeNasties(
@@ -220,11 +220,11 @@ Title.prototype.fromURL = function (h) {
 	// no more special cases to check --
 	// hopefully it's not a disguised user-related or specially treated special page
 	// Includes references
-	const m = pg.re.main.exec(h);
+	const m = pg.re.main.exec(url);
 	if (m === null) {
 		this.value = null;
 	} else {
-		const fromBotInterface = /[?](.+[&])?title=/.test(h);
+		const fromBotInterface = /[?](.+[&])?title=/.test(url);
 		if (fromBotInterface) {
 			m[2] = m[2].split('+').join('_');
 		}
@@ -249,7 +249,9 @@ Title.prototype.decodeNasties = function (txt) {
 		return txt; // cannot decode
 	}
 };
-// Decode valid %-encodings, and leave any other percent signs as they are
+/**
+ * Decode valid %-encodings, and leave any other percent signs as they are
+ */
 Title.prototype.decodeEscapes = function (txt) {
 	const split = txt.split(/((?:[%][0-9A-Fa-f]{2})+)/);
 	for (let i = 1; i < split.length; i = i + 2) {
@@ -257,15 +259,15 @@ Title.prototype.decodeEscapes = function (txt) {
 	}
 	return split.join('');
 };
-Title.fromAnchor = function (a) {
-	return new Title().fromAnchor(a);
+Title.fromAnchor = function (anchor) {
+	return new Title().fromAnchor(anchor);
 };
-Title.prototype.fromAnchor = function (a) {
-	if (!a) {
+Title.prototype.fromAnchor = function (anchor) {
+	if (!anchor) {
 		this.value = null;
 		return this;
 	}
-	return this.fromURL(a.href);
+	return this.fromURL(anchor.href);
 };
 Title.fromWikiText = function (txt) {
 	return new Title().fromWikiText(txt);
@@ -327,18 +329,20 @@ Title.prototype.toTalkPage = function () {
 	this.value = null;
 	return null;
 };
-// Return canonical, localized namespace
+/**
+ * Return canonical, localized namespace
+ */
 Title.prototype.namespace = function () {
 	return mw.config.get('wgFormattedNamespaces')[this.namespaceId()];
 };
 Title.prototype.namespaceId = function () {
-	const n = this.value.indexOf(':');
-	if (n < 0) {
+	const colonPos = this.value.indexOf(':');
+	if (colonPos < 0) {
 		return 0;
 	} // mainspace
 	const namespaceId =
 		mw.config.get('wgNamespaceIds')[
-			this.value.slice(0, n).split(' ').join('_').toLowerCase()
+			this.value.slice(0, colonPos).split(' ').join('_').toLowerCase()
 		];
 	if (typeof namespaceId === 'undefined') {
 		return 0;
@@ -402,15 +406,15 @@ Title.prototype.isIpUser = function () {
 };
 Title.prototype.stripNamespace = function () {
 	// returns a string, not a Title
-	const n = this.value.indexOf(':');
-	if (n < 0) {
+	const colonPos = this.value.indexOf(':');
+	if (colonPos < 0) {
 		return this.value;
 	}
 	const namespaceId = this.namespaceId();
 	if (namespaceId === pg.nsMainspaceId) {
 		return this.value;
 	}
-	return this.value.slice(n + 1);
+	return this.value.slice(colonPos + 1);
 };
 Title.prototype.setUtf = function (value) {
 	if (!value) {
@@ -434,14 +438,14 @@ Title.prototype.urlString = function (x) {
 	if (!x) {
 		x = {};
 	}
-	let v = this.toString(true);
+	let url = this.toString(true);
 	if (!x.omitAnchor && this.anchor) {
-		v += '#' + this.anchor;
+		url += '#' + this.anchor;
 	}
 	if (!x.keepSpaces) {
-		v = v.split(' ').join('_');
+		url = url.split(' ').join('_');
 	}
-	return encodeURI(v).split('&').join('%26').split('?').join('%3F').split('+').join('%2B');
+	return encodeURI(url).split('&').join('%26').split('?').join('%3F').split('+').join('%2B');
 };
 Title.prototype.removeAnchor = function () {
 	return new Title(this.toString(true));
@@ -466,12 +470,12 @@ function parseParams(url) {
 		return ret;
 	}
 	url = url.split('#')[0];
-	const s = url.split('?').slice(1).join();
-	const t = s.split('&');
-	for (let i = 0; i < t.length; ++i) {
-		const z = t[i].split('=');
-		z.push(null);
-		ret[z[0]] = z[1];
+	const queryString = url.split('?').slice(1).join();
+	const pairs = queryString.split('&');
+	for (let i = 0; i < pairs.length; ++i) {
+		const pair = pairs[i].split('=');
+		pair.push(null);
+		ret[pair[0]] = pair[1];
 	}
 	// Diff revision with no oldid is interpreted as a diff to the previous revision by MediaWiki
 	if (ret.diff && typeof ret.oldid === 'undefined') {
@@ -530,9 +534,9 @@ function stubCount(data, article) {
 	let sectStub = 0;
 	let realStub = 0;
 	if (pg.re.stub.test(data)) {
-		const s = data.split(pg.re.stub);
-		for (let i = 1; i < s.length; i = i + 2) {
-			if (s[i]) {
+		const parts = data.split(pg.re.stub);
+		for (let i = 1; i < parts.length; i = i + 2) {
+			if (parts[i]) {
 				++sectStub;
 			} else {
 				++realStub;
@@ -557,7 +561,9 @@ function isInMainNamespace(article) {
 	return article.namespaceId() === 0;
 }
 
-// Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+/**
+ * Splits a title like "Template:Foo/doc" into its template ("Template:Foo") and subpage ("doc"). The base is null if the page isn't a template, or is some other kind of subpage.
+ */
 function splitTemplateTitle(article) {
 	const title = article.toString(true);
 	const match = /^(.+)\/(sandbox|testcases|doc)$/.exec(title);
@@ -567,13 +573,13 @@ function splitTemplateTitle(article) {
 	return match ? { base: match[1], subpage: match[2] } : { base: title, subpage: null };
 }
 
-function anchorContainsImage(a) {
+function anchorContainsImage(anchor) {
 	// iterate over children of anchor a
 	// see if any are images
-	if (a === null) {
+	if (anchor === null) {
 		return false;
 	}
-	const kids = a.childNodes;
+	const kids = anchor.childNodes;
 	for (let i = 0; i < kids.length; ++i) {
 		if (kids[i].nodeName === 'IMG') {
 			return true;
@@ -581,8 +587,8 @@ function anchorContainsImage(a) {
 	}
 	return false;
 }
-function isPopupLink(a) {
-	if (!(a instanceof HTMLAnchorElement)) {
+function isPopupLink(anchor) {
+	if (!(anchor instanceof HTMLAnchorElement)) {
 		return false;
 	}
 	// NB for performance reasons, TOC links generally return true
@@ -591,31 +597,53 @@ function isPopupLink(a) {
 	if (!markNopopupSpanLinks.done) {
 		markNopopupSpanLinks();
 	}
-	if (a.inNopopupSpan) {
+	if (anchor.inNopopupSpan) {
 		return false;
 	}
 
 	// FIXME is this faster inline?
-	if (a.onmousedown || a.getAttribute('nopopup')) {
+	if (anchor.onmousedown || anchor.getAttribute('nopopup')) {
 		return false;
 	}
-	const h = a.href;
-	if (h === document.location.href + '#') {
+	// Links that act as buttons, such as DiscussionTools' "subscribe" links, don't lead to a page to preview.
+	if (anchor.getAttribute('role') === 'button') {
 		return false;
 	}
-	if (!pg.re.basenames.test(h)) {
+	if (isDiscussionToolsCommentLink(anchor)) {
 		return false;
 	}
-	if (!pg.re.urlNoPopup.test(h)) {
+	const href = anchor.href;
+	if (href === document.location.href + '#') {
+		return false;
+	}
+	if (!pg.re.basenames.test(href)) {
+		return false;
+	}
+	if (!pg.re.urlNoPopup.test(href)) {
 		return true;
 	}
 	return (
-		(pg.re.email.test(h) ||
-			pg.re.contribs.test(h) ||
-			pg.re.backlinks.test(h) ||
-			pg.re.specialdiff.test(h)) &&
-		!h.includes('&limit=')
+		(pg.re.email.test(href) ||
+			pg.re.contribs.test(href) ||
+			pg.re.backlinks.test(href) ||
+			pg.re.specialdiff.test(href)) &&
+		!href.includes('&limit=')
 	);
+}
+
+/**
+ * Checks if a link goes to a comment or a thread on a talk page, such as a DiscussionTools timestamp link or a "latest comment" link. Their anchors are not sections, so the preview would show the top of the talk page.
+ *
+ * DiscussionTools makes these anchors from "c-" or "h-", a username or heading, and a timestamp such as 20240130130500.
+ *
+ * @param {HTMLAnchorElement} anchor
+ * @return {boolean}
+ */
+function isDiscussionToolsCommentLink(anchor) {
+	if (anchor.classList.contains('ext-discussiontools-init-timestamplink')) {
+		return true;
+	}
+	return /^#[ch]-.*\d{14}/.test(anchor.hash);
 }
 
 function markNopopupSpanLinks() {
@@ -623,11 +651,11 @@ function markNopopupSpanLinks() {
 		fixVectorMenuPopups();
 	}
 
-	const s = $('.nopopups').toArray();
-	for (let i = 0; i < s.length; ++i) {
-		const as = s[i].getElementsByTagName('a');
-		for (let j = 0; j < as.length; ++j) {
-			as[j].inNopopupSpan = true;
+	const nopopupElements = $('.nopopups').toArray();
+	for (let i = 0; i < nopopupElements.length; ++i) {
+		const anchors = nopopupElements[i].getElementsByTagName('a');
+		for (let j = 0; j < anchors.length; ++j) {
+			anchors[j].inNopopupSpan = true;
 		}
 	}
 

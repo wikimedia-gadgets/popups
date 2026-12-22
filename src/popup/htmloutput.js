@@ -1,4 +1,6 @@
-// this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
+/**
+ * this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
+ */
 function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 	if (typeof popupId === 'undefined') {
 		popupId = pg.idNumber;
@@ -32,9 +34,11 @@ function setPopupTrailer(str, id) {
 	return setPopupHTML(str, 'popupData', id);
 }
 
-// args.navpopup is mandatory
-// optional: args.redir, args.redirTarget
-// FIXME: ye gods, this is ugly stuff
+/**
+ * args.navpopup is mandatory
+ * optional: args.redir, args.redirTarget
+ * FIXME: ye gods, this is ugly stuff
+ */
 function fillEmptySpans(args) {
 	// if redir is present and true then redirTarget is mandatory
 	let redir = true;
@@ -42,7 +46,7 @@ function fillEmptySpans(args) {
 	if (typeof args !== 'object' || typeof args.redir === 'undefined' || !args.redir) {
 		redir = false;
 	}
-	const a = args.navpopup.parentAnchor;
+	const anchor = args.navpopup.parentAnchor;
 
 	let article,
 		hint = null,
@@ -51,13 +55,13 @@ function fillEmptySpans(args) {
 	if (redir && typeof args.redirTarget === typeof {}) {
 		article = args.redirTarget;
 	} else {
-		article = new Title().fromAnchor(a);
-		hint = a.originalTitle || article.hintValue();
-		params = parseParams(a.href);
+		article = new Title().fromAnchor(anchor);
+		hint = anchor.originalTitle || article.hintValue();
+		params = parseParams(anchor.href);
 		oldid = getValueOf('popupHistoricalLinks') ? params.oldid : null;
 		rcid = params.rcid;
 	}
-	const x = {
+	const popupInfo = {
 		article: article,
 		hint: hint,
 		oldid: oldid,
@@ -67,15 +71,6 @@ function fillEmptySpans(args) {
 	};
 
 	const structure = pg.structures[getValueOf('popupStructure')];
-	if (typeof structure !== 'object') {
-		// TODO: possible bug: The first two arguments are in the wrong order, so this error wouldn't be shown. This code also never runs, because popupHTML() replaces an unknown structure with the default one first.
-		setPopupHTML(
-			'popupError',
-			'Unknown structure (this should never happen): ' + pg.option.popupStructure,
-			args.navpopup.idNumber
-		);
-		return;
-	}
 	const spans = flatten(pg.misc.layout);
 	const numspans = spans.length;
 	const redirs = pg.misc.redirSpans;
@@ -103,14 +98,14 @@ function fillEmptySpans(args) {
 					'running ' +
 						spans[i] +
 						'({article:' +
-						x.article +
+						popupInfo.article +
 						', hint:' +
-						x.hint +
+						popupInfo.hint +
 						', oldid: ' +
-						x.oldid +
+						popupInfo.oldid +
 						'})'
 				);
-				setfn(structurefn(x), spans[i], args.navpopup.idNumber);
+				setfn(structurefn(popupInfo), spans[i], args.navpopup.idNumber);
 				break;
 			case 'string':
 				setfn(structurefn, spans[i], args.navpopup.idNumber);
@@ -122,7 +117,9 @@ function fillEmptySpans(args) {
 	}
 }
 
-// flatten an array
+/**
+ * flatten an array
+ */
 function flatten(list, start) {
 	const ret = [];
 	if (typeof start === 'undefined') {
@@ -138,14 +135,16 @@ function flatten(list, start) {
 	return ret;
 }
 
-// Generate html for whole popup
-function popupHTML(a) {
+/**
+ * Generate html for whole popup
+ */
+function popupHTML(anchor) {
 	getValueOf('popupStructure');
 	const structure = pg.structures[pg.option.popupStructure];
 	if (typeof structure !== 'object') {
 		// override user choice
 		pg.option.popupStructure = pg.optionDefault.popupStructure;
-		return popupHTML(a);
+		return popupHTML(anchor);
 	}
 	if (typeof structure.popupLayout !== 'function') {
 		return 'Bad layout';
@@ -156,7 +155,7 @@ function popupHTML(a) {
 	} else {
 		pg.misc.redirSpans = [];
 	}
-	return makeEmptySpans(pg.misc.layout, a.navpopup);
+	return makeEmptySpans(pg.misc.layout, anchor.navpopup);
 }
 
 function makeEmptySpans(list, navpop) {
@@ -187,9 +186,11 @@ function emptySpanHTML(name, id, tag, classname) {
 }
 emptySpanHTML.classAliases = { popupSecondPreview: 'popupPreview' };
 
-// generate html for popup image
-// <a id="popupImageLinkn"><img id="popupImagen">
-// where n=idNumber
+/**
+ * generate html for popup image
+ * <a id="popupImageLinkn"><img id="popupImagen">
+ * where n=idNumber
+ */
 function imageHTML(article, idNumber) {
 	return simplePrintf(
 		'<a id="popupImageLink$1">' +

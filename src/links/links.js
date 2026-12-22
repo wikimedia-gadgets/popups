@@ -8,47 +8,46 @@
 
 // TODO Make these functions return Element objects, not just raw HTML strings.
 
-function titledDiffLink(l) {
-	// article, text, title, from, to) {
+function titledDiffLink(link) {
 	return titledWikiLink({
-		article: l.article,
-		action: l.to + '&oldid=' + l.from,
-		newWin: l.newWin,
-		noPopup: l.noPopup,
-		text: l.text,
-		title: l.title,
+		article: link.article,
+		action: link.to + '&oldid=' + link.from,
+		newWin: link.newWin,
+		noPopup: link.noPopup,
+		text: link.text,
+		title: link.title,
 		/* hack: no oldid here */
 		actionName: 'diff',
 	});
 }
 
-function wikiLink(l) {
+function wikiLink(link) {
 	if (
-		!(typeof l.article === typeof {} && typeof l.action === typeof '' && typeof l.text === typeof '')
+		!(typeof link.article === typeof {} && typeof link.action === typeof '' && typeof link.text === typeof '')
 	) {
 		return null;
 	}
-	if (typeof l.oldid === 'undefined') {
-		l.oldid = null;
+	if (typeof link.oldid === 'undefined') {
+		link.oldid = null;
 	}
-	const savedOldid = l.oldid;
-	if (!/^(edit|view|revert|render)$|^raw/.test(l.action)) {
-		l.oldid = null;
+	const savedOldid = link.oldid;
+	if (!/^(edit|view|revert|render)$|^raw/.test(link.action)) {
+		link.oldid = null;
 	}
 	// revertHint etc etc etc. The action can have parameters after it, such as "watch&autowatchlist=1".
-	let hint = popupString(l.action.split('&')[0] + 'Hint');
-	const oldidData = [l.oldid, safeDecodeURI(l.article)];
+	let hint = popupString(link.action.split('&')[0] + 'Hint');
+	const oldidData = [link.oldid, safeDecodeURI(link.article)];
 	let revisionString = tprintf('revision %s of %s', oldidData);
 	log('revisionString=' + revisionString);
-	switch (l.action) {
+	switch (link.action) {
 		case 'edit&section=new':
 			hint = popupString('newSectionHint');
 			break;
 		case 'edit&undo=':
-			if (l.diff && l.diff !== 'prev' && savedOldid) {
-				l.action += l.diff + '&undoafter=' + savedOldid;
+			if (link.diff && link.diff !== 'prev' && savedOldid) {
+				link.action += link.diff + '&undoafter=' + savedOldid;
 			} else if (savedOldid) {
-				l.action += savedOldid;
+				link.action += savedOldid;
 			}
 			hint = popupString('undoHint');
 			break;
@@ -56,29 +55,29 @@ function wikiLink(l) {
 			hint = popupString('rawHint');
 			break;
 		case 'revert': {
-			const p = parseParams(pg.current.link.href);
-			l.action =
+			const params = parseParams(pg.current.link.href);
+			link.action =
 				'edit&autoclick=wpSave&actoken=' +
 				autoClickToken() +
 				'&autoimpl=' +
 				popupString('autoedit_version') +
 				'&autosummary=' +
-				revertSummary(l.oldid, p.diff);
-			if (p.diff === 'prev') {
-				l.action += '&direction=prev';
+				revertSummary(link.oldid, params.diff);
+			if (params.diff === 'prev') {
+				link.action += '&direction=prev';
 				revisionString = tprintf('the revision prior to revision %s of %s', oldidData);
 			}
 			if (getValueOf('popupRevertSummaryPrompt')) {
-				l.action += '&autosummaryprompt=true';
+				link.action += '&autosummaryprompt=true';
 			}
 			if (getValueOf('popupMinorReverts')) {
-				l.action += '&autominor=true';
+				link.action += '&autominor=true';
 			}
 			log('revisionString is now ' + revisionString);
 			break;
 		}
 		case 'nullEdit':
-			l.action =
+			link.action =
 				'edit&autoclick=wpSave&actoken=' +
 				autoClickToken() +
 				'&autoimpl=' +
@@ -86,27 +85,27 @@ function wikiLink(l) {
 				'&autosummary=null';
 			break;
 		case 'historyfeed':
-			l.action = 'history&feed=rss';
+			link.action = 'history&feed=rss';
 			break;
 		case 'markpatrolled':
-			l.action = 'markpatrolled&rcid=' + l.rcid;
+			link.action = 'markpatrolled&rcid=' + link.rcid;
 	}
 
-	if (l.oldid) {
+	if (link.oldid) {
 		hint = simplePrintf(hint, [revisionString]);
 	} else {
-		hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
+		hint = simplePrintf(hint, [safeDecodeURI(link.article)]);
 	}
 
 	return titledWikiLink({
-		article: l.article,
-		action: l.action,
-		text: l.text,
-		newWin: l.newWin,
+		article: link.article,
+		action: link.action,
+		text: link.text,
+		newWin: link.newWin,
 		title: hint,
-		oldid: l.oldid,
-		noPopup: l.noPopup,
-		onclick: l.onclick,
+		oldid: link.oldid,
+		noPopup: link.noPopup,
+		onclick: link.onclick,
 	});
 }
 
@@ -120,48 +119,48 @@ function revertSummary(oldid, diff) {
 	return ret + '&autorv=' + oldid;
 }
 
-function titledWikiLink(l) {
+function titledWikiLink(link) {
 	// possible properties of argument:
 	// article, action, text, title, oldid, actionName, className, noPopup
 	// oldid = null is fine here
 
 	// article and action are mandatory args
 
-	if (typeof l.article === 'undefined' || typeof l.action === 'undefined') {
+	if (typeof link.article === 'undefined' || typeof link.action === 'undefined') {
 		errlog('got undefined article or action in titledWikiLink');
 		return null;
 	}
 
-	const base = pg.wiki.titlebase + l.article.urlString();
+	const base = pg.wiki.titlebase + link.article.urlString();
 	let url = base;
 
-	if (typeof l.actionName === 'undefined' || !l.actionName) {
-		l.actionName = 'action';
+	if (typeof link.actionName === 'undefined' || !link.actionName) {
+		link.actionName = 'action';
 	}
 
 	// no need to add &action=view, and this confuses anchors
-	if (l.action !== 'view') {
-		url = base + '&' + l.actionName + '=' + l.action;
+	if (link.action !== 'view') {
+		url = base + '&' + link.actionName + '=' + link.action;
 	}
 
-	if (typeof l.oldid !== 'undefined' && l.oldid) {
-		url += '&oldid=' + l.oldid;
+	if (typeof link.oldid !== 'undefined' && link.oldid) {
+		url += '&oldid=' + link.oldid;
 	}
 
 	return generalLink({
 		url: url,
-		newWin: l.newWin,
-		title: typeof l.title !== 'undefined' ? l.title : null,
-		text: typeof l.text !== 'undefined' ? l.text : null,
-		className: l.className,
-		noPopup: l.noPopup,
-		onclick: l.onclick,
+		newWin: link.newWin,
+		title: typeof link.title !== 'undefined' ? link.title : null,
+		text: typeof link.text !== 'undefined' ? link.text : null,
+		className: link.className,
+		noPopup: link.noPopup,
+		onclick: link.onclick,
 	});
 }
 
 pg.fn.getLastContrib = function getLastContrib(wikipage, newWin) {
-	getHistoryInfo(wikipage, (x) => {
-		processLastContribInfo(x, { page: wikipage, newWin: newWin });
+	getHistoryInfo(wikipage, (info) => {
+		processLastContribInfo(info, { page: wikipage, newWin: newWin });
 	});
 };
 
@@ -188,8 +187,8 @@ function processLastContribInfo(info, stuff) {
 }
 
 pg.fn.getDiffSinceMyEdit = function getDiffSinceMyEdit(wikipage, newWin) {
-	getHistoryInfo(wikipage, (x) => {
-		processDiffSinceMyEdit(x, { page: wikipage, newWin: newWin });
+	getHistoryInfo(wikipage, (info) => {
+		processDiffSinceMyEdit(info, { page: wikipage, newWin: newWin });
 	});
 };
 
@@ -264,13 +263,13 @@ pg.fn.togglePreviews = function togglePreviews() {
 	abortAllDownloads();
 };
 
-function magicWatchLink(l) {
+function magicWatchLink(link) {
 	// Yuck!! Would require a thorough redesign to add this as a click event though ...
-	l.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
-		l.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
+	link.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
+		link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
 		this.id,
 	]);
-	return wikiLink(l);
+	return wikiLink(link);
 }
 
 pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
@@ -300,24 +299,24 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 	});
 };
 
-function magicHistoryLink(l) {
+function magicHistoryLink(link) {
 	// FIXME use onclick change href trick to sort this out instead of window.open
 
 	let jsUrl = '',
 		title = '',
 		onClick = '';
-	switch (l.id) {
+	switch (link.id) {
 		case 'lastContrib':
 			onClick = simplePrintf("pg.fn.getLastContrib('%s',%s)", [
-				l.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				l.newWin,
+				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
+				link.newWin,
 			]);
 			title = popupString('lastContribHint');
 			break;
 		case 'sinceMe':
 			onClick = simplePrintf("pg.fn.getDiffSinceMyEdit('%s',%s)", [
-				l.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				l.newWin,
+				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
+				link.newWin,
 			]);
 			title = popupString('sinceMeHint');
 			break;
@@ -331,48 +330,48 @@ function magicHistoryLink(l) {
 		url: jsUrl,
 		newWin: false, // can't have new windows with JS links, I think
 		title: title,
-		text: l.text,
-		noPopup: l.noPopup,
+		text: link.text,
+		noPopup: link.noPopup,
 		onclick: onClick,
 	});
 }
 
-function popupMenuLink(l) {
+function popupMenuLink(link) {
 	// This link runs a function in Popups.
 	// eslint-disable-next-line no-script-url
-	const jsUrl = simplePrintf('javascript:pg.fn.%s()', [l.id]); // jshint ignore:line
-	const title = popupString(simplePrintf('%sHint', [l.id]));
-	const onClick = simplePrintf('pg.fn.%s();return false;', [l.id]);
+	const jsUrl = simplePrintf('javascript:pg.fn.%s()', [link.id]); // jshint ignore:line
+	const title = popupString(simplePrintf('%sHint', [link.id]));
+	const onClick = simplePrintf('pg.fn.%s();return false;', [link.id]);
 	return generalLink({
 		url: jsUrl,
 		newWin: false,
 		title: title,
-		text: l.text,
-		noPopup: l.noPopup,
+		text: link.text,
+		noPopup: link.noPopup,
 		onclick: onClick,
 	});
 }
 
-function specialLink(l) {
+function specialLink(link) {
 	// properties: article, specialpage, text, sep
-	if (typeof l.specialpage === 'undefined' || !l.specialpage) {
+	if (typeof link.specialpage === 'undefined' || !link.specialpage) {
 		return null;
 	}
 	const base =
 		pg.wiki.titlebase +
 		mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] +
 		':' +
-		l.specialpage;
-	if (typeof l.sep === 'undefined' || l.sep === null) {
-		l.sep = '&target=';
+		link.specialpage;
+	if (typeof link.sep === 'undefined' || link.sep === null) {
+		link.sep = '&target=';
 	}
-	let article = l.article.urlString({
-		keepSpaces: l.specialpage === 'Search',
+	let article = link.article.urlString({
+		keepSpaces: link.specialpage === 'Search',
 	});
-	let hint = popupString(l.specialpage + 'Hint');
-	switch (l.specialpage) {
+	let hint = popupString(link.specialpage + 'Hint');
+	switch (link.specialpage) {
 		case 'Log':
-			switch (l.sep) {
+			switch (link.sep) {
 				case '&user=':
 					hint = popupString('userLogHint');
 					break;
@@ -389,7 +388,7 @@ function specialLink(l) {
 					hint = popupString('deleteLogHint');
 					break;
 				default:
-					log('Unknown log type, sep=' + l.sep);
+					log('Unknown log type, sep=' + link.sep);
 					hint = 'Missing hint (FIXME)';
 			}
 			break;
@@ -398,18 +397,18 @@ function specialLink(l) {
 			break;
 	}
 	if (hint) {
-		hint = simplePrintf(hint, [safeDecodeURI(l.article)]);
+		hint = simplePrintf(hint, [safeDecodeURI(link.article)]);
 	} else {
-		hint = safeDecodeURI(l.specialpage + ':' + l.article);
+		hint = safeDecodeURI(link.specialpage + ':' + link.article);
 	}
 
-	const url = base + l.sep + article;
+	const url = base + link.sep + article;
 	return generalLink({
 		url: url,
 		title: hint,
-		text: l.text,
-		newWin: l.newWin,
-		noPopup: l.noPopup,
+		text: link.text,
+		newWin: link.newWin,
+		noPopup: link.noPopup,
 	});
 }
 
@@ -463,33 +462,32 @@ function generalLink(link) {
 }
 
 function appendParamsToLink(linkstr, params) {
-	const sp = linkstr.split(/(href="[^"]+?)"/i);
-	if (sp.length < 2) {
+	const parts = linkstr.split(/(href="[^"]+?)"/i);
+	if (parts.length < 2) {
 		return null;
 	}
-	let ret = sp.shift() + sp.shift();
+	let ret = parts.shift() + parts.shift();
 	ret += '&' + params + '"';
-	ret += sp.join('');
+	ret += parts.join('');
 	return ret;
 }
 
-function changeLinkTargetLink(x) {
-	// newTarget, text, hint, summary, clickButton, minor, title (optional), alsoChangeLabel {
-	if (x.newTarget) {
-		log('changeLinkTargetLink: newTarget=' + x.newTarget);
+function changeLinkTargetLink(link) {
+	if (link.newTarget) {
+		log('changeLinkTargetLink: newTarget=' + link.newTarget);
 	}
 	// A percent sign by itself is fine, for example in "50% foo".
-	if (/%[0-9A-Fa-f]{2}/.test(x.oldTarget)) {
-		log('This might be an input problem: ' + x.oldTarget);
+	if (/%[0-9A-Fa-f]{2}/.test(link.oldTarget)) {
+		log('This might be an input problem: ' + link.oldTarget);
 	}
 
 	// FIXME: first character of page title as well as namespace should be case insensitive
 	// eg [[:category:X1]] and [[:Category:X1]] are equivalent
 	// this'll break if charAt(0) is nasty
-	const cA = mw.util.escapeRegExp(x.oldTarget);
-	let chs = cA.charAt(0).toUpperCase();
-	chs = '[' + chs + chs.toLowerCase() + ']';
-	let currentArticleRegexBit = chs + cA.slice(1);
+	const escapedOldTarget = mw.util.escapeRegExp(link.oldTarget);
+	let firstCharClass = escapedOldTarget.charAt(0).toUpperCase();
+	firstCharClass = '[' + firstCharClass + firstCharClass.toLowerCase() + ']';
+	let currentArticleRegexBit = firstCharClass + escapedOldTarget.slice(1);
 	currentArticleRegexBit = currentArticleRegexBit
 		.split(/(?:[_ ]+|%20)/g)
 		.join('(?:[_ ]+|%20)')
@@ -503,28 +501,28 @@ function changeLinkTargetLink(x) {
 
 	// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
 
-	const title = x.title || mw.config.get('wgPageName').split('_').join(' ');
-	const lk = titledWikiLink({
+	const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
+	const editLink = titledWikiLink({
 		article: new Title(title),
-		newWin: x.newWin,
+		newWin: link.newWin,
 		action: 'edit',
-		text: x.text,
-		title: x.hint,
+		text: link.text,
+		title: link.hint,
 		className: 'popup_change_title_link',
 	});
 	let cmd = '';
-	if (x.newTarget) {
+	if (link.newTarget) {
 		// escape '&' and other nasties
-		const t = x.newTarget;
-		const s = mw.util.escapeRegExp(x.newTarget);
-		if (x.alsoChangeLabel) {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + ']]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
-			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
+		const newTarget = link.newTarget;
+		const escapedNewTarget = mw.util.escapeRegExp(link.newTarget);
+		if (link.alsoChangeLabel) {
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + newTarget + ']]~g;';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + newTarget + '|~g;';
+			cmd += 's~\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]~[[' + newTarget + ']]~g';
 		} else {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + '|$1]]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
-			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + newTarget + '|$1]]~g;';
+			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + newTarget + '|~g;';
+			cmd += 's~\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]~[[' + newTarget + ']]~g';
 		}
 	} else {
 		cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~$1~g;';
@@ -534,14 +532,14 @@ function changeLinkTargetLink(x) {
 	cmd = 'autoedit=' + encodeURIComponent(cmd);
 	cmd +=
 		'&autoclick=' +
-		encodeURIComponent(x.clickButton) +
+		encodeURIComponent(link.clickButton) +
 		'&actoken=' +
 		encodeURIComponent(autoClickToken());
-	cmd += x.minor === undefined || x.minor === null ? '' : '&autominor=' + encodeURIComponent(x.minor);
-	cmd += x.watch === undefined || x.watch === null ? '' : '&autowatch=' + encodeURIComponent(x.watch);
-	cmd += '&autosummary=' + encodeURIComponent(x.summary);
+	cmd += link.minor === undefined || link.minor === null ? '' : '&autominor=' + encodeURIComponent(link.minor);
+	cmd += link.watch === undefined || link.watch === null ? '' : '&autowatch=' + encodeURIComponent(link.watch);
+	cmd += '&autosummary=' + encodeURIComponent(link.summary);
 	cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
-	return appendParamsToLink(lk, cmd);
+	return appendParamsToLink(editLink, cmd);
 }
 
 function redirLink(redirMatch, article) {
@@ -607,21 +605,21 @@ function redirLink(redirMatch, article) {
 	}
 }
 
-function arinLink(l) {
-	if (!saneLinkCheck(l)) {
+function arinLink(link) {
+	if (!saneLinkCheck(link)) {
 		return null;
 	}
-	if (!l.article.isIpUser() || !pg.wiki.wikimedia) {
+	if (!link.article.isIpUser() || !pg.wiki.wikimedia) {
 		return null;
 	}
 
-	const uN = l.article.userName();
+	const userName = link.article.userName();
 
 	return generalLink({
-		url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(uN),
-		newWin: l.newWin,
-		title: tprintf('Look up %s in ARIN whois database', [uN]),
-		text: l.text,
+		url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(userName),
+		newWin: link.newWin,
+		title: tprintf('Look up %s in ARIN whois database', [userName]),
+		text: link.text,
 		noPopup: 1,
 	});
 }
@@ -634,20 +632,20 @@ function toolDbName(cookieStyle) {
 	return ret;
 }
 
-function saneLinkCheck(l) {
-	if (typeof l.article !== typeof {} || typeof l.text !== typeof '') {
+function saneLinkCheck(link) {
+	if (typeof link.article !== typeof {} || typeof link.text !== typeof '') {
 		return false;
 	}
 	return true;
 }
-function editCounterLink(l) {
-	if (!saneLinkCheck(l)) {
+function editCounterLink(link) {
+	if (!saneLinkCheck(link)) {
 		return null;
 	}
 	if (!pg.wiki.wikimedia) {
 		return null;
 	}
-	const uN = l.article.userName();
+	const userName = link.article.userName();
 	const tool = getValueOf('popupEditCounterTool');
 	let url;
 	const defaultToolUrl = 'https://xtools.wmflabs.org/ec?user=$1&project=$2.$3&uselang=' + mw.config.get('wgUserLanguage');
@@ -655,7 +653,7 @@ function editCounterLink(l) {
 	switch (tool) {
 		case 'custom':
 			url = simplePrintf(getValueOf('popupEditCounterUrl'), [
-				encodeURIComponent(uN),
+				encodeURIComponent(userName),
 				toolDbName(),
 			]);
 			break;
@@ -666,57 +664,57 @@ function editCounterLink(l) {
 		case 'supercount':
 		default: {
 			const theWiki = pg.wiki.hostname.split('.');
-			url = simplePrintf(defaultToolUrl, [encodeURIComponent(uN), theWiki[0], theWiki[1]]);
+			url = simplePrintf(defaultToolUrl, [encodeURIComponent(userName), theWiki[0], theWiki[1]]);
 		}
 	}
 	return generalLink({
 		url: url,
-		title: tprintf('editCounterLinkHint', [uN]),
-		newWin: l.newWin,
-		text: l.text,
+		title: tprintf('editCounterLinkHint', [userName]),
+		newWin: link.newWin,
+		text: link.text,
 		noPopup: 1,
 	});
 }
 
-function globalSearchLink(l) {
-	if (!saneLinkCheck(l)) {
+function globalSearchLink(link) {
+	if (!saneLinkCheck(link)) {
 		return null;
 	}
 
 	const base = 'https://global-search.toolforge.org/?uselang=' + mw.config.get('wgUserLanguage') + '&q=';
-	const article = l.article.urlString({ keepSpaces: true });
+	const article = link.article.urlString({ keepSpaces: true });
 
 	return generalLink({
 		url: base + article,
-		newWin: l.newWin,
-		title: tprintf('globalSearchHint', [safeDecodeURI(l.article)]),
-		text: l.text,
+		newWin: link.newWin,
+		title: tprintf('globalSearchHint', [safeDecodeURI(link.article)]),
+		text: link.text,
 		noPopup: 1,
 	});
 }
 
-function googleLink(l) {
-	if (!saneLinkCheck(l)) {
+function googleLink(link) {
+	if (!saneLinkCheck(link)) {
 		return null;
 	}
 
 	const base = 'https://www.google.com/search?q=';
-	const article = l.article.urlString({ keepSpaces: true });
+	const article = link.article.urlString({ keepSpaces: true });
 
 	return generalLink({
 		url: base + '%22' + article + '%22',
-		newWin: l.newWin,
-		title: tprintf('googleSearchHint', [safeDecodeURI(l.article)]),
-		text: l.text,
+		newWin: link.newWin,
+		title: tprintf('googleSearchHint', [safeDecodeURI(link.article)]),
+		text: link.text,
 		noPopup: 1,
 	});
 }
 
-function editorListLink(l) {
-	if (!saneLinkCheck(l)) {
+function editorListLink(link) {
+	if (!saneLinkCheck(link)) {
 		return null;
 	}
-	const article = l.article.articleFromTalkPage() || l.article;
+	const article = link.article.articleFromTalkPage() || link.article;
 	const url =
 		'https://xtools.wmflabs.org/articleinfo/' +
 		encodeURI(pg.wiki.hostname) +
@@ -727,8 +725,8 @@ function editorListLink(l) {
 	return generalLink({
 		url: url,
 		title: tprintf('editorListHint', [article]),
-		newWin: l.newWin,
-		text: l.text,
+		newWin: link.newWin,
+		text: link.text,
 		noPopup: 1,
 	});
 }
@@ -742,8 +740,8 @@ function getHistoryInfo(wikipage, whatNext) {
 	getHistory(
 		wikipage,
 		whatNext ?
-			(d) => {
-				whatNext(processHistory(d));
+			(download) => {
+				whatNext(processHistory(download));
 			} :
 			processHistory
 	);

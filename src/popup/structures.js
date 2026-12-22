@@ -36,23 +36,23 @@ pg.structures.original.popupRedirSpans = function () {
 		'popupRedirOtherLinks',
 	];
 };
-pg.structures.original.popupTitle = function (x) {
+pg.structures.original.popupTitle = function (popupInfo) {
 	log('defaultstructure.popupTitle');
 	if (!getValueOf('popupNavLinks')) {
-		return navlinkStringToHTML('<b><<mainlink>></b>', x.article, x.params);
+		return navlinkStringToHTML('<b><<mainlink>></b>', popupInfo.article, popupInfo.params);
 	}
 	return '';
 };
-pg.structures.original.popupTopLinks = function (x) {
+pg.structures.original.popupTopLinks = function (popupInfo) {
 	log('defaultstructure.popupTopLinks');
 	if (getValueOf('popupNavLinks')) {
-		return navLinksHTML(x.article, x.hint, x.params);
+		return navLinksHTML(popupInfo.article, popupInfo.hint, popupInfo.params);
 	}
 	return '';
 };
-pg.structures.original.popupImage = function (x) {
-	log('original.popupImage, x.article=' + x.article + ', x.navpop.idNumber=' + x.navpop.idNumber);
-	return imageHTML(x.article, x.navpop.idNumber);
+pg.structures.original.popupImage = function (popupInfo) {
+	log('original.popupImage, popupInfo.article=' + popupInfo.article + ', popupInfo.navpop.idNumber=' + popupInfo.navpop.idNumber);
+	return imageHTML(popupInfo.article, popupInfo.navpop.idNumber);
 };
 pg.structures.original.popupRedirTitle = pg.structures.original.popupTitle;
 pg.structures.original.popupRedirTopLinks = pg.structures.original.popupTopLinks;
@@ -65,7 +65,7 @@ function copyStructure(oldStructure, newStructure) {
 }
 
 copyStructure('original', 'nostalgia');
-pg.structures.nostalgia.popupTopLinks = function (x) {
+pg.structures.nostalgia.popupTopLinks = function (popupInfo) {
 	let str = '';
 	str += '<b><<mainlink|shortcut= >></b>';
 
@@ -114,16 +114,16 @@ pg.structures.nostalgia.popupTopLinks = function (x) {
 	str +=
 		'if(admin){*<<unprotect|unprotectShort>>|<<protect|shortcut=p>>*' +
 		'<<undelete|undeleteShort>>|<<delete|shortcut=d>>}';
-	return navlinkStringToHTML(str, x.article, x.params);
+	return navlinkStringToHTML(str, popupInfo.article, popupInfo.params);
 };
 pg.structures.nostalgia.popupRedirTopLinks = pg.structures.nostalgia.popupTopLinks;
 
 /** -- fancy -- */
 copyStructure('original', 'fancy');
-pg.structures.fancy.popupTitle = function (x) {
-	return navlinkStringToHTML('<span style="font-size: medium"><<mainlink>></span>', x.article, x.params);
+pg.structures.fancy.popupTitle = function (popupInfo) {
+	return navlinkStringToHTML('<span style="font-size: medium"><<mainlink>></span>', popupInfo.article, popupInfo.params);
 };
-pg.structures.fancy.popupTopLinks = function (x) {
+pg.structures.fancy.popupTopLinks = function (popupInfo) {
 	const hist =
 		'<<history|shortcut=h|hist>>|<<lastEdit|shortcut=/|last>>|<<editors|shortcut=E|eds>>';
 	const watch = '<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
@@ -146,11 +146,11 @@ pg.structures.fancy.popupTopLinks = function (x) {
 			'*' +
 			move +
 			'}<br>',
-		x.article,
-		x.params
+		popupInfo.article,
+		popupInfo.params
 	);
 };
-pg.structures.fancy.popupOtherLinks = function (x) {
+pg.structures.fancy.popupOtherLinks = function (popupInfo) {
 	const admin =
 		'<<unprotect|unprotectShort>>|<<protect|shortcut=p>>*<<undelete|undeleteShort>>|<<delete|shortcut=d|del>>';
 	let user = '<<contribs|shortcut=c>>if(wikimedia){|<<count|shortcut=#|#>>}';
@@ -162,8 +162,8 @@ pg.structures.fancy.popupOtherLinks = function (x) {
 	const normal = '<<whatLinksHere|shortcut=l|links here>>*<<relatedChanges|shortcut=r|related>>';
 	return navlinkStringToHTML(
 		'<br>if(user){' + user + '*}if(admin){' + admin + 'if(user){<br>}else{*}}' + normal,
-		x.article,
-		x.params
+		popupInfo.article,
+		popupInfo.params
 	);
 };
 pg.structures.fancy.popupRedirTitle = pg.structures.fancy.popupTitle;
@@ -173,9 +173,9 @@ pg.structures.fancy.popupRedirOtherLinks = pg.structures.fancy.popupOtherLinks;
 /** -- fancy2 -- */
 // hack for [[User:MacGyverMagic]]
 copyStructure('fancy', 'fancy2');
-pg.structures.fancy2.popupTopLinks = function (x) {
+pg.structures.fancy2.popupTopLinks = function (popupInfo) {
 	// hack out the <br> at the end and put one at the beginning
-	return '<br>' + pg.structures.fancy.popupTopLinks(x).replace(/<br>$/i, '');
+	return '<br>' + pg.structures.fancy.popupTopLinks(popupInfo).replace(/<br>$/i, '');
 };
 pg.structures.fancy2.popupLayout = function () {
 	// move toplinks to after the title
@@ -236,9 +236,9 @@ pg.structures.menus.popupLayout = function () {
 	];
 };
 
-pg.structures.menus.popupTopLinks = function (x, shorter) {
+pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 	// FIXME maybe this stuff should be cached
-	const s = [];
+	const parts = [];
 	const dropclass = 'popup_drop';
 	const enddiv = '</div>';
 	let hist = '<<history|shortcut=h>>';
@@ -250,6 +250,7 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	const jsHistory = '<<lastContrib|last set of edits>><<sinceMe|changes since mine>>';
 	const linkshere = '<<whatLinksHere|shortcut=l|what links here>>';
 	const related = '<<relatedChanges|shortcut=r|related changes>>';
+	const pageLog = '<<pagelog|page log>>';
 	const search =
 		'<menurow><<search|shortcut=s>>if(wikimedia){|<<globalsearch|shortcut=g|global>>}' +
 		'|<<google|shortcut=G|web>></menurow>';
@@ -272,29 +273,29 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 	const protectDelete = 'if(admin){' + protect + del + '}';
 
 	if (getValueOf('popupActionsMenu')) {
-		s.push('<<mainlink>>*' + menuTitle(dropclass, 'actions'));
+		parts.push('<<mainlink>>*' + menuTitle(dropclass, 'actions'));
 	} else {
-		s.push('<div class="' + dropclass + '"><<mainlink>>');
+		parts.push('<div class="' + dropclass + '"><<mainlink>>');
 	}
-	s.push('<menu>');
-	s.push(editRow + markPatrolled + newTopic + hist + lastedit + thank);
+	parts.push('<menu>');
+	parts.push(editRow + markPatrolled + newTopic + hist + lastedit + thank);
 	if (!shorter) {
-		s.push(jsHistory);
+		parts.push(jsHistory);
 	}
-	s.push(move + linkshere + related);
+	parts.push(move + linkshere + related + pageLog);
 	if (!shorter) {
-		s.push(nullPurge + search);
+		parts.push(nullPurge + search);
 	}
 	if (!shorter) {
-		s.push(viewOptions);
+		parts.push(viewOptions);
 	}
-	s.push('<hr />' + watch + protectDelete);
-	s.push(
+	parts.push('<hr />' + watch + protectDelete);
+	parts.push(
 		'<hr />' +
 			'if(talk){<<article|shortcut=a|view article>><<editArticle|edit article>>}' +
 			'else{<<talk|shortcut=t|talk page>><<editTalk|edit talk>>' +
 			'<<newTalk|shortcut=+|new topic>>}' +
-			templateLinks(x.article) +
+			templateLinks(popupInfo.article) +
 			'</menu>' +
 			enddiv
 	);
@@ -305,39 +306,41 @@ pg.structures.menus.popupTopLinks = function (x, shorter) {
 		'if(wikimedia){<menurow>}<<contribs|shortcut=c|contributions>>if(wikimedia){</menurow>}' +
 		'if(admin){<menurow><<deletedContribs>></menurow>}';
 
-	s.push('if(user){*' + menuTitle(dropclass, 'user'));
-	s.push('<menu>');
-	s.push('<menurow><<userPage|shortcut=u|user&nbsp;page>>|<<userSpace|space>></menurow>');
-	s.push(
+	parts.push('if(user){*' + menuTitle(dropclass, 'user'));
+	parts.push('<menu>');
+	parts.push('<menurow><<userPage|shortcut=u|user&nbsp;page>>|<<userSpace|space>></menurow>');
+	parts.push(
 		'<<userTalk|shortcut=t|user talk>><<editUserTalk|edit user talk>>' +
 			'<<newUserTalk|shortcut=+|leave comment>>'
 	);
 	if (!shorter) {
-		s.push('if(ipuser){<<arin>>}else{' + email + '}');
+		parts.push('if(ipuser){<<arin>>}else{' + email + '}');
 	} else {
-		s.push('if(ipuser){}else{' + email + '}');
+		parts.push('if(ipuser){}else{' + email + '}');
 	}
-	s.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
-	s.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
-	s.push(
+	parts.push('<hr />' + contribs + '<<userlog|shortcut=L|user log>>');
+	parts.push('if(wikimedia){<<count|shortcut=#|edit counter>>}');
+	parts.push(
 		'if(admin){<menurow><<unblock|unblockShort>>|<<block|shortcut=b|block user>></menurow>}'
 	);
-	s.push('<<blocklog|shortcut=B|block log>>');
-	s.push('</menu>' + enddiv + '}');
+	parts.push('<<blocklog|shortcut=B|block log>>');
+	parts.push('</menu>' + enddiv + '}');
 
 	// popups menu starts here
-	if (getValueOf('popupSetupMenu') && !x.navpop.hasPopupMenu /* FIXME: hack */) {
-		x.navpop.hasPopupMenu = true;
-		s.push('*' + menuTitle(dropclass, 'popupsMenu') + '<menu>');
-		s.push('<<togglePreviews|toggle previews>>');
-		s.push('<<purgePopups|reset>>');
-		s.push('<<disablePopups|disable>>');
-		s.push('</menu>' + enddiv);
+	if (getValueOf('popupSetupMenu') && !popupInfo.navpop.hasPopupMenu /* FIXME: hack */) {
+		popupInfo.navpop.hasPopupMenu = true;
+		parts.push('*' + menuTitle(dropclass, 'popupsMenu') + '<menu>');
+		parts.push('<<togglePreviews|toggle previews>>');
+		parts.push('<<purgePopups|reset>>');
+		parts.push('<<disablePopups|disable>>');
+		parts.push('</menu>' + enddiv);
 	}
-	return navlinkStringToHTML(s.join(''), x.article, x.params);
+	return navlinkStringToHTML(parts.join(''), popupInfo.article, popupInfo.params);
 };
 
-// Links between a template and its sandbox, testcases and documentation.
+/**
+ * Links between a template and its sandbox, testcases and documentation.
+ */
 function templateLinks(article) {
 	// Many other wikis load this gadget from enwiki, but use different names for these subpages. For example, dewiki uses "/Doku" instead of "/doc".
 	const supportedWikis = ['enwiki', 'testwiki', 'simplewiki', 'commonswiki', 'metawiki', 'wikidatawiki'];
@@ -356,8 +359,8 @@ function templateLinks(article) {
 		(subpage !== 'doc' ? '<<templateDoc|documentation>>' : '');
 }
 
-function menuTitle(dropclass, s) {
-	const text = popupString(s); // i18n
+function menuTitle(dropclass, label) {
+	const text = popupString(label); // i18n
 	const len = text.length;
 	return '<div class="' + dropclass + '" style="--navpop-m-len:' + len + 'ch"><a href="#" noPopup=1>' + text + '</a>';
 }
@@ -366,8 +369,8 @@ pg.structures.menus.popupRedirTitle = pg.structures.menus.popupTitle;
 pg.structures.menus.popupRedirTopLinks = pg.structures.menus.popupTopLinks;
 
 copyStructure('menus', 'shortmenus');
-pg.structures.shortmenus.popupTopLinks = function (x) {
-	return pg.structures.menus.popupTopLinks(x, true);
+pg.structures.shortmenus.popupTopLinks = function (popupInfo) {
+	return pg.structures.menus.popupTopLinks(popupInfo, true);
 };
 pg.structures.shortmenus.popupRedirTopLinks = pg.structures.shortmenus.popupTopLinks;
 
@@ -375,7 +378,7 @@ pg.structures.lite = {};
 pg.structures.lite.popupLayout = function () {
 	return ['popupTitle', 'popupPreview'];
 };
-pg.structures.lite.popupTitle = function (x) {
-	log(x.article + ': structures.lite.popupTitle');
-	return '<div><span class="popup_mainlink"><b>' + x.article.toString() + '</b></span></div>';
+pg.structures.lite.popupTitle = function (popupInfo) {
+	log(popupInfo.article + ': structures.lite.popupTitle');
+	return '<div><span class="popup_mainlink"><b>' + entify(popupInfo.article.toString()) + '</b></span></div>';
 };
