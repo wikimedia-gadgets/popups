@@ -61,6 +61,7 @@ function wikiLink(link) {
 				autoClickToken() +
 				'&autoimpl=' +
 				popupString('autoedit_version') +
+				// TODO: possible bug: The summary isn't URL-encoded, so a popupQueriedRevertSummary with "&" or "#" in it is cut off.
 				'&autosummary=' +
 				revertSummary(link.oldid, params.diff);
 			if (params.diff === 'prev') {

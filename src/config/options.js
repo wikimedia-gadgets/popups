@@ -91,6 +91,7 @@ function setOptions() {
 	// images
 	newOption('popupImages', true);
 	newOption('imagePopupsForImages', true);
+	// TODO: possible bug: Nothing reads this option.
 	newOption('popupNeverGetThumbs', false);
 	newOption('popupThumbAction', 'imagepage');
 	newOption('popupImageSize', 60);
@@ -135,11 +136,13 @@ function setOptions() {
 	newOption('popupDiffContextLines', 2);
 	newOption('popupDiffContextCharacters', 40);
 	newOption('popupDiffDates', true);
+	// TODO: possible bug: Nothing reads this option, but it is still on the documentation page.
 	newOption('popupDiffDatePrinter', 'toLocaleString'); // no longer in use
 
 	// edit summaries. God, these are ugly.
 	newOption('popupReviewedSummary', popupString('defaultpopupReviewedSummary'));
 	newOption('popupFixDabsSummary', popupString('defaultpopupFixDabsSummary'));
+	// TODO: possible bug: Nothing reads these three options. The revert links use popupQueriedRevertSummary and popupQueriedRevertToPreviousSummary instead.
 	newOption('popupExtendedRevertSummary', popupString('defaultpopupExtendedRevertSummary'));
 	newOption('popupRevertSummary', popupString('defaultpopupRevertSummary'));
 	newOption('popupRevertToPreviousSummary', popupString('defaultpopupRevertToPreviousSummary'));
