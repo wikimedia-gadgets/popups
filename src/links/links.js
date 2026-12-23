@@ -166,7 +166,7 @@ pg.fn.getLastContrib = function getLastContrib(wikipage, newWin) {
 
 function processLastContribInfo(info, stuff) {
 	if (!info.edits || !info.edits.length) {
-		alert('Popups: an odd thing happened. Please retry.');
+		alert(popupString('Popups: an odd thing happened. Please retry.'));
 		return;
 	}
 	if (!info.firstNewEditor) {
@@ -194,7 +194,7 @@ pg.fn.getDiffSinceMyEdit = function getDiffSinceMyEdit(wikipage, newWin) {
 
 function processDiffSinceMyEdit(info, stuff) {
 	if (!info.edits || !info.edits.length) {
-		alert('Popups: something fishy happened. Please try again.');
+		alert(popupString('Popups: something fishy happened. Please try again.'));
 		return;
 	}
 	const friendlyName = stuff.page.split('_').join(' ');
