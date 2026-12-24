@@ -119,34 +119,7 @@ Mousetracker.prototype.removeHooks = function (removeObj) {
  * @param {Event} e Mousemove event
  */
 Mousetracker.prototype.track = function (e) {
-	// Apparently this is needed in IE.
-	e = e || window.event;
-	let x, y;
-	if (e) {
-		if (e.pageX) {
-			x = e.pageX;
-			y = e.pageY;
-		} else if (typeof e.clientX !== 'undefined') {
-			let left, top;
-			const docElt = document.documentElement;
-
-			if (docElt) {
-				left = docElt.scrollLeft;
-			}
-			left = left || document.body.scrollLeft || document.scrollLeft || 0;
-
-			if (docElt) {
-				top = docElt.scrollTop;
-			}
-			top = top || document.body.scrollTop || document.scrollTop || 0;
-
-			x = e.clientX + left;
-			y = e.clientY + top;
-		} else {
-			return;
-		}
-		this.setPosition(x, y);
-	}
+	this.setPosition(e.pageX, e.pageY);
 };
 
 /**
