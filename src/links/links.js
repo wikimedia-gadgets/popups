@@ -11,14 +11,63 @@
 function titledDiffLink(link) {
 	return titledWikiLink({
 		article: link.article,
-		action: link.to + '&oldid=' + link.from,
+		action: 'view',
+		params: { diff: link.to, oldid: link.from },
 		newWin: link.newWin,
 		noPopup: link.noPopup,
 		text: link.text,
 		title: link.title,
-		/* hack: no oldid here */
-		actionName: 'diff',
 	});
+}
+
+/**
+ * Leaves out the parameters that are null or undefined.
+ *
+ * @param {Object} [params]
+ * @return {Object}
+ */
+function removeEmptyParams(params) {
+	return Object.fromEntries(
+		Object.entries(params || {}).filter(([, value]) => value !== null && value !== undefined)
+	);
+}
+
+/**
+ * Gets the URL of a page on this wiki. The title and the parameters shouldn't be encoded yet.
+ *
+ * @param {Title} title
+ * @param {Object} [params] URL parameters. The ones that are null or undefined are left out.
+ * @return {string}
+ */
+function getPageUrl(title, params) {
+	return mw.util.getUrl(title.toString(true) + (title.anchor ? '#' + title.anchor : ''), removeEmptyParams(params));
+}
+
+/**
+ * Gets the URL of a page on another website. The parameters shouldn't be encoded yet.
+ *
+ * @param {string} base The URL without parameters
+ * @param {Object} params URL parameters. The ones that are null or undefined are left out.
+ * @return {string}
+ */
+function getExternalUrl(base, params) {
+	const url = new URL(base);
+	url.search = new URLSearchParams(removeEmptyParams(params));
+	return url.href;
+}
+
+/**
+ * The URL parameters that make autoedit.js click a button on the edit page.
+ *
+ * @param {string} button The name of the button
+ * @return {Object}
+ */
+function autoClickParams(button) {
+	return {
+		autoclick: button,
+		actoken: autoClickToken(),
+		autoimpl: popupString('autoedit_version'),
+	};
 }
 
 function wikiLink(link) {
@@ -27,71 +76,64 @@ function wikiLink(link) {
 	) {
 		return null;
 	}
-	if (typeof link.oldid === 'undefined') {
-		link.oldid = null;
-	}
-	const savedOldid = link.oldid;
-	if (!/^(edit|view|revert|render)$|^raw/.test(link.action)) {
-		link.oldid = null;
-	}
-	// revertHint etc etc etc. The action can have parameters after it, such as "watch&autowatchlist=1".
-	let hint = popupString(link.action.split('&')[0] + 'Hint');
-	const oldidData = [link.oldid, safeDecodeURI(link.article)];
+	// Some actions, such as "undo", only exist in popups. They are changed to an action that MediaWiki has below.
+	let action = link.action;
+	let params = { ...link.params };
+	const oldid = /^(edit|view|revert|render|raw)$/.test(action) && link.oldid ? link.oldid : null;
+	// revertHint etc etc etc
+	let hint = popupString(action + 'Hint');
+	const oldidData = [oldid, safeDecodeURI(link.article)];
 	let revisionString = tprintf('revision %s of %s', oldidData);
 	log('revisionString=' + revisionString);
-	switch (link.action) {
-		case 'edit&section=new':
-			hint = popupString('newSectionHint');
+	switch (action) {
+		case 'newSection':
+			action = 'edit';
+			params.section = 'new';
 			break;
-		case 'edit&undo=':
-			if (link.diff && link.diff !== 'prev' && savedOldid) {
-				link.action += link.diff + '&undoafter=' + savedOldid;
-			} else if (savedOldid) {
-				link.action += savedOldid;
+		case 'undo':
+			action = 'edit';
+			if (link.diff && link.diff !== 'prev' && link.oldid) {
+				params.undo = link.diff;
+				params.undoafter = link.oldid;
+			} else {
+				params.undo = link.oldid;
 			}
-			hint = popupString('undoHint');
-			break;
-		case 'raw&ctype=text/css':
-			hint = popupString('rawHint');
 			break;
 		case 'revert': {
-			const params = parseParams(pg.current.link.href);
-			link.action =
-				'edit&autoclick=wpSave&actoken=' +
-				autoClickToken() +
-				'&autoimpl=' +
-				popupString('autoedit_version') +
-				'&autosummary=' +
-				revertSummary(link.oldid, params.diff);
-			if (params.diff === 'prev') {
-				link.action += '&direction=prev';
+			const { diff } = parseParams(pg.current.link.href);
+			action = 'edit';
+			params = {
+				...params,
+				...autoClickParams('wpSave'),
+				autosummary: revertSummary(diff),
+				autorv: oldid,
+			};
+			if (diff === 'prev') {
+				params.direction = 'prev';
 				revisionString = tprintf('the revision prior to revision %s of %s', oldidData);
 			}
 			if (getValueOf('popupRevertSummaryPrompt')) {
-				link.action += '&autosummaryprompt=true';
+				params.autosummaryprompt = true;
 			}
 			if (getValueOf('popupMinorReverts')) {
-				link.action += '&autominor=true';
+				params.autominor = true;
 			}
 			log('revisionString is now ' + revisionString);
 			break;
 		}
 		case 'nullEdit':
-			link.action =
-				'edit&autoclick=wpSave&actoken=' +
-				autoClickToken() +
-				'&autoimpl=' +
-				popupString('autoedit_version') +
-				'&autosummary=null';
+			action = 'edit';
+			params = { ...params, ...autoClickParams('wpSave'), autosummary: 'null' };
 			break;
 		case 'historyfeed':
-			link.action = 'history&feed=rss';
+			action = 'history';
+			params.feed = 'rss';
 			break;
 		case 'markpatrolled':
-			link.action = 'markpatrolled&rcid=' + link.rcid;
+			params.rcid = link.rcid;
 	}
 
-	if (link.oldid) {
+	if (oldid) {
 		hint = simplePrintf(hint, [revisionString]);
 	} else {
 		hint = simplePrintf(hint, [safeDecodeURI(link.article)]);
@@ -99,29 +141,24 @@ function wikiLink(link) {
 
 	return titledWikiLink({
 		article: link.article,
-		action: link.action,
+		action: action,
+		params: params,
 		text: link.text,
 		newWin: link.newWin,
 		title: hint,
-		oldid: link.oldid,
+		oldid: oldid,
 		noPopup: link.noPopup,
 		onclick: link.onclick,
 	});
 }
 
-function revertSummary(oldid, diff) {
-	let ret = '';
-	if (diff === 'prev') {
-		ret = getValueOf('popupQueriedRevertToPreviousSummary');
-	} else {
-		ret = getValueOf('popupQueriedRevertSummary');
-	}
-	return ret + '&autorv=' + oldid;
+function revertSummary(diff) {
+	return getValueOf(diff === 'prev' ? 'popupQueriedRevertToPreviousSummary' : 'popupQueriedRevertSummary');
 }
 
 function titledWikiLink(link) {
 	// possible properties of argument:
-	// article, action, text, title, oldid, actionName, className, noPopup
+	// article, action, params, text, title, oldid, className, noPopup
 	// oldid = null is fine here
 
 	// article and action are mandatory args
@@ -131,21 +168,12 @@ function titledWikiLink(link) {
 		return null;
 	}
 
-	const base = pg.wiki.titlebase + link.article.urlString();
-	let url = base;
-
-	if (typeof link.actionName === 'undefined' || !link.actionName) {
-		link.actionName = 'action';
-	}
-
-	// no need to add &action=view, and this confuses anchors
-	if (link.action !== 'view') {
-		url = base + '&' + link.actionName + '=' + link.action;
-	}
-
-	if (typeof link.oldid !== 'undefined' && link.oldid) {
-		url += '&oldid=' + link.oldid;
-	}
+	const url = getPageUrl(link.article, {
+		// no need to add action=view
+		action: link.action === 'view' ? null : link.action,
+		...link.params,
+		...(link.oldid ? { oldid: link.oldid } : {}),
+	});
 
 	return generalLink({
 		url: url,
@@ -178,11 +206,7 @@ function processLastContribInfo(info, stuff) {
 		);
 		return;
 	}
-	const newUrl =
-		pg.wiki.titlebase +
-		new Title(stuff.page).urlString() +
-		'&diff=cur&oldid=' +
-		info.firstNewEditor.oldid;
+	const newUrl = getPageUrl(new Title(stuff.page), { diff: 'cur', oldid: info.firstNewEditor.oldid });
 	displayUrl(newUrl, stuff.newWin);
 }
 
@@ -214,11 +238,7 @@ function processDiffSinceMyEdit(info, stuff) {
 		);
 		return;
 	}
-	const newUrl =
-		pg.wiki.titlebase +
-		new Title(stuff.page).urlString() +
-		'&diff=cur&oldid=' +
-		info.myLastEdit.oldid;
+	const newUrl = getPageUrl(new Title(stuff.page), { diff: 'cur', oldid: info.myLastEdit.oldid });
 	displayUrl(newUrl, stuff.newWin);
 }
 
@@ -353,43 +373,26 @@ function popupMenuLink(link) {
 }
 
 function specialLink(link) {
-	// properties: article, specialpage, text, sep
+	// properties: article, specialpage, text, and these optional ones:
+	// titleParam: the URL parameter for the title of the article, the default is "target"
+	// isSubpage: put the title in the name of the special page instead, such as Special:Thanks/123
+	// params: other URL parameters
 	if (typeof link.specialpage === 'undefined' || !link.specialpage) {
 		return null;
 	}
-	const base =
-		pg.wiki.titlebase +
-		mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] +
-		':' +
-		link.specialpage;
-	if (typeof link.sep === 'undefined' || link.sep === null) {
-		link.sep = '&target=';
+	const titleParam = link.titleParam || 'target';
+	let article = link.article.toString(true);
+	if (link.specialpage !== 'Search') {
+		article = article.split(' ').join('_');
 	}
-	let article = link.article.urlString({
-		keepSpaces: link.specialpage === 'Search',
-	});
 	let hint = popupString(link.specialpage + 'Hint');
 	switch (link.specialpage) {
 		case 'Log':
-			switch (link.sep) {
-				case '&user=':
-					hint = popupString('userLogHint');
-					break;
-				case '&type=block&page=':
-					hint = popupString('blockLogHint');
-					break;
-				case '&page=':
-					hint = popupString('pageLogHint');
-					break;
-				case '&type=protect&page=':
-					hint = popupString('protectLogHint');
-					break;
-				case '&type=delete&page=':
-					hint = popupString('deleteLogHint');
-					break;
-				default:
-					log('Unknown log type, sep=' + link.sep);
-					hint = 'Missing hint (FIXME)';
+			if (titleParam === 'user') {
+				hint = popupString('userLogHint');
+			} else {
+				// blockLogHint, protectLogHint, deleteLogHint or pageLogHint
+				hint = popupString(((link.params && link.params.type) || 'page') + 'LogHint');
 			}
 			break;
 		case 'PrefixIndex':
@@ -402,7 +405,10 @@ function specialLink(link) {
 		hint = safeDecodeURI(link.specialpage + ':' + link.article);
 	}
 
-	const url = base + link.sep + article;
+	const specialPage = mw.config.get('wgFormattedNamespaces')[pg.nsSpecialId] + ':' + link.specialpage;
+	const url = link.isSubpage ?
+		getPageUrl(new Title(specialPage + '/' + article), link.params) :
+		getPageUrl(new Title(specialPage), { ...link.params, [titleParam]: article });
 	return generalLink({
 		url: url,
 		title: hint,
@@ -461,17 +467,6 @@ function generalLink(link) {
 	return elem.outerHTML;
 }
 
-function appendParamsToLink(linkstr, params) {
-	const template = document.createElement('template');
-	template.innerHTML = linkstr;
-	const link = template.content.querySelector('a[href]');
-	if (!link) {
-		return null;
-	}
-	link.setAttribute('href', link.getAttribute('href') + '&' + params);
-	return template.innerHTML;
-}
-
 function changeLinkTargetLink(link) {
 	if (link.newTarget) {
 		log('changeLinkTargetLink: newTarget=' + link.newTarget);
@@ -502,14 +497,6 @@ function changeLinkTargetLink(link) {
 	// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
 
 	const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
-	const editLink = titledWikiLink({
-		article: new Title(title),
-		newWin: link.newWin,
-		action: 'edit',
-		text: link.text,
-		title: link.hint,
-		className: 'popup_change_title_link',
-	});
 	let cmd = '';
 	if (link.newTarget) {
 		// escape '&' and other nasties
@@ -528,18 +515,21 @@ function changeLinkTargetLink(link) {
 		cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~$1~g;';
 		cmd += 's~\\[\\[' + currentArticleRegexBit + '[|](.*?)\\]\\]~$2~g';
 	}
-	// Build query
-	cmd = 'autoedit=' + encodeURIComponent(cmd);
-	cmd +=
-		'&autoclick=' +
-		encodeURIComponent(link.clickButton) +
-		'&actoken=' +
-		encodeURIComponent(autoClickToken());
-	cmd += link.minor === undefined || link.minor === null ? '' : '&autominor=' + encodeURIComponent(link.minor);
-	cmd += link.watch === undefined || link.watch === null ? '' : '&autowatch=' + encodeURIComponent(link.watch);
-	cmd += '&autosummary=' + encodeURIComponent(link.summary);
-	cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
-	return appendParamsToLink(editLink, cmd);
+	return titledWikiLink({
+		article: new Title(title),
+		newWin: link.newWin,
+		action: 'edit',
+		params: {
+			autoedit: cmd,
+			...autoClickParams(link.clickButton),
+			autominor: link.minor,
+			autowatch: link.watch,
+			autosummary: link.summary,
+		},
+		text: link.text,
+		title: link.hint,
+		className: 'popup_change_title_link',
+	});
 }
 
 function redirLink(redirMatch, article) {
@@ -616,7 +606,7 @@ function arinLink(link) {
 	const userName = link.article.userName();
 
 	return generalLink({
-		url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(userName),
+		url: getExternalUrl('http://ws.arin.net/cgi-bin/whois.pl', { queryinput: userName }),
 		newWin: link.newWin,
 		title: tprintf('Look up %s in ARIN whois database', [userName]),
 		text: link.text,
@@ -648,7 +638,6 @@ function editCounterLink(link) {
 	const userName = link.article.userName();
 	const tool = getValueOf('popupEditCounterTool');
 	let url;
-	const defaultToolUrl = 'https://xtools.wmflabs.org/ec?user=$1&project=$2.$3&uselang=' + mw.config.get('wgUserLanguage');
 
 	switch (tool) {
 		case 'custom':
@@ -664,7 +653,11 @@ function editCounterLink(link) {
 		case 'supercount':
 		default: {
 			const theWiki = pg.wiki.hostname.split('.');
-			url = simplePrintf(defaultToolUrl, [encodeURIComponent(userName), theWiki[0], theWiki[1]]);
+			url = getExternalUrl('https://xtools.wmflabs.org/ec', {
+				user: userName,
+				project: theWiki[0] + '.' + theWiki[1],
+				uselang: mw.config.get('wgUserLanguage'),
+			});
 		}
 	}
 	return generalLink({
@@ -681,11 +674,11 @@ function globalSearchLink(link) {
 		return null;
 	}
 
-	const base = 'https://global-search.toolforge.org/?uselang=' + mw.config.get('wgUserLanguage') + '&q=';
-	const article = link.article.urlString({ keepSpaces: true });
-
 	return generalLink({
-		url: base + article,
+		url: getExternalUrl('https://global-search.toolforge.org/', {
+			uselang: mw.config.get('wgUserLanguage'),
+			q: link.article.toString(true),
+		}),
 		newWin: link.newWin,
 		title: tprintf('globalSearchHint', [safeDecodeURI(link.article)]),
 		text: link.text,
@@ -698,11 +691,8 @@ function googleLink(link) {
 		return null;
 	}
 
-	const base = 'https://www.google.com/search?q=';
-	const article = link.article.urlString({ keepSpaces: true });
-
 	return generalLink({
-		url: base + '%22' + article + '%22',
+		url: getExternalUrl('https://www.google.com/search', { q: '"' + link.article.toString(true) + '"' }),
 		newWin: link.newWin,
 		title: tprintf('googleSearchHint', [safeDecodeURI(link.article)]),
 		text: link.text,
@@ -715,13 +705,10 @@ function editorListLink(link) {
 		return null;
 	}
 	const article = link.article.articleFromTalkPage() || link.article;
-	const url =
-		'https://xtools.wmflabs.org/articleinfo/' +
-		encodeURI(pg.wiki.hostname) +
-		'/' +
-		article.urlString() +
-		'?uselang=' +
-		mw.config.get('wgUserLanguage');
+	const url = getExternalUrl(
+		'https://xtools.wmflabs.org/articleinfo/' + encodeURI(pg.wiki.hostname) + '/' + article.urlString({ omitAnchor: true }),
+		{ uselang: mw.config.get('wgUserLanguage') }
+	);
 	return generalLink({
 		url: url,
 		title: tprintf('editorListHint', [article]),

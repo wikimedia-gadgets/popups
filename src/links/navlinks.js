@@ -329,7 +329,7 @@ NavlinkTag.prototype.getPrintFunction = function () {
 		case 'undelete':
 			this.print = specialLink;
 			this.specialpage = 'Undelete';
-			this.sep = '/';
+			this.isSubpage = true;
 			break;
 		case 'whatLinksHere':
 			this.print = specialLink;
@@ -354,56 +354,62 @@ NavlinkTag.prototype.getPrintFunction = function () {
 		case 'email':
 			this.print = specialLink;
 			this.specialpage = 'Emailuser';
-			this.sep = '/';
+			this.isSubpage = true;
 			break;
 		case 'block':
 			this.print = specialLink;
 			this.specialpage = 'Blockip';
-			this.sep = '&ip=';
+			this.titleParam = 'ip';
 			break;
 		case 'unblock':
 			this.print = specialLink;
 			this.specialpage = 'Ipblocklist';
-			this.sep = '&action=unblock&ip=';
+			this.params = { action: 'unblock' };
+			this.titleParam = 'ip';
 			break;
 		case 'userlog':
 			this.print = specialLink;
 			this.specialpage = 'Log';
-			this.sep = '&user=';
+			this.titleParam = 'user';
 			break;
 		case 'blocklog':
 			this.print = specialLink;
 			this.specialpage = 'Log';
-			this.sep = '&type=block&page=';
+			this.params = { type: 'block' };
+			this.titleParam = 'page';
 			break;
 		case 'pagelog':
 			this.print = specialLink;
 			this.specialpage = 'Log';
-			this.sep = '&page=';
+			this.titleParam = 'page';
 			break;
 		case 'protectlog':
 			this.print = specialLink;
 			this.specialpage = 'Log';
-			this.sep = '&type=protect&page=';
+			this.params = { type: 'protect' };
+			this.titleParam = 'page';
 			break;
 		case 'deletelog':
 			this.print = specialLink;
 			this.specialpage = 'Log';
-			this.sep = '&type=delete&page=';
+			this.params = { type: 'delete' };
+			this.titleParam = 'page';
 			break;
 		case 'userSpace':
 			this.print = specialLink;
 			this.specialpage = 'PrefixIndex';
-			this.sep = '&namespace=2&prefix=';
+			this.params = { namespace: 2 };
+			this.titleParam = 'prefix';
 			break;
 		case 'search':
 			this.print = specialLink;
 			this.specialpage = 'Search';
-			this.sep = '&fulltext=Search&search=';
+			this.params = { fulltext: 'Search' };
+			this.titleParam = 'search';
 			break;
 		case 'thank':
 			this.specialpage = 'Thanks';
-			this.sep = '/';
+			this.isSubpage = true;
 			this.article.value = this.diff !== 'prev' ? this.diff : this.oldid;
 			// Special:Thanks only accepts revision IDs, not words like "cur" and "next". If the ID isn't known yet, leave the link out. updateThankLink() adds it later.
 			this.print = /^[1-9][0-9]*$/.test(this.article.value) ? specialLink : () => '';
@@ -411,12 +417,12 @@ NavlinkTag.prototype.getPrintFunction = function () {
 		case 'unwatch':
 		case 'watch':
 			this.print = magicWatchLink;
-			this.action =
-				this.id +
-				'&autowatchlist=1&autoimpl=' +
-				popupString('autoedit_version') +
-				'&actoken=' +
-				autoClickToken();
+			this.action = this.id;
+			this.params = {
+				autowatchlist: 1,
+				autoimpl: popupString('autoedit_version'),
+				actoken: autoClickToken(),
+			};
 			break;
 		case 'history':
 		case 'historyfeed':
@@ -430,8 +436,7 @@ NavlinkTag.prototype.getPrintFunction = function () {
 			this.print = wikiLink;
 			this.action = 'delete';
 			if (this.article.namespaceId() === pg.nsImageId) {
-				const img = this.article.stripNamespace();
-				this.action += '&image=' + img;
+				this.params = { image: this.article.stripNamespace() };
 			}
 			break;
 
@@ -451,7 +456,7 @@ NavlinkTag.prototype.getPrintFunction = function () {
 			break;
 		case 'new':
 			this.print = wikiLink;
-			this.action = 'edit&section=new';
+			this.action = 'newSection';
 			break;
 		case 'mainlink':
 			if (typeof this.text === 'undefined') {
@@ -545,7 +550,7 @@ NavlinkTag.prototype.getPrintFunction = function () {
 			break;
 		case 'undo':
 			this.print = wikiLink;
-			this.action = 'edit&undo=';
+			this.action = 'undo';
 			break;
 		case 'revert':
 			this.print = wikiLink;
@@ -571,7 +576,7 @@ NavlinkTag.prototype.getPrintFunction = function () {
 		case 'newUserTalk':
 		case 'newTalk':
 			this.article = this.article.talkPage();
-			this.action = 'edit&section=new';
+			this.action = 'newSection';
 			this.print = wikiLink;
 			break;
 		case 'lastContrib':
