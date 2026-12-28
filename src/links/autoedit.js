@@ -31,7 +31,6 @@ function parseCmd(str) {
 
 /**
  * FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
- * Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
  */
 function unEscape(str, sep) {
 	// Do this in one pass, so that an escaped backslash followed by "n" or the separator stays a backslash.
