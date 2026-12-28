@@ -240,7 +240,7 @@ function Navpopup() {
 	this.hooks = {
 		create: [],
 		unhide: [],
-		hide: [],
+		hide: []
 	};
 
 	/**

@@ -300,7 +300,7 @@ pg.string = {
 	'Open full-size image': 'Open full-size image',
 	// Wikis can override this in their translations, so it can't be renamed.
 	// eslint-disable-next-line camelcase
-	autoedit_version: 'np20140416',
+	autoedit_version: 'np20140416'
 };
 
 function popupString(str) {

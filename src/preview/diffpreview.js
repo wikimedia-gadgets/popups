@@ -14,7 +14,7 @@ function loadDiff(article, oldid, diff, navpop) {
 		const api = getMwApi();
 		const params = {
 			action: 'compare',
-			prop: 'ids|title',
+			prop: 'ids|title'
 		};
 		params.fromtitle = article.toString();
 
@@ -125,7 +125,7 @@ function updateThankLink(navpop, article) {
 		return;
 	}
 	thank.outerHTML = navlinkStringToHTML('<<thank|send thanks>>', article, {
-		diff: String(navpop.diffData.newRev.revid),
+		diff: String(navpop.diffData.newRev.revid)
 	});
 }
 
@@ -145,7 +145,7 @@ function addReviewLink(navpop, target) {
 		action: 'query',
 		prop: 'info|flagged',
 		revids: navpop.diffData.oldRev.revid,
-		formatversion: 2,
+		formatversion: 2
 	};
 	getMwApi()
 		.get(params)
@@ -166,8 +166,8 @@ function addReviewLink(navpop, target) {
 						revid: navpop.diffData.newRev.revid,
 						comment: tprintf('defaultpopupReviewedSummary', [
 							navpop.diffData.oldRev.revid,
-							navpop.diffData.newRev.revid,
-						]),
+							navpop.diffData.newRev.revid
+						])
 					};
 					getMwApi()
 						.postWithToken('csrf', params)
@@ -359,7 +359,7 @@ function stripOuterCommonLines(oldLines, newLines, context) {
 
 	return {
 		oldLines: oldLines.slice(Math.max(0, start - 1 - context), Math.min(oldLines.length + 1, oldEnd + context + 1)),
-		newLines: newLines.slice(Math.max(0, start - 1 - context), Math.min(newLines.length + 1, newEnd + context + 1)),
+		newLines: newLines.slice(Math.max(0, start - 1 - context), Math.min(newLines.length + 1, newEnd + context + 1))
 	};
 }
 
@@ -427,7 +427,7 @@ function diffDatesTableRow(revision, label) {
 	const revlink = generalLink({
 		url: mw.config.get('wgScript') + '?oldid=' + revision.revid,
 		text: label,
-		title: label,
+		title: label
 	});
 	return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [revlink, txt]);
 }

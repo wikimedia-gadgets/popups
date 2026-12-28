@@ -74,18 +74,18 @@ function setOptions() {
 		hour12: false,
 		hour: '2-digit',
 		minute: '2-digit',
-		second: '2-digit',
+		second: '2-digit'
 	});
 	newOption('popupDateFormatterOptions', {
 		year: 'numeric',
 		month: 'long',
-		day: 'numeric',
+		day: 'numeric'
 	});
 	newOption('popupTimeFormatterOptions', {
 		hour12: false,
 		hour: '2-digit',
 		minute: '2-digit',
-		second: '2-digit',
+		second: '2-digit'
 	});
 
 	// images
@@ -161,7 +161,7 @@ function setOptions() {
 		popupFilterCountImages,
 		popupFilterCountCategories,
 		popupFilterLastModified,
-		popupFilterWikibaseItem,
+		popupFilterWikibaseItem
 	];
 	newOption('popupFilters', funcs);
 	// Make settable

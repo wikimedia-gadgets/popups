@@ -87,7 +87,7 @@ function parseSubstitute(str) {
 		from: from,
 		to: to,
 		flags: flags,
-		remainder: str,
+		remainder: str
 	};
 }
 
@@ -218,7 +218,7 @@ function autoEditSetSummary(download) {
 			summary = simplePrintf(summary, [
 				mw.util.getParamValue('autorv'),
 				'(unknown)',
-				'(unknown)',
+				'(unknown)'
 			]);
 		} else {
 			summary = rvSummary;
@@ -265,7 +265,7 @@ function autoEditClickButton() {
 		} else {
 			alert(
 				tprintf('Could not find button %s. Please check the settings in your javascript file.', [
-					btn,
+					btn
 				])
 			);
 		}
@@ -292,7 +292,7 @@ function getRvSummary(template, json) {
 		return simplePrintf(template, [
 			edit.revid,
 			timestamp,
-			edit.userhidden ? '(hidden)' : edit.user,
+			edit.userhidden ? '(hidden)' : edit.user
 		]);
 	} catch (badness) {
 		return false;

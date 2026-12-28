@@ -14,7 +14,7 @@ pg.structures.original.popupLayout = function () {
 			'popupRedirTopLinks',
 			'popupRedirTitle',
 			'popupRedirData',
-			'popupRedirOtherLinks',
+			'popupRedirOtherLinks'
 		],
 		'popupMiscTools',
 		['popupRedlink'],
@@ -23,7 +23,7 @@ pg.structures.original.popupLayout = function () {
 		'popupSecondPreview',
 		'popupPreviewMore',
 		'popupPostPreview',
-		'popupFixDab',
+		'popupFixDab'
 	];
 };
 pg.structures.original.popupRedirSpans = function () {
@@ -33,7 +33,7 @@ pg.structures.original.popupRedirSpans = function () {
 		'popupRedirTopLinks',
 		'popupRedirTitle',
 		'popupRedirData',
-		'popupRedirOtherLinks',
+		'popupRedirOtherLinks'
 	];
 };
 pg.structures.original.popupTitle = function (popupInfo) {
@@ -193,7 +193,7 @@ pg.structures.fancy2.popupLayout = function () {
 			'popupRedirTopLinks',
 			'popupRedirTitle',
 			'popupRedirData',
-			'popupRedirOtherLinks',
+			'popupRedirOtherLinks'
 		],
 		'popupMiscTools',
 		['popupRedlink'],
@@ -202,7 +202,7 @@ pg.structures.fancy2.popupLayout = function () {
 		'popupSecondPreview',
 		'popupPreviewMore',
 		'popupPostPreview',
-		'popupFixDab',
+		'popupFixDab'
 	];
 };
 
@@ -221,7 +221,7 @@ pg.structures.menus.popupLayout = function () {
 			'popupRedirTopLinks',
 			'popupRedirTitle',
 			'popupRedirData',
-			'popupRedirOtherLinks',
+			'popupRedirOtherLinks'
 		],
 		'popupUserData',
 		'popupData',
@@ -232,7 +232,7 @@ pg.structures.menus.popupLayout = function () {
 		'popupSecondPreview',
 		'popupPreviewMore',
 		'popupPostPreview',
-		'popupFixDab',
+		'popupFixDab'
 	];
 };
 
