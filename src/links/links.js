@@ -513,7 +513,7 @@ function changeLinkTargetLink(link) {
 	// FIXME: first character of page title as well as namespace should be case insensitive
 	// eg [[:category:X1]] and [[:Category:X1]] are equivalent
 	// this'll break if charAt(0) is nasty
-	const escapedOldTarget = mw.util.escapeRegExp(link.oldTarget);
+	const escapedOldTarget = mw.util.escapeRegExp(String(link.oldTarget));
 	let firstCharClass = escapedOldTarget.charAt(0).toUpperCase();
 	firstCharClass = '[' + firstCharClass + firstCharClass.toLowerCase() + ']';
 	let currentArticleRegexBit = firstCharClass + escapedOldTarget.slice(1);
@@ -529,30 +529,32 @@ function changeLinkTargetLink(link) {
 	// e.g. Computer (archaic) -> \s*([Cc]omputer[_ ](?:%2528|\()archaic(?:%2528|\)))\s*
 
 	const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
-	let cmd = '';
+	// The targets come from wikitext and titles, so they can contain "~", the separator of the parts of the command. Escape it and backslashes, so that they can't end a part early and add commands. parseCmd() undoes this.
+	const escapeForCmd = (str) => str.replace(/[\\~]/g, '\\$&');
+	const substitution = (from, to) => 's~' + escapeForCmd(from) + '~' + escapeForCmd(to) + '~g';
+	let substitutions;
 	if (link.newTarget) {
-		// escape '&' and other nasties
-		const newTarget = link.newTarget;
-		const escapedNewTarget = mw.util.escapeRegExp(link.newTarget);
-		if (link.alsoChangeLabel) {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + newTarget + ']]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + newTarget + '|~g;';
-			cmd += 's~\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]~[[' + newTarget + ']]~g';
-		} else {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + newTarget + '|$1]]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + newTarget + '|~g;';
-			cmd += 's~\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]~[[' + newTarget + ']]~g';
-		}
+		// "$" has a special meaning in replacements, so double it.
+		const newTarget = String(link.newTarget).replace(/\$/g, '$$$$');
+		const escapedNewTarget = mw.util.escapeRegExp(String(link.newTarget));
+		const pipedToItself = '\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]';
+		substitutions = [
+			substitution('\\[\\[' + currentArticleRegexBit + '\\]\\]', '[[' + newTarget + (link.alsoChangeLabel ? ']]' : '|$1]]')),
+			substitution('\\[\\[' + currentArticleRegexBit + '[|]', '[[' + newTarget + '|'),
+			substitution(pipedToItself, '[[' + newTarget + ']]'),
+		];
 	} else {
-		cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~$1~g;';
-		cmd += 's~\\[\\[' + currentArticleRegexBit + '[|](.*?)\\]\\]~$2~g';
+		substitutions = [
+			substitution('\\[\\[' + currentArticleRegexBit + '\\]\\]', '$1'),
+			substitution('\\[\\[' + currentArticleRegexBit + '[|](.*?)\\]\\]', '$2'),
+		];
 	}
 	return titledWikiLink({
 		article: new Title(title),
 		newWin: link.newWin,
 		action: 'edit',
 		params: {
-			autoedit: cmd,
+			autoedit: substitutions.join(';'),
 			...autoClickParams(link.clickButton),
 			autominor: link.minor,
 			autowatch: link.watch,
