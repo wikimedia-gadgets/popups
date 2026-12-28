@@ -91,7 +91,6 @@ function setOptions() {
 	// images
 	newOption('popupImages', true);
 	newOption('imagePopupsForImages', true);
-	newOption('popupNeverGetThumbs', false);
 	newOption('popupThumbAction', 'imagepage');
 	newOption('popupImageSize', 60);
 	newOption('popupImageSizeLarge', 200);
