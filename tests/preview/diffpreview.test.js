@@ -166,4 +166,12 @@ describe( 'diffpreview.js', () => {
 		expect( link.textContent ).toBe( popups.popupString( 'patrolled' ) );
 		expect( link.onclick ).toBeNull();
 	} );
+
+	test( 'diffDatesTableRow() links to the revision and shows its date', () => {
+		const table = parseHTML( '<table>' + popups.diffDatesTableRow( { revid: 12, timestamp: '2024-01-02T03:04:05Z' }, 'Old revision' ) + '</table>' );
+		const cells = table.querySelectorAll( 'td' );
+		expect( cells[ 0 ].querySelector( 'a' ).getAttribute( 'href' ) ).toBe( '/w/index.php?oldid=12' );
+		expect( cells[ 0 ].textContent ).toBe( 'Old revision' );
+		expect( cells[ 1 ].textContent ).toBe( popups.formattedDateTime( new Date( '2024-01-02T03:04:05Z' ) ) );
+	} );
 } );
