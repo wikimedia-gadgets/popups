@@ -79,7 +79,7 @@ function wikiLink(link) {
 	// Some actions, such as "undo", only exist in popups. They are changed to an action that MediaWiki has below.
 	let action = link.action;
 	let params = { ...link.params };
-	const oldid = /^(edit|view|revert|render|raw)$/.test(action) && link.oldid ? link.oldid : null;
+	const oldid = (/^(edit|view|revert|render|raw)$/.test(action) && link.oldid) ? link.oldid : null;
 	// revertHint etc etc etc
 	let hint = popupString(action + 'Hint');
 	const oldidData = [oldid, safeDecodeURI(link.article)];
@@ -156,13 +156,23 @@ function revertSummary(diff) {
 	return getValueOf(diff === 'prev' ? 'popupQueriedRevertToPreviousSummary' : 'popupQueriedRevertSummary');
 }
 
+/**
+ * Builds a link to a page on this wiki, with the given tooltip.
+ *
+ * @param {Object} link
+ * @param {Title} link.article
+ * @param {string} link.action The value of the "action" URL parameter. It's left out of the URL if it's "view".
+ * @param {Object} [link.params] Other URL parameters
+ * @param {string|number|null} [link.oldid]
+ * @param {string} [link.text]
+ * @param {string} [link.title] The tooltip
+ * @param {string} [link.className]
+ * @param {boolean} [link.newWin] See generalLink()
+ * @param {number} [link.noPopup] See generalLink()
+ * @param {Object} [link.clickAction] See generalLink()
+ * @return {string|null} HTML, or null if the article or action is missing
+ */
 function titledWikiLink(link) {
-	// possible properties of argument:
-	// article, action, params, text, title, oldid, className, noPopup
-	// oldid = null is fine here
-
-	// article and action are mandatory args
-
 	if (typeof link.article === 'undefined' || typeof link.action === 'undefined') {
 		errlog('got undefined article or action in titledWikiLink');
 		return null;
@@ -384,11 +394,21 @@ function runLinkClickAction(event) {
 	return true;
 }
 
+/**
+ * Builds a link to a special page about an article or user.
+ *
+ * @param {Object} link
+ * @param {Title} link.article
+ * @param {string} link.specialpage The name of the special page, without the namespace
+ * @param {string} link.text
+ * @param {string} [link.titleParam="target"] The URL parameter for the title of the article
+ * @param {boolean} [link.isSubpage] Put the title in the name of the special page instead of in a URL parameter, such as Special:Thanks/123
+ * @param {Object} [link.params] Other URL parameters
+ * @param {boolean} [link.newWin] See generalLink()
+ * @param {number} [link.noPopup] See generalLink()
+ * @return {string|null} HTML, or null if there is no special page
+ */
 function specialLink(link) {
-	// properties: article, specialpage, text, and these optional ones:
-	// titleParam: the URL parameter for the title of the article, the default is "target"
-	// isSubpage: put the title in the name of the special page instead, such as Special:Thanks/123
-	// params: other URL parameters
 	if (typeof link.specialpage === 'undefined' || !link.specialpage) {
 		return null;
 	}
@@ -507,8 +527,6 @@ function changeLinkTargetLink(link) {
 	// leading and trailing space should be ignored, and anchor bits optional:
 	currentArticleRegexBit = '\\s*(' + currentArticleRegexBit + '(?:#[^\\[\\|]*)?)\\s*';
 	// e.g. Computer (archaic) -> \s*([Cc]omputer[_ ](?:%2528|\()archaic(?:%2528|\)))\s*
-
-	// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
 
 	const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
 	let cmd = '';
