@@ -1,25 +1,3 @@
-// IE madness with encoding
-// ========================
-//
-// suppose throughout that the page is in utf8, like wikipedia
-//
-// if a is an anchor DOM element and a.href should consist of
-//
-// http://host.name.here/wiki/foo?bar=baz
-//
-// then IE gives foo as "latin1-encoded" utf8; we have foo = decode_utf8(decodeURI(foo_ie))
-// but IE gives bar=baz correctly as plain utf8
-//
-// ---------------------------------
-//
-// IE's xmlhttp doesn't understand utf8 urls. Have to use encodeURI here.
-//
-// ---------------------------------
-//
-// summat else
-
-// Source: http://aktuell.de.selfhtml.org/artikel/javascript/utf8b64/utf8.htm
-
 function getJsObj(json) {
 	try {
 		const jsonRet = JSON.parse(json);
@@ -108,43 +86,8 @@ function isRegExp(x) {
 	return x instanceof RegExp;
 }
 
-function isArray(x) {
-	return x instanceof Array;
-}
-
-function repeatString(str, mult) {
-	let ret = '';
-	for (let i = 0; i < mult; ++i) {
-		ret += str;
-	}
-	return ret;
-}
-
 function zeroFill(value, min) {
-	min = min || 2;
-	const str = value.toString();
-	return repeatString('0', min - str.length) + str;
-}
-
-function map(f, o) {
-	if (isArray(o)) {
-		return mapArray(f, o);
-	}
-	return mapObject(f, o);
-}
-function mapArray(f, o) {
-	const ret = [];
-	for (let i = 0; i < o.length; ++i) {
-		ret.push(f(o[i]));
-	}
-	return ret;
-}
-function mapObject(f, o) {
-	const ret = {};
-	for (const i in o) {
-		ret[i] = f(o[i]);
-	}
-	return ret;
+	return value.toString().padStart(min || 2, '0');
 }
 
 pg.escapeQuotesHTML = function (text) {

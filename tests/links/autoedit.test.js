@@ -54,11 +54,13 @@ describe( 'autoedit.js', () => {
 		const form = createEditForm( 'foo and foo' );
 		const params = new URLSearchParams( {
 			autoimpl: popups.popupString( 'autoedit_version' ),
+			actoken: popups.autoClickToken(),
 			autoedit: 's~foo~bar~g',
 			autosummary: 'Example summary',
 			autominor: 'true'
 		} );
 		history.replaceState( null, '', `/w/index.php?title=Example&action=edit&${ params }` );
+		mw.notify = jest.fn();
 		popups.autoEdit.alreadyRan = false;
 		popups.autoEdit();
 		await flushPromises();
@@ -66,6 +68,7 @@ describe( 'autoedit.js', () => {
 		expect( form.wpSummary.value ).toBe( 'Example summary' );
 		expect( form.wpMinoredit.checked ).toBe( true );
 		expect( form.wpWatchthis.checked ).toBe( false );
+		expect( mw.notify ).not.toHaveBeenCalled();
 
 		history.replaceState( null, '', originalUrl );
 		form.remove();
@@ -79,6 +82,7 @@ describe( 'autoedit.js', () => {
 		otherEditorText = 'foo and foo';
 		const params = new URLSearchParams( {
 			autoimpl: popups.popupString( 'autoedit_version' ),
+			actoken: popups.autoClickToken(),
 			autoedit: 's~foo~bar~g',
 			autosummary: 'Example summary'
 		} );
@@ -92,6 +96,38 @@ describe( 'autoedit.js', () => {
 		history.replaceState( null, '', originalUrl );
 		form.remove();
 		delete document.editform;
+	} );
+
+	test( 'ignores the parameters in the URL and shows a message if the token is missing or wrong', async () => {
+		const originalUrl = location.href;
+		for ( const token of [ null, 'wrong' ] ) {
+			const form = createEditForm( 'foo and foo' );
+			const params = new URLSearchParams( {
+				autoimpl: popups.popupString( 'autoedit_version' ),
+				autoedit: 's~foo~bar~g',
+				autosummary: 'Example summary'
+			} );
+			if ( token ) {
+				params.set( 'actoken', token );
+			}
+			history.replaceState( null, '', `/w/index.php?title=Example&action=edit&${ params }` );
+			mw.notify = jest.fn();
+			popups.autoEdit.alreadyRan = false;
+			popups.autoEdit();
+			await flushPromises();
+			expect( form.wpTextbox1.value ).toBe( 'foo and foo' );
+			expect( form.wpSummary.value ).toBe( '' );
+			expect( mw.notify ).toHaveBeenCalledWith( expect.stringContaining( 'Change could not be made' ), expect.objectContaining( { title: 'Navigation popups', type: 'warn' } ) );
+			form.remove();
+			delete document.editform;
+		}
+		history.replaceState( null, '', originalUrl );
+	} );
+
+	test( 'keeps an escaped backslash before "n" or the separator', () => {
+		const commands = popups.parseCmd( 's~a~\\\\n\\\\\\~~' );
+		expect( commands ).toHaveLength( 1 );
+		expect( commands[ 0 ].to ).toBe( '\\n\\~' );
 	} );
 
 	test( 'adds information about the revision to a revert summary', () => {

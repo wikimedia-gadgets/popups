@@ -41,12 +41,6 @@ describe( 'tools.js', () => {
 		expect( popups.zeroFill( 5, 3 ) ).toBe( '005' );
 	} );
 
-	test( 'map() works with arrays and objects', () => {
-		const double = ( number ) => number * 2;
-		expect( popups.map( double, [ 1, 2 ] ) ).toEqual( [ 2, 4 ] );
-		expect( popups.map( double, { a: 1, b: 2 } ) ).toEqual( { a: 2, b: 4 } );
-	} );
-
 	test( 'escapeQuotesHTML() escapes ampersands once and leaves single quotes alone', () => {
 		expect( popups.pg.escapeQuotesHTML( "&amp; &lt;b&gt; &#39; ' %3C" ) ).toBe( "&amp;amp; &amp;lt;b&amp;gt; &amp;#39; ' %3C" );
 		expect( popups.pg.escapeQuotesHTML( '' ) ).toBe( '' );

@@ -3,7 +3,7 @@
 const { loadPopups } = require( '../helper.js' );
 
 describe( 'domdrag.js', () => {
-	const mouse = ( clientX, clientY ) => ( { clientX, clientY, layerX: 0, layerY: 0 } );
+	const mouse = ( clientX, clientY ) => ( { clientX, clientY } );
 	let Drag, element, drag;
 
 	beforeAll( async () => {
