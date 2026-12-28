@@ -22,6 +22,7 @@ function loadImage(image, navpop) {
 
 	pendingNavpopTask(navpop);
 	const callback = function (download) {
+		completedNavpopTask(navpop);
 		popupsInsertImage(navpop.idNumber, navpop, download, checkBadFile);
 	};
 	const downloadImageInfo = function () {
