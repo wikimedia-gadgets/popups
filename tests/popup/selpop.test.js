@@ -39,6 +39,19 @@ describe( 'selpop.js', () => {
 		expect( pg.current.article ).toBeNull();
 	} );
 
+	test( 'checks the popup modifier on the mouseup event', () => {
+		pg.option.popupModifier = 'shift';
+		form.wpTextbox1.setSelectionRange( 7, 24 );
+		try {
+			popups.doSelectionPopup( { shiftKey: false } );
+			expect( pg.current.article ).toBeNull();
+			popups.doSelectionPopup( { shiftKey: true } );
+			expect( pg.current.article.toString() ).toBe( 'Foo bar' );
+		} finally {
+			pg.option.popupModifier = false;
+		}
+	} );
+
 	test( 'can show a preview of the selection above the edit box', () => {
 		pg.option.popupOnEditSelection = 'boxpreview';
 		form.wpTextbox1.setSelectionRange( 7, 24 );
