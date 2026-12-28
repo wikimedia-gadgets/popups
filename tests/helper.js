@@ -38,7 +38,17 @@ class FakeXHR {
 	respond( data, status = 200 ) {
 		this.readyState = 4;
 		this.status = status;
-		this.responseText = typeof data === 'string' ? data : JSON.stringify( data );
+		const text = typeof data === 'string' ? data : JSON.stringify( data );
+		if ( this.responseType === 'json' ) {
+			// Like in browsers, this is null if the text isn't valid JSON.
+			try {
+				this.response = JSON.parse( text );
+			} catch ( e ) {
+				this.response = null;
+			}
+		} else {
+			this.response = text;
+		}
 		this.onreadystatechange();
 	}
 }

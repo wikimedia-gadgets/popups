@@ -97,4 +97,17 @@ describe( 'actions.js', () => {
 		link.navpopup.mainDiv.remove();
 		link.remove();
 	} );
+
+	test.each( [
+		[ null ],
+		[ { error: { code: 'badvalue', info: 'Some error' } } ]
+	] )( "insertPreview() doesn't show a preview if there is no wikitext, but %j", ( data ) => {
+		const element = parseHTML( '<div id="popupPreview23"></div>' );
+		document.body.appendChild( element );
+		const article = new popups.Title( 'Foo' );
+		const owner = { idNumber: 23, visible: true, redir: 0, article, originalArticle: article };
+		expect( () => popups.insertPreview( { data, owner } ) ).not.toThrow();
+		element.remove();
+		expect( element.innerHTML ).toBe( '' );
+	} );
 } );

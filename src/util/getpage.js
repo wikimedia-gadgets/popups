@@ -39,7 +39,10 @@ function getPage(url, onComplete, owner) {
 	log('getPage');
 	const callback = function (download) {
 		if (!download.aborted) {
-			addPageToCache(download);
+			// Don't cache errors, so that hovering the link again retries the download.
+			if (download.data && !download.data.error) {
+				addPageToCache(download);
+			}
 			onComplete(download);
 		}
 	};

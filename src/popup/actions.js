@@ -472,7 +472,8 @@ function loadPreviewFromRedir(redirMatch, navpop) {
 }
 
 function insertPreview(download) {
-	if (!download.owner) {
+	// APIrevisionPreviewHTML() replaces the API response in download.data with the wikitext, unless something went wrong.
+	if (!download.owner || !isString(download.data)) {
 		return;
 	}
 

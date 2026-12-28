@@ -771,7 +771,7 @@ function getHistory(wikipage, onComplete) {
 }
 
 function processHistory(download) {
-	const jsObject = getJsObject(download.data);
+	const jsObject = download.data;
 	try {
 		const revisions = anyChild(jsObject.query.pages).revisions;
 		const edits = [];

@@ -57,7 +57,7 @@ function popupsInsertImage(id, navpop, download, checkBadFile) {
 	log('popupsInsertImage');
 	let imagepage, imageinfo;
 	try {
-		const jsObject = getJsObject(download.data);
+		const jsObject = download.data;
 		imagepage = anyChild(jsObject.query.pages);
 		if (typeof imagepage.imageinfo === 'undefined') {
 			return;
@@ -137,7 +137,7 @@ function toggleSize(img, image, navpop) {
 		return;
 	}
 	getPageWithCaching(imageInfoUrl(image, width), (download) => {
-		const imagepage = anyChild(getJsObject(download.data).query.pages);
+		const imagepage = anyChild(download.data.query.pages);
 		const imageinfo = imagepage.imageinfo && imagepage.imageinfo[0];
 		if (imageinfo && imageinfo.thumburl) {
 			img.src = imageinfo.thumburl;
