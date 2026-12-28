@@ -14,34 +14,46 @@ function loadImage(image, navpop) {
 		return false;
 	}
 
-	const url = imageInfoUrl(image, getValueOf('popupImageSizeLarge'));
+	// The page that the image is shown for. MediaWiki:Bad image list can allow an image on some pages.
+	const context = navpop.redirTarget || navpop.originalArticle || navpop.article;
+	// The list doesn't apply to a file's own page, so a popup for a file always shows it.
+	const checkBadFile = !context || context.namespaceId() !== pg.nsImageId;
+	const url = imageInfoUrl(image, getValueOf('popupImageSizeLarge'), checkBadFile ? context : null);
 
 	pendingNavpopTask(navpop);
 	const callback = function (download) {
-		popupsInsertImage(navpop.idNumber, navpop, download);
+		popupsInsertImage(navpop.idNumber, navpop, download, checkBadFile);
 	};
-	const go = function () {
+	const downloadImageInfo = function () {
 		getPageWithCaching(url, callback, navpop);
 		return true;
 	};
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-		go();
+		downloadImageInfo();
 	} else {
-		navpop.addHook(go, 'unhide', 'after', 'DOWNLOAD_IMAGE_QUERY_DATA');
+		navpop.addHook(downloadImageInfo, 'unhide', 'after', 'DOWNLOAD_IMAGE_QUERY_DATA');
 	}
 }
 
 /**
  * Returns the API URL for getting information about an image, including a thumbnail that is at least as wide as the given width (in pixels), if the image is large enough.
+ *
+ * @param {Title} image
+ * @param {number} width
+ * @param {Title|null} [badFileContext] If given, also ask if the image is on MediaWiki:Bad image list for this page.
+ * @return {string}
  */
-function imageInfoUrl(image, width) {
+function imageInfoUrl(image, width, badFileContext) {
 	let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query';
-	url += '&prop=imageinfo&iiprop=url|mime&iiurlwidth=' + width;
+	url += '&prop=imageinfo&iiprop=url|mime|badfile&iiurlwidth=' + width;
+	if (badFileContext) {
+		url += '&iibadfilecontexttitle=' + badFileContext.urlString({ omitAnchor: true });
+	}
 	url += '&titles=' + image.urlString();
 	return url;
 }
 
-function popupsInsertImage(id, navpop, download) {
+function popupsInsertImage(id, navpop, download, checkBadFile) {
 	log('popupsInsertImage');
 	let imagepage, imageinfo;
 	try {
@@ -53,6 +65,10 @@ function popupsInsertImage(id, navpop, download) {
 		imageinfo = imagepage.imageinfo[0];
 	} catch (someError) {
 		log('popupsInsertImage failed :(');
+		return;
+	}
+	if (checkBadFile && imageinfo.badfile) {
+		log('popupsInsertImage: not showing ' + imagepage.title + ', which is on MediaWiki:Bad image list');
 		return;
 	}
 
@@ -138,18 +154,18 @@ function getValidImageFromWikiText(wikiText) {
 	let matched = null;
 	let match;
 	// strip html comments, used by evil bots :-(
-	const t = removeMatchesUnless(
+	const withoutComments = removeMatchesUnless(
 		wikiText,
 		/(<!--[\s\S]*?-->)/,
 		1,
 		/^<!--[^[]*popup/i
 	);
 
-	while ((match = pg.re.image.exec(t))) {
+	while ((match = pg.re.image.exec(withoutComments))) {
 		// now find a sane image name - exclude templates by seeking {
-		const m = match[2] || match[6];
-		if (m && isValidImageName(m)) {
-			matched = m;
+		const imageName = match[2] || match[6];
+		if (imageName && isValidImageName(imageName)) {
+			matched = imageName;
 			break;
 		}
 	}

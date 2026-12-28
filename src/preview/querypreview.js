@@ -19,7 +19,7 @@ function loadAPIPreview(queryType, article, navpop) {
 			const username = new Title(article).userName();
 			usernameart = encodeURIComponent(username);
 			if (pg.re.ipUser.test(username)) {
-				url += 'list=blocks&bkprop=range|restrictions&bkip=' + usernameart;
+				url += 'list=blocks&bkprop=range|restrictions|reason&bkip=' + usernameart;
 			} else {
 				url +=
 					'list=users|usercontribs&usprop=blockinfo|groups|editcount|registration|gender&ususers=' +
@@ -77,15 +77,15 @@ function loadAPIPreview(queryType, article, navpop) {
 		}
 		showAPIPreview(queryType, htmlGenerator(article, download, navpop), navpop.idNumber, navpop, download);
 	};
-	const go = function () {
+	const downloadQueryData = function () {
 		getPageWithCaching(url, callback, navpop);
 		return true;
 	};
 
 	if (navpop.visible || !getValueOf('popupLazyDownloads')) {
-		go();
+		downloadQueryData();
 	} else {
-		navpop.addHook(go, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
+		navpop.addHook(downloadQueryData, 'unhide', 'before', 'DOWNLOAD_' + queryType + '_QUERY_DATA');
 	}
 }
 
@@ -105,12 +105,12 @@ function linkList(list) {
 }
 
 function getTimeOffset() {
-	const tz = mw.user.options.get('timecorrection');
+	const timeCorrection = mw.user.options.get('timecorrection');
 
-	if (tz) {
-		if (tz.includes('|')) {
+	if (timeCorrection) {
+		if (timeCorrection.includes('|')) {
 			// New format
-			return parseInt(tz.split('|')[1], 10);
+			return parseInt(timeCorrection.split('|')[1], 10);
 		}
 	}
 	return 0;
@@ -118,15 +118,15 @@ function getTimeOffset() {
 
 function getTimeZone() {
 	if (!pg.user.timeZone) {
-		const tz = mw.user.options.get('timecorrection');
+		const timeCorrection = mw.user.options.get('timecorrection');
 		pg.user.timeZone = 'UTC';
 
-		if (tz) {
-			const tzComponents = tz.split('|');
+		if (timeCorrection) {
+			const tzComponents = timeCorrection.split('|');
 			if (tzComponents.length === 3 && tzComponents[0] === 'ZoneInfo') {
 				pg.user.timeZone = tzComponents[2];
 			} else {
-				errlog('Unexpected timezone information: ' + tz);
+				errlog('Unexpected timezone information: ' + timeCorrection);
 			}
 		}
 	}
@@ -137,12 +137,8 @@ function getTimeZone() {
  * Should we use an offset or can we use proper timezones
  */
 function useTimeOffset() {
-	if (typeof Intl.DateTimeFormat.prototype.formatToParts === 'undefined') {
-		// IE 11
-		return true;
-	}
-	const tz = mw.user.options.get('timecorrection');
-	if (tz && !tz.includes('ZoneInfo|')) {
+	const timeCorrection = mw.user.options.get('timecorrection');
+	if (timeCorrection && !timeCorrection.includes('ZoneInfo|')) {
 		// System| Default system time, default for users who didn't configure timezone
 		// Offset| Manual defined offset by user
 		return true;
@@ -194,10 +190,10 @@ function getMWDateFormat() {
  * Creates a HTML table that's shown in the history and user-contribs popups.
  *
  * @param {Title} article
- * @param {Object[]} h - a list of revisions, returned from the API
+ * @param {Object[]} edits - a list of revisions, returned from the API
  * @param {boolean} reallyContribs - true only if we're displaying user contributions
  */
-function editPreviewTable(article, h, reallyContribs) {
+function editPreviewTable(article, edits, reallyContribs) {
 	let html = ['<table>'];
 	let day = null;
 	let curart = article;
@@ -231,7 +227,7 @@ function editPreviewTable(article, h, reallyContribs) {
 		};
 	} else {
 		// It's a regular history page, so make (cur | last) links
-		const firstRevid = h[0].revid;
+		const firstRevid = edits[0].revid;
 		makeFirstColumnLinks = function (currentRevision) {
 			let result = '(';
 			result +=
@@ -260,13 +256,13 @@ function editPreviewTable(article, h, reallyContribs) {
 		};
 	}
 
-	for (let i = 0; i < h.length; ++i) {
+	for (let i = 0; i < edits.length; ++i) {
 		if (reallyContribs) {
-			page = h[i].title;
+			page = edits[i].title;
 			curart = new Title(page);
 		}
-		const minor = h[i].minor ? '<b>m </b>' : '';
-		const editDate = new Date(h[i].timestamp);
+		const minor = edits[i].minor ? '<b>m </b>' : '';
+		const editDate = new Date(edits[i].timestamp);
 		let thisDay = formattedDate(editDate);
 		const thisTime = formattedTime(editDate);
 		if (thisDay === day) {
@@ -280,14 +276,14 @@ function editPreviewTable(article, h, reallyContribs) {
 			);
 		}
 		html.push('<tr class="popup_history_row_' + (i % 2 ? 'odd' : 'even') + '">');
-		html.push('<td>' + makeFirstColumnLinks(h[i]) + '</td>');
+		html.push('<td>' + makeFirstColumnLinks(edits[i]) + '</td>');
 		html.push(
 			'<td>' +
 				'<a href="' +
 				pg.wiki.titlebase +
 				new Title(curart).urlString() +
 				'&oldid=' +
-				h[i].revid +
+				edits[i].revid +
 				'">' +
 				thisTime +
 				'</a></td>'
@@ -295,8 +291,8 @@ function editPreviewTable(article, h, reallyContribs) {
 		let col3url = '',
 			col3txt = '';
 		if (!reallyContribs) {
-			const user = h[i].user;
-			if (!h[i].userhidden) {
+			const user = edits[i].user;
+			if (!edits[i].userhidden) {
 				if (pg.re.ipUser.test(user)) {
 					col3url =
 						pg.wiki.titlebase +
@@ -329,10 +325,14 @@ function editPreviewTable(article, h, reallyContribs) {
 				'</a></td>'
 		);
 		let comment = '';
-		const c = h[i].comment || ( typeof h[i].slots !== 'undefined' ? h[i].slots.main.content : null );
-		if (c) {
-			comment = new Previewmaker(c, new Title(curart).toUrl()).editSummaryPreview();
-		} else if (h[i].commenthidden) {
+		const rawComment = edits[i].comment || ( typeof edits[i].slots !== 'undefined' ? edits[i].slots.main.content : null );
+		if (rawComment) {
+			comment = new Previewmaker(rawComment, new Title(curart).toUrl()).editSummaryPreview();
+			// Administrators can see hidden edit summaries. Strike them out, like MediaWiki does, so that it's clear that other people can't see them.
+			if (edits[i].commenthidden) {
+				comment = '<s class="history-deleted">' + comment + '</s>';
+			}
+		} else if (edits[i].commenthidden) {
 			comment = popupString('revdel');
 		}
 		html.push('<td>' + (!reallyContribs ? minor : '') + comment + '</td>');
@@ -358,17 +358,17 @@ function convertTimeZone(date, timeZone) {
 }
 
 function formattedDateTime(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		return formattedDate(date) + ' ' + formattedTime(date);
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
+		const localDate = convertTimeZone(date, getTimeZone());
 		return (
-			map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-') +
+			[localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()].map((number) => zeroFill(number)).join('-') +
 			'T' +
-			map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':')
+			[localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()].map((number) => zeroFill(number)).join(':')
 		);
 	}
 
@@ -378,16 +378,16 @@ function formattedDateTime(date) {
 }
 
 function formattedDate(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-		const d2 = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [d2.getUTCFullYear(), d2.getUTCMonth() + 1, d2.getUTCDate()]).join('-');
+		const localDate = adjustDate(date, getTimeOffset());
+		return [localDate.getUTCFullYear(), localDate.getUTCMonth() + 1, localDate.getUTCDate()].map((number) => zeroFill(number)).join('-');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [d2.getFullYear(), d2.getMonth() + 1, d2.getDate()]).join('-');
+		const localDate = convertTimeZone(date, getTimeZone());
+		return [localDate.getFullYear(), localDate.getMonth() + 1, localDate.getDate()].map((number) => zeroFill(number)).join('-');
 	}
 
 	const options = getValueOf('popupDateFormatterOptions');
@@ -396,16 +396,16 @@ function formattedDate(date) {
 }
 
 function formattedTime(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
-		const d2 = adjustDate(date, getTimeOffset());
-		return map(zeroFill, [d2.getUTCHours(), d2.getUTCMinutes(), d2.getUTCSeconds()]).join(':');
+		const localDate = adjustDate(date, getTimeOffset());
+		return [localDate.getUTCHours(), localDate.getUTCMinutes(), localDate.getUTCSeconds()].map((number) => zeroFill(number)).join(':');
 	}
 
 	if (getMWDateFormat() === 'ISO 8601') {
-		const d2 = convertTimeZone(date, getTimeZone());
-		return map(zeroFill, [d2.getHours(), d2.getMinutes(), d2.getSeconds()]).join(':');
+		const localDate = convertTimeZone(date, getTimeZone());
+		return [localDate.getHours(), localDate.getMinutes(), localDate.getSeconds()].map((number) => zeroFill(number)).join(':');
 	}
 
 	const options = getValueOf('popupTimeFormatterOptions');
@@ -456,13 +456,42 @@ function showAPIPreview(queryType, html, id, navpop, download) {
 	setPopupTipsAndHTML(html, target, id);
 }
 
-function APIrevisionPreviewHTML(article, download) {
+/**
+ * Says that a page doesn't exist, with a link to its deletion log, in case it was deleted.
+ *
+ * @param {Title} article
+ * @return {string} HTML
+ */
+function missingPageHTML(article) {
+	return (
+		'<hr />' +
+		popupString('This page does not exist') +
+		' (' +
+		navlinkStringToHTML('<<deletelog|deletion log>>', article, {}) +
+		')'
+	);
+}
+
+/**
+ * Checks if the API says that a page doesn't exist. Some pages that don't exist are "known", such as MediaWiki: pages with a default message, or files on Commons, so they aren't redlinks.
+ *
+ * @param {Object} page A page from the API's query.pages
+ * @return {boolean}
+ */
+function isMissingPage(page) {
+	return !!(page && page.missing && !page.known && page.imagerepository !== 'shared');
+}
+
+function APIrevisionPreviewHTML(article, download, navpop) {
 	try {
 		const jsObj = getJsObj(download.data);
 		const page = anyChild(jsObj.query.pages);
 		if (page.missing) {
 			// TODO we need to fix this proper later on
 			download.owner = null;
+			if (isMissingPage(page)) {
+				setPopupHTML(missingPageHTML(article), 'popupPreview', navpop.idNumber);
+			}
 			return;
 		}
 		const content =
@@ -484,7 +513,7 @@ function APIrevisionPreviewHTML(article, download) {
 									jsObj.query.wikibase.repo.url.articlepath;
 		}
 	} catch (someError) {
-		return 'Revision preview failed :(';
+		return popupString('Revision preview failed');
 	}
 }
 
@@ -532,13 +561,13 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 			pg.current.link.navpopup
 		) {
 			/* Not entirely safe, but the best we can do */
-			const p = new Previewmaker(
+			const previewmaker = prepPreviewmaker(
 				content,
 				pg.current.link.navpopup.article,
 				pg.current.link.navpopup
 			);
-			p.makePreview();
-			setPopupHTML(p.html, 'popupSecondPreview', popupid);
+			previewmaker.makePreview();
+			setPopupHTML(previewmaker.html, 'popupSecondPreview', popupid);
 		}
 	}
 };
@@ -561,11 +590,14 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		if (alt) {
 			ret = ret + '<hr /><b>' + popupString('Alt text:') + '</b> ' + pg.escapeQuotesHTML(alt);
 		}
+		if (isMissingPage(page)) {
+			ret += missingPageHTML(article);
+		}
 		if (typeof content === 'string') {
-			const p = prepPreviewmaker(content, article, navpop);
-			p.makePreview();
-			if (p.html) {
-				ret += '<hr />' + p.html;
+			const previewmaker = prepPreviewmaker(content, article, navpop);
+			previewmaker.makePreview();
+			if (previewmaker.html) {
+				ret += '<hr />' + previewmaker.html;
 			}
 			if (getValueOf('popupSummaryData')) {
 				const info = getPageInfo(content, download);
@@ -606,7 +638,7 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		);
 		return ret;
 	} catch (someError) {
-		return 'API imagepage preview failed :(';
+		return popupString('API imagepage preview failed');
 	}
 }
 
@@ -627,7 +659,7 @@ function APIimagelinksPreviewHTML(article, download) {
 			return popupString('No image links found');
 		}
 	} catch (someError) {
-		return 'Image links preview generation failed :(';
+		return popupString('Image links preview generation failed');
 	}
 }
 
@@ -648,7 +680,7 @@ function APIcategoryPreviewHTML(article, download) {
 		}
 		return ret;
 	} catch (someError) {
-		return 'Category preview failed :(';
+		return popupString('Category preview failed');
 	}
 }
 
@@ -658,7 +690,7 @@ function APIuserInfoPreviewHTML(article, download) {
 	try {
 		queryobj = getJsObj(download.data).query;
 	} catch (someError) {
-		return 'Userinfo preview failed :(';
+		return popupString('Userinfo preview failed');
 	}
 
 	const user = anyChild(queryobj.users);
@@ -676,7 +708,10 @@ function APIuserInfoPreviewHTML(article, download) {
 			if (user.blockcomponents) {
 				blockStatus += popupString(' (multiple blocks)');
 			}
-			ret.push('<b>' + blockStatus + '</b>');
+			const blockReasons = user.blockcomponents ?
+				user.blockcomponents.map((block) => block.blockreason) :
+				[user.blockreason];
+			ret.push('<b>' + blockStatus + '</b>' + blockReasonHTML(blockReasons));
 		}
 		if (globaluserinfo && ('locked' in globaluserinfo || 'hidden' in globaluserinfo)) {
 			let lockedSulAccountIsAttachedToThis = true;
@@ -758,7 +793,7 @@ function APIuserInfoPreviewHTML(article, download) {
 			rbstr = !Array.isArray(queryobj.blocks[l].restrictions) ?
 				'Has ' + rbstr.toLowerCase() + 's' :
 				rbstr + 'ED';
-			ret.push('<b>' + popupString(rbstr) + '</b>');
+			ret.push('<b>' + popupString(rbstr) + '</b>' + blockReasonHTML([queryobj.blocks[l].reason]));
 		}
 	}
 
@@ -774,6 +809,27 @@ function APIuserInfoPreviewHTML(article, download) {
 
 	ret = '<hr />' + ret.join(', ');
 	return ret;
+}
+
+/**
+ * Makes the text that goes after "BLOCKED" in a user's popup, such as " (Vandalism)". The reasons are wikitext, so links in them become HTML links.
+ *
+ * @param {Array<string|undefined>} reasons The reason of each block
+ * @return {string} HTML, or an empty string if there are no reasons or the popupShowBlockReason option is off
+ */
+function blockReasonHTML(reasons) {
+	if (!getValueOf('popupShowBlockReason')) {
+		return '';
+	}
+	reasons = reasons.filter(Boolean);
+	if (!reasons.length) {
+		return '';
+	}
+	return (
+		' (' +
+		reasons.map((reason) => new Previewmaker(reason).esWiki2HtmlPart(reason)).join('; ') +
+		')'
+	);
 }
 
 function APIcontribsPreviewHTML(article, download, navpop) {

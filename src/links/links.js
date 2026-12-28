@@ -55,15 +55,15 @@ function wikiLink(link) {
 			hint = popupString('rawHint');
 			break;
 		case 'revert': {
-			const p = parseParams(pg.current.link.href);
+			const params = parseParams(pg.current.link.href);
 			link.action =
 				'edit&autoclick=wpSave&actoken=' +
 				autoClickToken() +
 				'&autoimpl=' +
 				popupString('autoedit_version') +
 				'&autosummary=' +
-				revertSummary(link.oldid, p.diff);
-			if (p.diff === 'prev') {
+				revertSummary(link.oldid, params.diff);
+			if (params.diff === 'prev') {
 				link.action += '&direction=prev';
 				revisionString = tprintf('the revision prior to revision %s of %s', oldidData);
 			}
@@ -105,7 +105,7 @@ function wikiLink(link) {
 		title: hint,
 		oldid: link.oldid,
 		noPopup: link.noPopup,
-		onclick: link.onclick
+		clickAction: link.clickAction
 	});
 }
 
@@ -154,7 +154,7 @@ function titledWikiLink(link) {
 		text: typeof link.text !== 'undefined' ? link.text : null,
 		className: link.className,
 		noPopup: link.noPopup,
-		onclick: link.onclick
+		clickAction: link.clickAction
 	});
 }
 
@@ -166,7 +166,7 @@ pg.fn.getLastContrib = function getLastContrib(wikipage, newWin) {
 
 function processLastContribInfo(info, stuff) {
 	if (!info.edits || !info.edits.length) {
-		alert('Popups: an odd thing happened. Please retry.');
+		alert(popupString('Popups: an odd thing happened. Please retry.'));
 		return;
 	}
 	if (!info.firstNewEditor) {
@@ -194,7 +194,7 @@ pg.fn.getDiffSinceMyEdit = function getDiffSinceMyEdit(wikipage, newWin) {
 
 function processDiffSinceMyEdit(info, stuff) {
 	if (!info.edits || !info.edits.length) {
-		alert('Popups: something fishy happened. Please try again.');
+		alert(popupString('Popups: something fishy happened. Please try again.'));
 		return;
 	}
 	const friendlyName = stuff.page.split('_').join(' ');
@@ -264,11 +264,7 @@ pg.fn.togglePreviews = function togglePreviews() {
 };
 
 function magicWatchLink(link) {
-	// Yuck!! Would require a thorough redesign to add this as a click event though ...
-	link.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
-		link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-		this.id
-	]);
+	link.clickAction = { name: 'modifyWatchlist', args: [link.article.toString(true), this.id] };
 	return wikiLink(link);
 }
 
@@ -300,56 +296,72 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 };
 
 function magicHistoryLink(link) {
-	// FIXME use onclick change href trick to sort this out instead of window.open
-
-	let jsUrl = '',
-		title = '',
-		onClick = '';
+	let title = '',
+		name = '';
 	switch (link.id) {
 		case 'lastContrib':
-			onClick = simplePrintf("pg.fn.getLastContrib('%s',%s)", [
-				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin
-			]);
+			name = 'getLastContrib';
 			title = popupString('lastContribHint');
 			break;
 		case 'sinceMe':
-			onClick = simplePrintf("pg.fn.getDiffSinceMyEdit('%s',%s)", [
-				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin
-			]);
+			name = 'getDiffSinceMyEdit';
 			title = popupString('sinceMeHint');
 			break;
 	}
-	// This link runs a function in Popups.
-	// eslint-disable-next-line no-script-url
-	jsUrl = 'javascript:' + onClick; // jshint ignore:line
-	onClick += ';return false;';
-
 	return generalLink({
-		url: jsUrl,
-		newWin: false, // can't have new windows with JS links, I think
-		title: title,
-		text: link.text,
-		noPopup: link.noPopup,
-		onclick: onClick
-	});
-}
-
-function popupMenuLink(link) {
-	// This link runs a function in Popups.
-	// eslint-disable-next-line no-script-url
-	const jsUrl = simplePrintf('javascript:pg.fn.%s()', [link.id]); // jshint ignore:line
-	const title = popupString(simplePrintf('%sHint', [link.id]));
-	const onClick = simplePrintf('pg.fn.%s();return false;', [link.id]);
-	return generalLink({
-		url: jsUrl,
+		url: '',
 		newWin: false,
 		title: title,
 		text: link.text,
 		noPopup: link.noPopup,
-		onclick: onClick
+		clickAction: { name: name, args: [link.article.toString(true), link.newWin] }
 	});
+}
+
+function popupMenuLink(link) {
+	return generalLink({
+		url: '',
+		newWin: false,
+		title: popupString(link.id + 'Hint'),
+		text: link.text,
+		noPopup: link.noPopup,
+		clickAction: { name: link.id, args: [] }
+	});
+}
+
+/**
+ * The functions that a link from generalLink() with a clickAction can run. They go through pg.fn, so that user scripts can replace them.
+ */
+const linkClickActions = {
+	modifyWatchlist: (title, action) => pg.fn.modifyWatchlist(title, action),
+	getLastContrib: (title, newWin) => pg.fn.getLastContrib(title, newWin),
+	getDiffSinceMyEdit: (title, newWin) => pg.fn.getDiffSinceMyEdit(title, newWin),
+	togglePreviews: () => pg.fn.togglePreviews(),
+	disablePopups: () => pg.fn.disablePopups(),
+	purgePopups: () => pg.fn.purgePopups()
+};
+
+/**
+ * If a click in a popup was on a link from generalLink() with a clickAction, runs the action instead of following the link.
+ *
+ * @param {Event} event
+ * @return {boolean} Whether an action ran
+ */
+function runLinkClickAction(event) {
+	const target = event && event.target;
+	const link = target instanceof Element && target.closest('a[data-popups-action]');
+	if (!link || !Object.prototype.hasOwnProperty.call(linkClickActions, link.dataset.popupsAction)) {
+		return false;
+	}
+	event.preventDefault();
+	let args;
+	try {
+		args = JSON.parse(link.dataset.popupsArgs);
+	} catch (e) {
+		args = [];
+	}
+	linkClickActions[link.dataset.popupsAction](...(Array.isArray(args) ? args : []));
+	return true;
 }
 
 function specialLink(link) {
@@ -422,7 +434,9 @@ function specialLink(link) {
  * when you hover over the link
  * @param {boolean} link.newWin Should open in a new Window
  * @param {number} link.noPopup Should nest new popups from link (0 or 1)
- * @param {string} link.onclick
+ * @param {Object} [link.clickAction] What to do when the link is clicked, instead of following it, see linkClickActions
+ * @param {string} link.clickAction.name
+ * @param {Array} link.clickAction.args
  * @return {string|null} null if no url is given
  */
 function generalLink(link) {
@@ -434,10 +448,10 @@ function generalLink(link) {
 
 	elem.href = link.url;
 	elem.title = link.title || '';
-	// The onclick event adds raw JS in textual form to the HTML.
-	// TODO: We should look into removing this, and/or auditing what gets sent.
-	if ( link.onclick ) {
-		elem.setAttribute( 'onclick', link.onclick );
+	// runLinkClickAction() reads these when the link is clicked. This doesn't put any JavaScript into the HTML.
+	if (link.clickAction) {
+		elem.dataset.popupsAction = link.clickAction.name;
+		elem.dataset.popupsArgs = JSON.stringify(link.clickAction.args || []);
 	}
 
 	if ( link.noPopup ) {
@@ -462,14 +476,14 @@ function generalLink(link) {
 }
 
 function appendParamsToLink(linkstr, params) {
-	const sp = linkstr.split(/(href="[^"]+?)"/i);
-	if (sp.length < 2) {
+	const template = document.createElement('template');
+	template.innerHTML = linkstr;
+	const link = template.content.querySelector('a[href]');
+	if (!link) {
 		return null;
 	}
-	let ret = sp.shift() + sp.shift();
-	ret += '&' + params + '"';
-	ret += sp.join('');
-	return ret;
+	link.setAttribute('href', link.getAttribute('href') + '&' + params);
+	return template.innerHTML;
 }
 
 function changeLinkTargetLink(link) {
@@ -484,10 +498,10 @@ function changeLinkTargetLink(link) {
 	// FIXME: first character of page title as well as namespace should be case insensitive
 	// eg [[:category:X1]] and [[:Category:X1]] are equivalent
 	// this'll break if charAt(0) is nasty
-	const cA = mw.util.escapeRegExp(link.oldTarget);
-	let chs = cA.charAt(0).toUpperCase();
-	chs = '[' + chs + chs.toLowerCase() + ']';
-	let currentArticleRegexBit = chs + cA.slice(1);
+	const escapedOldTarget = mw.util.escapeRegExp(String(link.oldTarget));
+	let firstCharClass = escapedOldTarget.charAt(0).toUpperCase();
+	firstCharClass = '[' + firstCharClass + firstCharClass.toLowerCase() + ']';
+	let currentArticleRegexBit = firstCharClass + escapedOldTarget.slice(1);
 	currentArticleRegexBit = currentArticleRegexBit
 		.split(/(?:[_ ]+|%20)/g)
 		.join('(?:[_ ]+|%20)')
@@ -502,7 +516,7 @@ function changeLinkTargetLink(link) {
 	// autoedit=s~\[\[([Cc]ad)\]\]~[[Computer-aided%20design|$1]]~g;s~\[\[([Cc]AD)[|]~[[Computer-aided%20design|~g
 
 	const title = link.title || mw.config.get('wgPageName').split('_').join(' ');
-	const lk = titledWikiLink({
+	const editLink = titledWikiLink({
 		article: new Title(title),
 		newWin: link.newWin,
 		action: 'edit',
@@ -510,24 +524,27 @@ function changeLinkTargetLink(link) {
 		title: link.hint,
 		className: 'popup_change_title_link'
 	});
-	let cmd = '';
+	// The targets come from wikitext and titles, so they can contain "~", the separator of the parts of the command. Escape it and backslashes, so that they can't end a part early and add commands. parseCmd() undoes this.
+	const escapeForCmd = (str) => str.replace(/[\\~]/g, '\\$&');
+	const substitution = (from, to) => 's~' + escapeForCmd(from) + '~' + escapeForCmd(to) + '~g';
+	let substitutions;
 	if (link.newTarget) {
-		// escape '&' and other nasties
-		const t = link.newTarget;
-		const s = mw.util.escapeRegExp(link.newTarget);
-		if (link.alsoChangeLabel) {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + ']]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
-			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
-		} else {
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~[[' + t + '|$1]]~g;';
-			cmd += 's~\\[\\[' + currentArticleRegexBit + '[|]~[[' + t + '|~g;';
-			cmd += 's~\\[\\[' + s + '\\|' + s + '\\]\\]~[[' + t + ']]~g';
-		}
+		// "$" has a special meaning in replacements, so double it.
+		const newTarget = String(link.newTarget).replace(/\$/g, '$$$$');
+		const escapedNewTarget = mw.util.escapeRegExp(String(link.newTarget));
+		const pipedToItself = '\\[\\[' + escapedNewTarget + '\\|' + escapedNewTarget + '\\]\\]';
+		substitutions = [
+			substitution('\\[\\[' + currentArticleRegexBit + '\\]\\]', '[[' + newTarget + (link.alsoChangeLabel ? ']]' : '|$1]]')),
+			substitution('\\[\\[' + currentArticleRegexBit + '[|]', '[[' + newTarget + '|'),
+			substitution(pipedToItself, '[[' + newTarget + ']]')
+		];
 	} else {
-		cmd += 's~\\[\\[' + currentArticleRegexBit + '\\]\\]~$1~g;';
-		cmd += 's~\\[\\[' + currentArticleRegexBit + '[|](.*?)\\]\\]~$2~g';
+		substitutions = [
+			substitution('\\[\\[' + currentArticleRegexBit + '\\]\\]', '$1'),
+			substitution('\\[\\[' + currentArticleRegexBit + '[|](.*?)\\]\\]', '$2')
+		];
 	}
+	let cmd = substitutions.join(';');
 	// Build query
 	cmd = 'autoedit=' + encodeURIComponent(cmd);
 	cmd +=
@@ -539,7 +556,7 @@ function changeLinkTargetLink(link) {
 	cmd += link.watch === undefined || link.watch === null ? '' : '&autowatch=' + encodeURIComponent(link.watch);
 	cmd += '&autosummary=' + encodeURIComponent(link.summary);
 	cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
-	return appendParamsToLink(lk, cmd);
+	return appendParamsToLink(editLink, cmd);
 }
 
 function redirLink(redirMatch, article) {
@@ -613,12 +630,12 @@ function arinLink(link) {
 		return null;
 	}
 
-	const uN = link.article.userName();
+	const userName = link.article.userName();
 
 	return generalLink({
-		url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(uN),
+		url: 'http://ws.arin.net/cgi-bin/whois.pl?queryinput=' + encodeURIComponent(userName),
 		newWin: link.newWin,
-		title: tprintf('Look up %s in ARIN whois database', [uN]),
+		title: tprintf('Look up %s in ARIN whois database', [userName]),
 		text: link.text,
 		noPopup: 1
 	});
@@ -638,6 +655,10 @@ function saneLinkCheck(link) {
 	}
 	return true;
 }
+
+// The links to XTools identify the wiki by its database name, such as enwiki, because XTools can't find the wiki from a mobile domain, such as en.m.wikipedia.org.
+const xtoolsBaseUrl = 'https://xtools.wmcloud.org';
+
 function editCounterLink(link) {
 	if (!saneLinkCheck(link)) {
 		return null;
@@ -645,31 +666,20 @@ function editCounterLink(link) {
 	if (!pg.wiki.wikimedia) {
 		return null;
 	}
-	const uN = link.article.userName();
-	const tool = getValueOf('popupEditCounterTool');
+	const userName = link.article.userName();
 	let url;
-	const defaultToolUrl = 'https://xtools.wmflabs.org/ec?user=$1&project=$2.$3&uselang=' + mw.config.get('wgUserLanguage');
-
-	switch (tool) {
-		case 'custom':
-			url = simplePrintf(getValueOf('popupEditCounterUrl'), [
-				encodeURIComponent(uN),
-				toolDbName()
-			]);
-			break;
-		case 'soxred': // no longer available
-		case 'kate': // no longer available
-		case 'interiot': // no longer available
-		/* fall through */
-		case 'supercount':
-		default: {
-			const theWiki = pg.wiki.hostname.split('.');
-			url = simplePrintf(defaultToolUrl, [encodeURIComponent(uN), theWiki[0], theWiki[1]]);
-		}
+	if (getValueOf('popupEditCounterTool') === 'custom') {
+		url = simplePrintf(getValueOf('popupEditCounterUrl'), [
+			encodeURIComponent(userName),
+			toolDbName()
+		]);
+	} else {
+		// Any other value of popupEditCounterTool, such as the default 'supercount', means XTools. The other edit counters that it used to choose from no longer exist.
+		url = xtoolsBaseUrl + '/ec?user=' + encodeURIComponent(userName) + '&project=' + encodeURIComponent(mw.config.get('wgDBname')) + '&uselang=' + encodeURIComponent(mw.config.get('wgUserLanguage'));
 	}
 	return generalLink({
 		url: url,
-		title: tprintf('editCounterLinkHint', [uN]),
+		title: tprintf('editCounterLinkHint', [userName]),
 		newWin: link.newWin,
 		text: link.text,
 		noPopup: 1
@@ -716,12 +726,13 @@ function editorListLink(link) {
 	}
 	const article = link.article.articleFromTalkPage() || link.article;
 	const url =
-		'https://xtools.wmflabs.org/articleinfo/' +
-		encodeURI(pg.wiki.hostname) +
+		xtoolsBaseUrl +
+		'/articleinfo/' +
+		encodeURIComponent(mw.config.get('wgDBname')) +
 		'/' +
 		article.urlString() +
 		'?uselang=' +
-		mw.config.get('wgUserLanguage');
+		encodeURIComponent(mw.config.get('wgUserLanguage'));
 	return generalLink({
 		url: url,
 		title: tprintf('editorListHint', [article]),

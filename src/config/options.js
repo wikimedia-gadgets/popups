@@ -178,6 +178,7 @@ function setOptions() {
 	newOption('popupContribsPreviewLimit', 25);
 	newOption('popupRevDelUrl', '//en.wikipedia.org/wiki/Wikipedia:Revision_deletion');
 	newOption('popupShowGender', true);
+	newOption('popupShowBlockReason', true);
 
 	// new windows
 	newOption('popupNewWindows', false);

@@ -6,17 +6,12 @@ function getEditboxSelection() {
 	} catch (dang) {
 		return;
 	}
-	// IE, Opera
-	if (document.selection) {
-		return document.selection.createRange().text;
-	}
-	// Mozilla
 	const selStart = editbox.selectionStart;
 	const selEnd = editbox.selectionEnd;
 	return editbox.value.slice(selStart, selEnd);
 }
 
-function doSelectionPopup() {
+function doSelectionPopup(evt) {
 	// popup if the selection looks like [[foo|anything afterwards at all
 	// or [[foo|bar]]text without ']]'
 	// or [[foo|bar]]
@@ -39,7 +34,7 @@ function doSelectionPopup() {
 	}
 	const anchor = document.createElement('a');
 	anchor.href = pg.wiki.titlebase + article.urlString();
-	mouseOverWikiLink2(anchor);
+	showPopupForLink(anchor, evt);
 	if (anchor.navpopup) {
 		anchor.navpopup.addHook(
 			() => {
@@ -63,10 +58,10 @@ function doSeparateSelectionPopup(str, article) {
 			return;
 		}
 	}
-	const p = prepPreviewmaker(str, article, newNavpopup(document.createElement('a'), article));
-	p.makePreview();
-	if (p.html) {
-		div.innerHTML = p.html;
+	const previewmaker = prepPreviewmaker(str, article, newNavpopup(document.createElement('a'), article));
+	previewmaker.makePreview();
+	if (previewmaker.html) {
+		div.innerHTML = previewmaker.html;
 	}
 	div.ranSetupTooltipsAlready = false;
 	popTipsSoonFn('selectionPreview')();

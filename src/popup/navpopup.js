@@ -119,34 +119,7 @@ Mousetracker.prototype.removeHooks = function (removeObj) {
  * @param {Event} e Mousemove event
  */
 Mousetracker.prototype.track = function (e) {
-	// Apparently this is needed in IE.
-	e = e || window.event;
-	let x, y;
-	if (e) {
-		if (e.pageX) {
-			x = e.pageX;
-			y = e.pageY;
-		} else if (typeof e.clientX !== 'undefined') {
-			let left, top;
-			const docElt = document.documentElement;
-
-			if (docElt) {
-				left = docElt.scrollLeft;
-			}
-			left = left || document.body.scrollLeft || document.scrollLeft || 0;
-
-			if (docElt) {
-				top = docElt.scrollTop;
-			}
-			top = top || document.body.scrollTop || document.scrollTop || 0;
-
-			x = e.clientX + left;
-			y = e.clientY + top;
-		} else {
-			return;
-		}
-		this.setPosition(x, y);
-	}
+	this.setPosition(e.pageX, e.pageY);
 };
 
 /**
@@ -385,11 +358,11 @@ Navpopup.prototype.limitHorizontalPosition = function () {
 	}
 	this.updateDimensions();
 	const x = this.left;
-	const w = this.width;
+	const width = this.width;
 	const cWidth = document.body.clientWidth;
 
 	if (
-		(x + w) >= cWidth ||
+		(x + width) >= cWidth ||
 		(x > 0 &&
 			this.maxWidth &&
 			this.width < this.maxWidth &&
@@ -482,8 +455,8 @@ Navpopup.prototype.showSoonIfStable = function (time) {
 			newY = Navpopup.tracker.y;
 		const dx = savedThis.stableX - newX,
 			dy = savedThis.stableY - newY;
-		const fuzz2 = 0; // savedThis.fuzz * savedThis.fuzz;
-		if ((dx * dx) <= fuzz2 && (dy * dy) <= fuzz2) {
+		const fuzzSquared = 0; // savedThis.fuzz * savedThis.fuzz;
+		if ((dx * dx) <= fuzzSquared && (dy * dy) <= fuzzSquared) {
 			log('mouse is stable');
 			clearInterval(savedThis.showSoonStableTimer);
 			savedThis.reposition(newX + 2, newY + 2);
@@ -600,12 +573,13 @@ Navpopup.prototype.createMainDiv = function () {
 };
 
 /**
- * Calls the {@link #raise} method.
+ * Calls the {@link #raise} method, and runs the action of the link that was clicked, if it has one.
  *
  * @private
  */
-Navpopup.prototype.onclickHandler = function () {
+Navpopup.prototype.onclickHandler = function (e) {
 	this.raise();
+	runLinkClickAction(e);
 };
 
 /**

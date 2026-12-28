@@ -156,10 +156,6 @@ function removeModifierKeyHandler(anchor) {
 }
 
 function mouseOverWikiLink(evt) {
-	if (!evt && window.event) {
-		evt = window.event;
-	}
-
 	// If the modifier is needed, listen for it. We will remove the listener when we mouseout of this link or kill the popup.
 	if (getValueOf('popupModifier')) {
 		// if popupModifierAction = enable, we should popup when the modifier is pressed
@@ -168,12 +164,12 @@ function mouseOverWikiLink(evt) {
 		const key = action === 'disable' ? 'keyup' : 'keydown';
 		const anchor = this;
 		anchor.modifierKeyHandler = function (evt) {
-			mouseOverWikiLink2(anchor, evt);
+			showPopupForLink(anchor, evt);
 		};
 		document.addEventListener(key, anchor.modifierKeyHandler, false);
 	}
 
-	return mouseOverWikiLink2(this, evt);
+	return showPopupForLink(this, evt);
 }
 
 /**
@@ -196,15 +192,15 @@ function footnoteTarget(anchor) {
 		return false;
 	}
 
-	let el = document.getElementById(anch);
-	while (el && typeof el.nodeName === 'string') {
-		const nt = el.nodeName.toLowerCase();
-		if (nt === 'li') {
-			return el;
-		} else if (nt === 'body') {
+	let element = document.getElementById(anch);
+	while (element && typeof element.nodeName === 'string') {
+		const nodeName = element.nodeName.toLowerCase();
+		if (nodeName === 'li') {
+			return element;
+		} else if (nodeName === 'body') {
 			return false;
-		} else if (el.parentNode) {
-			el = el.parentNode;
+		} else if (element.parentNode) {
+			element = element.parentNode;
 		} else {
 			return false;
 		}
@@ -214,10 +210,10 @@ function footnoteTarget(anchor) {
 
 function footnotePreview(referenceElement, navpop) {
     let content = referenceElement.innerHTML;
-    const ol = referenceElement.closest('ol.mw-subreference-list');
+    const subreferenceList = referenceElement.closest('ol.mw-subreference-list');
 
-    if (ol) {
-        const referenceText = ol.parentElement.querySelector(
+    if (subreferenceList) {
+        const referenceText = subreferenceList.parentElement.querySelector(
             ':scope > .reference-text'
         );
 
@@ -240,10 +236,6 @@ function modifierPressed(evt) {
 		return false;
 	}
 
-	if (!evt && window.event) {
-		evt = window.event;
-	}
-
 	return evt && mod && evt[mod.toLowerCase() + 'Key'];
 }
 
@@ -262,7 +254,7 @@ function isCorrectModifier(anchor, evt) {
 	);
 }
 
-function mouseOverWikiLink2(anchor, evt) {
+function showPopupForLink(anchor, evt) {
 	if (!isCorrectModifier(anchor, evt)) {
 		return;
 	}
@@ -303,18 +295,18 @@ function mouseOverWikiLink2(anchor, evt) {
 
 	if (getValueOf('simplePopups')) {
 		if (getValueOf('popupPreviewButton') && !anchor.simpleNoMore) {
-			const d = document.createElement('div');
-			d.className = 'popupPreviewButtonDiv';
-			const s = document.createElement('span');
-			d.appendChild(s);
-			s.className = 'popupPreviewButton';
-			s['on' + getValueOf('popupPreviewButtonEvent')] = function () {
+			const buttonDiv = document.createElement('div');
+			buttonDiv.className = 'popupPreviewButtonDiv';
+			const button = document.createElement('span');
+			buttonDiv.appendChild(button);
+			button.className = 'popupPreviewButton';
+			button['on' + getValueOf('popupPreviewButtonEvent')] = function () {
 				anchor.simpleNoMore = true;
-				d.style.display = 'none';
+				buttonDiv.style.display = 'none';
 				nonsimplePopupContent(anchor, article);
 			};
-			s.innerHTML = popupString('show preview');
-			setPopupHTML(d, 'popupPreview', anchor.navpopup.idNumber);
+			button.innerHTML = popupString('show preview');
+			setPopupHTML(buttonDiv, 'popupPreview', anchor.navpopup.idNumber);
 		}
 	}
 
@@ -539,14 +531,14 @@ function insertArticlePreview(download, art, navpop) {
 	if (download && typeof download.data === typeof '') {
 		if (art.namespaceId() === pg.nsTemplateId && getValueOf('popupPreviewRawTemplates')) {
 			// FIXME compare/consolidate with diff escaping code for wikitext
-			const h =
+			const html =
 				'<hr /><span style="font-family: monospace;">' +
 				entify(download.data).split('\n').join('<br />\n') +
 				'</span>';
-			setPopupHTML(h, 'popupPreview', navpop.idNumber);
+			setPopupHTML(html, 'popupPreview', navpop.idNumber);
 		} else {
-			const p = prepPreviewmaker(download.data, art, navpop);
-			p.showPreview();
+			const previewmaker = prepPreviewmaker(download.data, art, navpop);
+			previewmaker.showPreview();
 		}
 	}
 }
@@ -555,8 +547,8 @@ function prepPreviewmaker(data, article, navpop) {
 	// deal with tricksy anchors
 	const wikitext = anchorize(data, article.anchorString());
 	const urlBase = joinPath([pg.wiki.articlebase, article.urlString()]);
-	const p = new Previewmaker(wikitext, urlBase, navpop);
-	return p;
+	const previewmaker = new Previewmaker(wikitext, urlBase, navpop);
+	return previewmaker;
 }
 
 /**
