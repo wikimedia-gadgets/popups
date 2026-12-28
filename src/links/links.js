@@ -105,7 +105,7 @@ function wikiLink(link) {
 		title: hint,
 		oldid: link.oldid,
 		noPopup: link.noPopup,
-		onclick: link.onclick,
+		clickAction: link.clickAction,
 	});
 }
 
@@ -154,7 +154,7 @@ function titledWikiLink(link) {
 		text: typeof link.text !== 'undefined' ? link.text : null,
 		className: link.className,
 		noPopup: link.noPopup,
-		onclick: link.onclick,
+		clickAction: link.clickAction,
 	});
 }
 
@@ -267,7 +267,7 @@ function magicWatchLink(link) {
 	const title = link.article.toString(true);
 	const action = this.id;
 	// Look up the function when the link is clicked, so that user scripts can replace it. The same goes for the functions below.
-	link.onclick = () => pg.fn.modifyWatchlist(title, action);
+	link.clickAction = () => pg.fn.modifyWatchlist(title, action);
 	return wikiLink(link);
 }
 
@@ -300,14 +300,14 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 
 function magicHistoryLink(link) {
 	const page = link.article.toString(true);
-	let title, onclick;
+	let title, clickAction;
 	switch (link.id) {
 		case 'lastContrib':
-			onclick = () => pg.fn.getLastContrib(page, link.newWin);
+			clickAction = () => pg.fn.getLastContrib(page, link.newWin);
 			title = popupString('lastContribHint');
 			break;
 		case 'sinceMe':
-			onclick = () => pg.fn.getDiffSinceMyEdit(page, link.newWin);
+			clickAction = () => pg.fn.getDiffSinceMyEdit(page, link.newWin);
 			title = popupString('sinceMeHint');
 			break;
 	}
@@ -318,7 +318,7 @@ function magicHistoryLink(link) {
 		title: title,
 		text: link.text,
 		noPopup: link.noPopup,
-		onclick: onclick,
+		clickAction: clickAction,
 	});
 }
 
@@ -329,7 +329,7 @@ function popupMenuLink(link) {
 		title: popupString(link.id + 'Hint'),
 		text: link.text,
 		noPopup: link.noPopup,
-		onclick: () => pg.fn[link.id](),
+		clickAction: () => pg.fn[link.id](),
 	});
 }
 
@@ -403,7 +403,7 @@ function specialLink(link) {
  * when you hover over the link
  * @param {boolean} link.newWin Should open in a new Window
  * @param {number} link.noPopup Should nest new popups from link (0 or 1)
- * @param {Function} [link.onclick] What to do when the link is clicked, instead of following it
+ * @param {Function} [link.clickAction] What to do when the link is clicked, instead of following it
  * @return {HTMLAnchorElement|null} null if no url is given
  */
 function generalLink(link) {
@@ -415,10 +415,10 @@ function generalLink(link) {
 
 	elem.href = link.url;
 	elem.title = link.title || '';
-	if (link.onclick) {
+	if (link.clickAction) {
 		elem.addEventListener('click', (event) => {
 			event.preventDefault();
-			link.onclick();
+			link.clickAction();
 		});
 	}
 

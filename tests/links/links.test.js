@@ -135,6 +135,11 @@ describe( 'links.js', () => {
 				pg.fn[ name ] = original;
 			}
 		} );
+
+		test( 'the watch link keeps its URL, for example for opening it in a new tab', () => {
+			const link = popups.renderNavlinkString( '<<watch>>', new Title( 'Foo' ), {} ).querySelector( 'a' );
+			expect( link.href ).toContain( 'title=Foo&action=watch' );
+		} );
 	} );
 
 	test( 'modifyWatchlist() watches a page and shows a notification', async () => {
