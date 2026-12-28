@@ -67,23 +67,25 @@ function rmPopupShortcuts() {
 	}
 }
 
-function addLinkProperty(html, property) {
-	// take "<a href=...>...</a> and add a property
-	// not sophisticated at all, easily broken
-	const i = html.indexOf('>');
-	if (i < 0) {
-		return html;
-	}
-	return html.slice(0, i) + ' ' + property + html.slice(i);
-}
-
+/**
+ * Gives the first link in the HTML a shortcut key, and adds the key to its tooltip.
+ *
+ * @param {string} html HTML that contains a link, for example from generalLink()
+ * @param {string} key
+ * @return {string}
+ */
 function addPopupShortcut(html, key) {
 	if (!getValueOf('popupShortcutKeys')) {
 		return html;
 	}
-	const ret = addLinkProperty(html, 'popupkey="' + key + '"');
-	if (key === ' ') {
-		key = popupString('spacebar');
+	// Change the link in the DOM, not in the HTML string. Older browsers don't escape < and > in attribute values, so the first ">" might not be the end of the tag.
+	const template = document.createElement('template');
+	template.innerHTML = html;
+	const link = template.content.querySelector('a');
+	if (!link) {
+		return html;
 	}
-	return ret.replace(/^(.*?)(title=")(.*?)(".*)$/i, '$1$2$3 [' + key + ']$4');
+	link.setAttribute('popupkey', key);
+	link.title += ' [' + (key === ' ' ? popupString('spacebar') : key) + ']';
+	return template.innerHTML;
 }

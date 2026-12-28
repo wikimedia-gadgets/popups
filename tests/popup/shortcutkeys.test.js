@@ -20,6 +20,19 @@ describe( 'shortcutkeys.js', () => {
 		expect( link.title ).toBe( 'Edit this page [e]' );
 	} );
 
+	test( 'adds the shortcut to the right element if the tooltip contains < and >', () => {
+		pg.option.popupShortcutKeys = true;
+		const tooltip = 'a><img src=x onerror=alert(1)>';
+		const linkHTML = popups.generalLink( { url: '/wiki/Example', title: tooltip, text: 'Example' } );
+		const element = parseHTML( '<div>' + popups.addPopupShortcut( linkHTML, ' ' ) + '</div>' );
+		expect( element.querySelector( 'img' ) ).toBeNull();
+		expect( element.children ).toHaveLength( 1 );
+		const link = element.firstElementChild;
+		expect( link.getAttribute( 'popupkey' ) ).toBe( ' ' );
+		expect( link.title ).toBe( tooltip + ' [' + popups.popupString( 'spacebar' ) + ']' );
+		expect( link.textContent ).toBe( 'Example' );
+	} );
+
 	test( 'focuses the next link that has the pressed key as its shortcut', () => {
 		const mainDiv = parseHTML( '<div><a href="#" popupkey="e">1</a><a href="#" popupkey="h">2</a><a href="#" popupkey="h">3</a></div>' );
 		document.body.appendChild( mainDiv );
