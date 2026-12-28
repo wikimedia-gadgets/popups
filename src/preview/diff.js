@@ -20,7 +20,7 @@ function insFmt(words) {
 	return "<ins class='popupDiff'>" + words.join('') + '</ins>';
 }
 
-function countCrossings(targetRows, sourceRows, i, eject) {
+function countCrossings(targetRows, sourceRows, i, stopAtFirstCrossing) {
 	// count the crossings on the edge starting at b[i]
 	if (!sourceRows[i].row && sourceRows[i].row !== 0) {
 		return -1;
@@ -31,7 +31,7 @@ function countCrossings(targetRows, sourceRows, i, eject) {
 			continue;
 		}
 		if ((j - sourceRows[i].row) * (i - targetRows[j].row) > 0) {
-			if (eject) {
+			if (stopAtFirstCrossing) {
 				return true;
 			}
 			count++;
@@ -40,9 +40,9 @@ function countCrossings(targetRows, sourceRows, i, eject) {
 	return count;
 }
 
-function shortenDiffString(str, context) {
-	const re = /(<del[\s\S]*?<\/del>|<ins[\s\S]*?<\/ins>)/;
-	const splitted = str.split(re);
+function shortenDiffString(diffHtml, context) {
+	const regex = /(<del[\s\S]*?<\/del>|<ins[\s\S]*?<\/ins>)/;
+	const splitted = diffHtml.split(regex);
 	let ret = [''];
 	for (let i = 0; i < splitted.length; i += 2) {
 		if (splitted[i].length < 2 * context) {
@@ -67,13 +67,13 @@ function shortenDiffString(str, context) {
 }
 
 function diffString(oldText, newText) {
-	const splitRe = /([[]{2}|[\]]{2}|[{]{2,3}|[}]{2,3}|[|]|=|<|>|[*:]+|\s|\b)/;
+	const splitRegex = /([[]{2}|[\]]{2}|[{]{2,3}|[}]{2,3}|[|]|=|<|>|[*:]+|\s|\b)/;
 
 	//  We need to split the strings oldText and newText first, and entify() the parts
 	//  individually, so that the HTML entities are never cut apart. (AxelBoldt)
 	let i;
-	const oldWords = oldText.split(splitRe);
-	const newWords = newText.split(splitRe);
+	const oldWords = oldText.split(splitRegex);
+	const newWords = newText.split(splitRegex);
 	for (i = 0; i < oldWords.length; ++i) {
 		oldWords[i] = entify(oldWords[i]);
 	}
@@ -82,8 +82,8 @@ function diffString(oldText, newText) {
 	}
 
 	const out = diff(oldWords, newWords);
-	let str = '';
-	let acc = []; // accumulator for prettier output
+	let html = '';
+	let accumulator = []; // accumulator for prettier output
 
 	// crossing pairings -- eg 'A B' vs 'B A' -- cause problems, so let's iron them out
 	// this doesn't always do things optimally but it should be fast enough
@@ -103,32 +103,32 @@ function diffString(oldText, newText) {
 
 	// output the stuff preceding the first paired old line
 	for (i = 0; i < out.oldRows.length && !out.oldRows[i].paired; ++i) {
-		acc.push(out.oldRows[i]);
+		accumulator.push(out.oldRows[i]);
 	}
-	str += delFmt(acc);
-	acc = [];
+	html += delFmt(accumulator);
+	accumulator = [];
 
 	// main loop
 	for (i = 0; i < out.newRows.length; ++i) {
 		// output unpaired new "lines"
 		while (i < out.newRows.length && !out.newRows[i].paired) {
-			acc.push(out.newRows[i++]);
+			accumulator.push(out.newRows[i++]);
 		}
-		str += insFmt(acc);
-		acc = [];
+		html += insFmt(accumulator);
+		accumulator = [];
 		if (i < out.newRows.length) {
 			// this new "line" is paired with the (out.newRows[i].row)th old "line"
-			str += out.newRows[i].text;
+			html += out.newRows[i].text;
 			// output unpaired old rows starting after this new line's partner
 			let m = out.newRows[i].row + 1;
 			while (m < out.oldRows.length && !out.oldRows[m].paired) {
-				acc.push(out.oldRows[m++]);
+				accumulator.push(out.oldRows[m++]);
 			}
-			str += delFmt(acc);
-			acc = [];
+			html += delFmt(accumulator);
+			accumulator = [];
 		}
 	}
-	return str;
+	return html;
 }
 
 // see http://developer.mozilla.org/en/docs/Core_JavaScript_1.5_Reference:Global_Objects:Object

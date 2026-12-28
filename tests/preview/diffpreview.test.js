@@ -26,10 +26,10 @@ describe( 'diffpreview.js', () => {
 		expect( result ).toEqual( { oldLines: [ '2', '3', 'old', '5' ], newLines: [ '2', '3', 'new', '5' ] } );
 	} );
 
-	test( 'rmBoringLines() only keeps two lines of context around each change', () => {
+	test( 'removeBoringLines() only keeps two lines of context around each change', () => {
 		const getLines = ( changes ) => Array.from( { length: 20 }, ( value, i ) => changes[ i ] || 'line ' + i );
 		const { oldRows, newRows } = popups.diff( getLines( { 5: 'old' } ), getLines( { 5: 'new', 15: 'added' } ) );
-		const result = popups.rmBoringLines( oldRows, newRows );
+		const result = popups.removeBoringLines( oldRows, newRows );
 		expect( result.oldLines ).toEqual( [ 'line 3', 'line 4', 'old', 'line 6', 'line 7', 'line 13', 'line 14', 'line 15', 'line 16', 'line 17' ] );
 		expect( result.newLines ).toEqual( [ 'line 3', 'line 4', 'new', 'line 6', 'line 7', 'line 13', 'line 14', 'added', 'line 16', 'line 17' ] );
 	} );

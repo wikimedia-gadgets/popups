@@ -75,7 +75,7 @@ function setInterwiki() {
 /**
  * return a regexp pattern matching all variants to write the given namespace
  */
-function nsRe(namespaceId) {
+function namespaceRegex(namespaceId) {
 	const imageNamespaceVariants = [];
 	Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
 		if (_namespaceId !== namespaceId) {
@@ -92,6 +92,6 @@ function nsRe(namespaceId) {
 	return '(?:' + imageNamespaceVariants.join('|') + ')';
 }
 
-function nsReImage() {
-	return nsRe(pg.nsImageId);
+function imageNamespaceRegex() {
+	return namespaceRegex(pg.nsImageId);
 }

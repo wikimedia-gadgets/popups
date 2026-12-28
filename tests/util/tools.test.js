@@ -23,9 +23,9 @@ describe( 'tools.js', () => {
 		expect( popups.pg.unescapeQuotesHTML( html ) ).toBe( text );
 	} );
 
-	test( 'getJsObj() parses JSON and returns 1 if it is invalid', () => {
-		expect( popups.getJsObj( '{"query":{"a":1}}' ) ).toEqual( { query: { a: 1 } } );
-		expect( popups.getJsObj( '<html>' ) ).toBe( 1 );
+	test( 'getJsObject() parses JSON and returns 1 if it is invalid', () => {
+		expect( popups.getJsObject( '{"query":{"a":1}}' ) ).toEqual( { query: { a: 1 } } );
+		expect( popups.getJsObject( '<html>' ) ).toBe( 1 );
 	} );
 
 	test( 'anyChild() returns the first child, or null if there is none', () => {
