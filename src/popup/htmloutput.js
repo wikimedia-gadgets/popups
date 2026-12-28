@@ -1,5 +1,12 @@
 /**
  * this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
+ *
+ * @param {string|Node|jQuery} str HTML or nodes. Use nodes if there are links with click handlers.
+ * @param {string} elementId
+ * @param {number} [popupId]
+ * @param {Function} [onSuccess]
+ * @param {boolean} [append] Keep what is already in the element
+ * @return {boolean|null}
  */
 function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 	if (typeof popupId === 'undefined') {
@@ -15,7 +22,8 @@ function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 			// Don't use innerHTML +=, which turns what is already there into HTML and parses it again, and removes its event handlers.
 			popupElement.insertAdjacentHTML('beforeend', str);
 		} else {
-			popupElement.appendChild(str);
+			// Don't use jQuery's append(), because it runs scripts.
+			popupElement.append(...$(str).toArray());
 		}
 		if (onSuccess) {
 			onSuccess();

@@ -334,7 +334,11 @@ function simplePopupContent(anchor, article) {
 	}
 
 	if (getValueOf('popupRedlinkRemoval') && anchor.className === 'new') {
-		setPopupHTML('<br>' + popupRedlinkHTML(article), 'popupRedlink', anchor.navpopup.idNumber);
+		setPopupHTML(
+			$('<div>').append('<br>', removeRedlinkLink(article)).contents(),
+			'popupRedlink',
+			anchor.navpopup.idNumber
+		);
 	}
 }
 

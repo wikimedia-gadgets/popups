@@ -3,7 +3,6 @@
 const { loadPopups, parseHTML } = require( '../helper.js' );
 
 describe( 'shortcutkeys.js', () => {
-	const html = '<a href="#" title="Edit this page">edit</a>';
 	let popups, pg;
 
 	beforeAll( async () => {
@@ -13,21 +12,20 @@ describe( 'shortcutkeys.js', () => {
 
 	test( 'adds the shortcut to the link and its tooltip if shortcuts are turned on', () => {
 		pg.option.popupShortcutKeys = false;
-		expect( popups.addPopupShortcut( html, 'e' ) ).toBe( html );
+		const link = parseHTML( '<a href="#" title="Edit this page">edit</a>' );
+		popups.addPopupShortcut( link, 'e' );
+		expect( link.hasAttribute( 'popupkey' ) ).toBe( false );
+		expect( link.title ).toBe( 'Edit this page' );
 		pg.option.popupShortcutKeys = true;
-		const link = parseHTML( popups.addPopupShortcut( html, 'e' ) );
+		expect( popups.addPopupShortcut( link, 'e' ) ).toBe( link );
 		expect( link.getAttribute( 'popupkey' ) ).toBe( 'e' );
 		expect( link.title ).toBe( 'Edit this page [e]' );
 	} );
 
-	test( 'adds the shortcut to the right element if the tooltip contains < and >', () => {
+	test( 'tooltips that contain < and > stay text', () => {
 		pg.option.popupShortcutKeys = true;
 		const tooltip = 'a><img src=x onerror=alert(1)>';
-		const linkHTML = popups.generalLink( { url: '/wiki/Example', title: tooltip, text: 'Example' } );
-		const element = parseHTML( '<div>' + popups.addPopupShortcut( linkHTML, ' ' ) + '</div>' );
-		expect( element.querySelector( 'img' ) ).toBeNull();
-		expect( element.children ).toHaveLength( 1 );
-		const link = element.firstElementChild;
+		const link = popups.addPopupShortcut( popups.generalLink( { url: '/wiki/Example', title: tooltip, text: 'Example' } ), ' ' );
 		expect( link.getAttribute( 'popupkey' ) ).toBe( ' ' );
 		expect( link.title ).toBe( tooltip + ' [' + popups.popupString( 'spacebar' ) + ']' );
 		expect( link.textContent ).toBe( 'Example' );

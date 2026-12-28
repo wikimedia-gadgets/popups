@@ -1,6 +1,6 @@
 'use strict';
 
-const { loadPopups, parseHTML } = require( '../helper.js' );
+const { loadPopups, wrapInDiv } = require( '../helper.js' );
 
 describe( 'navlinks.js', () => {
 	let popups, Title;
@@ -38,7 +38,7 @@ describe( 'navlinks.js', () => {
 	} );
 
 	test( 'creates the right link for each tag', () => {
-		const getHref = ( id, title ) => parseHTML( popups.navlinkStringToHTML( `<<${ id }>>`, new Title( title ), {} ) ).querySelector( 'a' ).getAttribute( 'href' );
+		const getHref = ( id, title ) => popups.renderNavlinkString( `<<${ id }>>`, new Title( title ), {} ).querySelector( 'a' ).getAttribute( 'href' );
 		const base = 'https://en.wikipedia.org/w/index.php?title=';
 		expect( getHref( 'talk', 'Foo' ) ).toBe( base + 'Talk:Foo' );
 		expect( getHref( 'article', 'Talk:Foo' ) ).toBe( base + 'Foo' );
@@ -53,14 +53,14 @@ describe( 'navlinks.js', () => {
 		[ 'delete', 'File:Foo.png', 'Delete File:Foo.png' ],
 		[ 'email', 'User:Example', 'Send an email to Example' ]
 	] )( 'the %s link has a tooltip', ( id, title, expected ) => {
-		const link = parseHTML( popups.navlinkStringToHTML( `<<${ id }>>`, new Title( title ), {} ) ).querySelector( 'a' );
+		const link = popups.renderNavlinkString( `<<${ id }>>`, new Title( title ), {} ).querySelector( 'a' );
 		expect( link.title ).toBe( expected );
 	} );
 
 	test( 'only creates a thank link if the revision ID is known', () => {
 		const getThankLink = ( query ) => {
 			const params = popups.parseParams( 'https://en.wikipedia.org/w/index.php?title=Foo&' + query );
-			const link = parseHTML( popups.navlinkStringToHTML( '<<thank|send thanks>>', new Title( 'Foo' ), params ) ).querySelector( 'a' );
+			const link = popups.renderNavlinkString( '<<thank|send thanks>>', new Title( 'Foo' ), params ).querySelector( 'a' );
 			return link && link.getAttribute( 'href' );
 		};
 		const base = 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/';
@@ -71,8 +71,14 @@ describe( 'navlinks.js', () => {
 		expect( getThankLink( 'diff=cur&oldid=123' ) ).toBeNull();
 	} );
 
+	test( 'keeps the HTML around the links, and shows an error for unknown tags', () => {
+		const element = wrapInDiv( popups.renderNavlinkString( '<b><<edit>></b>*<<example>>', new Title( 'Foo' ), {} ) );
+		expect( element.querySelector( 'b > .popup_edit > a' ).textContent ).toBe( 'edit' );
+		expect( element.textContent ).toBe( 'edit \u22c5 Unknown navlink type: example' );
+	} );
+
 	test( 'turns menu tags into lists', () => {
-		const menu = parseHTML( popups.navlinkStringToHTML( '<menu><<edit>><menurow><<history>>|<<talk>></menurow></menu>', new Title( 'Foo' ), {} ) );
+		const menu = popups.renderNavlinkString( '<menu><<edit>><menurow><<history>>|<<talk>></menurow></menu>', new Title( 'Foo' ), {} ).firstElementChild;
 		expect( menu.className ).toBe( 'popup_menu' );
 		expect( [ ...menu.children ].map( ( item ) => item.className ) ).toEqual( [ 'popup_menu_item', 'popup_menu_row' ] );
 		expect( menu.children[ 1 ].querySelectorAll( 'a' ) ).toHaveLength( 2 );

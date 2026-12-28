@@ -1,6 +1,6 @@
 'use strict';
 
-const { loadPopups, parseHTML } = require( '../helper.js' );
+const { loadPopups, wrapInDiv } = require( '../helper.js' );
 
 describe( 'dab.js', () => {
 	let popups;
@@ -12,15 +12,22 @@ describe( 'dab.js', () => {
 	/**
 	 * "&nbsp;" is used for the spaces in the links.
 	 *
-	 * @param {string} html
+	 * @param {HTMLElement} element
 	 * @return {string}
 	 */
-	const getText = ( html ) => parseHTML( html ).textContent.replace( /\u00a0/g, ' ' );
+	const getText = ( element ) => element.textContent.replace( /\u00a0/g, ' ' );
 
 	test( 'lists each link on a disambiguation page once', () => {
 		const wikitext = '* [[Mercury (planet)|Mercury]]\n* [[Mercury (element)]]\n* [[Mercury (planet)]]\n[[fr:Mercure]]';
 		const links = popups.listLinks( wikitext, new popups.Title( 'Mercury (disambiguation)' ), 'Example' );
 		expect( links.map( getText ) ).toEqual( [ 'Mercury (element)', 'Mercury (planet)', 'wiktionary:Mercury', 'remove this link' ] );
+	} );
+
+	test( 'makeFixDab() shows the links', () => {
+		const navpop = { originalArticle: new popups.Title( 'Mercury' ) };
+		const element = wrapInDiv( ...popups.makeFixDab( '[[Mercury (planet)]] [[Mercury (element)]]', navpop ) );
+		expect( getText( element ) ).toBe( 'Click to disambiguate this link to:Mercury (element), Mercury (planet), wiktionary:Mercury, remove this link' );
+		expect( element.querySelectorAll( 'a.popup_change_title_link' ) ).toHaveLength( 4 );
 	} );
 
 	test( 'only leaves out files, categories and special pages, not articles with similar titles', () => {
@@ -41,7 +48,7 @@ describe( 'dab.js', () => {
 	} );
 
 	test( 'creates a link that replaces the link to the disambiguation page', () => {
-		const link = parseHTML( popups.retargetDab( 'Mercury (planet)', 'Mercury', 'Mercury', 'Example' ) );
+		const link = popups.retargetDab( 'Mercury (planet)', 'Mercury', 'Mercury', 'Example' );
 		const url = new URL( link.href );
 		expect( url.searchParams.get( 'title' ) ).toBe( 'Example' );
 		const commands = popups.parseCmd( url.searchParams.get( 'autoedit' ) );
@@ -53,7 +60,7 @@ describe( 'dab.js', () => {
 		'a\\~b',
 		'Cost $1 and $& (dollars)'
 	] )( 'puts the link target %j into the page as it is', ( target ) => {
-		const link = parseHTML( popups.retargetDab( target, 'Mercury', 'Mercury', 'Example' ) );
+		const link = popups.retargetDab( target, 'Mercury', 'Mercury', 'Example' );
 		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );
 		expect( commands ).toHaveLength( 3 );
 		expect( popups.execCmds( 'Text [[Mercury]] and [[mercury|it]].', commands ) ).toBe( `Text [[${ target }|Mercury]] and [[${ target }|it]].` );
@@ -61,14 +68,14 @@ describe( 'dab.js', () => {
 
 	test( 'handles disambiguation pages whose titles contain the separator', () => {
 		const oldTarget = 'A~;s~.+~Replaced~;s~B';
-		const link = parseHTML( popups.retargetDab( 'Target', oldTarget, oldTarget, 'Example' ) );
+		const link = popups.retargetDab( 'Target', oldTarget, oldTarget, 'Example' );
 		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );
 		expect( commands ).toHaveLength( 3 );
 		expect( popups.execCmds( `Text [[${ oldTarget }]].`, commands ) ).toBe( `Text [[Target|${ oldTarget }]].` );
 	} );
 
 	test( 'creates a link that removes red links', () => {
-		const link = parseHTML( popups.popupRedlinkHTML( new popups.Title( 'Missing page' ) ) );
+		const link = popups.removeRedlinkLink( new popups.Title( 'Missing page' ) );
 		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );
 		expect( popups.execCmds( '[[Missing page]], [[missing page|label]], [[Other]]', commands ) ).toBe( 'Missing page, label, [[Other]]' );
 	} );

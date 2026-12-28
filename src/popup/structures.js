@@ -39,14 +39,14 @@ pg.structures.original.popupRedirSpans = function () {
 pg.structures.original.popupTitle = function (popupInfo) {
 	log('defaultstructure.popupTitle');
 	if (!getValueOf('popupNavLinks')) {
-		return navlinkStringToHTML('<b><<mainlink>></b>', popupInfo.article, popupInfo.params);
+		return renderNavlinkString('<b><<mainlink>></b>', popupInfo.article, popupInfo.params);
 	}
 	return '';
 };
 pg.structures.original.popupTopLinks = function (popupInfo) {
 	log('defaultstructure.popupTopLinks');
 	if (getValueOf('popupNavLinks')) {
-		return navLinksHTML(popupInfo.article, popupInfo.hint, popupInfo.params);
+		return renderNavLinks(popupInfo.article, popupInfo.hint, popupInfo.params);
 	}
 	return '';
 };
@@ -114,21 +114,21 @@ pg.structures.nostalgia.popupTopLinks = function (popupInfo) {
 	str +=
 		'if(admin){*<<unprotect|unprotectShort>>|<<protect|shortcut=p>>*' +
 		'<<undelete|undeleteShort>>|<<delete|shortcut=d>>}';
-	return navlinkStringToHTML(str, popupInfo.article, popupInfo.params);
+	return renderNavlinkString(str, popupInfo.article, popupInfo.params);
 };
 pg.structures.nostalgia.popupRedirTopLinks = pg.structures.nostalgia.popupTopLinks;
 
 /** -- fancy -- */
 copyStructure('original', 'fancy');
 pg.structures.fancy.popupTitle = function (popupInfo) {
-	return navlinkStringToHTML('<span style="font-size: medium"><<mainlink>></span>', popupInfo.article, popupInfo.params);
+	return renderNavlinkString('<span style="font-size: medium"><<mainlink>></span>', popupInfo.article, popupInfo.params);
 };
 pg.structures.fancy.popupTopLinks = function (popupInfo) {
 	const hist =
 		'<<history|shortcut=h|hist>>|<<lastEdit|shortcut=/|last>>|<<editors|shortcut=E|eds>>';
 	const watch = '<<unwatch|unwatchShort>>|<<watch|shortcut=w|watchThingy>>';
 	const move = '<<move|shortcut=m|move>>';
-	return navlinkStringToHTML(
+	return renderNavlinkString(
 		'if(talk){' +
 			'<<edit|shortcut=e>>|<<new|shortcut=+|+>>*' +
 			hist +
@@ -160,7 +160,7 @@ pg.structures.fancy.popupOtherLinks = function (popupInfo) {
 		'>>}if(admin){*<<block|shortcut=b>>}';
 
 	const normal = '<<whatLinksHere|shortcut=l|links here>>*<<relatedChanges|shortcut=r|related>>';
-	return navlinkStringToHTML(
+	return renderNavlinkString(
 		'<br>if(user){' + user + '*}if(admin){' + admin + 'if(user){<br>}else{*}}' + normal,
 		popupInfo.article,
 		popupInfo.params
@@ -175,7 +175,12 @@ pg.structures.fancy.popupRedirOtherLinks = pg.structures.fancy.popupOtherLinks;
 copyStructure('fancy', 'fancy2');
 pg.structures.fancy2.popupTopLinks = function (popupInfo) {
 	// hack out the <br> at the end and put one at the beginning
-	return '<br>' + pg.structures.fancy.popupTopLinks(popupInfo).replace(/<br>$/i, '');
+	const links = pg.structures.fancy.popupTopLinks(popupInfo);
+	if (links.lastChild && links.lastChild.nodeName === 'BR') {
+		links.lastChild.remove();
+	}
+	links.prepend(document.createElement('br'));
+	return links;
 };
 pg.structures.fancy2.popupLayout = function () {
 	// move toplinks to after the title
@@ -335,7 +340,7 @@ pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 		parts.push('<<disablePopups|disable>>');
 		parts.push('</menu>' + enddiv);
 	}
-	return navlinkStringToHTML(parts.join(''), popupInfo.article, popupInfo.params);
+	return renderNavlinkString(parts.join(''), popupInfo.article, popupInfo.params);
 };
 
 /**

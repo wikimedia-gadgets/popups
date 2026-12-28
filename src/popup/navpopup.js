@@ -573,13 +573,12 @@ Navpopup.prototype.createMainDiv = function () {
 };
 
 /**
- * Calls the {@link #raise} method, and runs the action of the link that was clicked, if it has one.
+ * Calls the {@link #raise} method.
  *
  * @private
  */
-Navpopup.prototype.onclickHandler = function (e) {
+Navpopup.prototype.onclickHandler = function () {
 	this.raise();
-	runLinkClickAction(e);
 };
 
 /**

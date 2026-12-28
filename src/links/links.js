@@ -6,7 +6,7 @@
 // wikiLink    --> titledWikiLink --> generalLink
 // editCounterLink --> generalLink
 
-// TODO Make these functions return Element objects, not just raw HTML strings.
+// These functions return <a> elements, not HTML.
 
 function titledDiffLink(link) {
 	return titledWikiLink({
@@ -264,7 +264,10 @@ pg.fn.togglePreviews = function togglePreviews() {
 };
 
 function magicWatchLink(link) {
-	link.clickAction = { name: 'modifyWatchlist', args: [link.article.toString(true), this.id] };
+	const title = link.article.toString(true);
+	const action = this.id;
+	// Look up the function when the link is clicked, so that user scripts can replace it. The same goes for the functions below.
+	link.clickAction = () => pg.fn.modifyWatchlist(title, action);
 	return wikiLink(link);
 }
 
@@ -296,25 +299,26 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 };
 
 function magicHistoryLink(link) {
-	let title = '',
-		name = '';
+	const page = link.article.toString(true);
+	let title, clickAction;
 	switch (link.id) {
 		case 'lastContrib':
-			name = 'getLastContrib';
+			clickAction = () => pg.fn.getLastContrib(page, link.newWin);
 			title = popupString('lastContribHint');
 			break;
 		case 'sinceMe':
-			name = 'getDiffSinceMyEdit';
+			clickAction = () => pg.fn.getDiffSinceMyEdit(page, link.newWin);
 			title = popupString('sinceMeHint');
 			break;
 	}
+
 	return generalLink({
 		url: '',
 		newWin: false,
 		title: title,
 		text: link.text,
 		noPopup: link.noPopup,
-		clickAction: { name: name, args: [link.article.toString(true), link.newWin] },
+		clickAction: clickAction,
 	});
 }
 
@@ -325,43 +329,8 @@ function popupMenuLink(link) {
 		title: popupString(link.id + 'Hint'),
 		text: link.text,
 		noPopup: link.noPopup,
-		clickAction: { name: link.id, args: [] },
+		clickAction: () => pg.fn[link.id](),
 	});
-}
-
-/**
- * The functions that a link from generalLink() with a clickAction can run. They go through pg.fn, so that user scripts can replace them.
- */
-const linkClickActions = {
-	modifyWatchlist: (title, action) => pg.fn.modifyWatchlist(title, action),
-	getLastContrib: (title, newWin) => pg.fn.getLastContrib(title, newWin),
-	getDiffSinceMyEdit: (title, newWin) => pg.fn.getDiffSinceMyEdit(title, newWin),
-	togglePreviews: () => pg.fn.togglePreviews(),
-	disablePopups: () => pg.fn.disablePopups(),
-	purgePopups: () => pg.fn.purgePopups(),
-};
-
-/**
- * If a click in a popup was on a link from generalLink() with a clickAction, runs the action instead of following the link.
- *
- * @param {Event} event
- * @return {boolean} Whether an action ran
- */
-function runLinkClickAction(event) {
-	const target = event && event.target;
-	const link = target instanceof Element && target.closest('a[data-popups-action]');
-	if (!link || !Object.prototype.hasOwnProperty.call(linkClickActions, link.dataset.popupsAction)) {
-		return false;
-	}
-	event.preventDefault();
-	let args;
-	try {
-		args = JSON.parse(link.dataset.popupsArgs);
-	} catch (e) {
-		args = [];
-	}
-	linkClickActions[link.dataset.popupsAction](...(Array.isArray(args) ? args : []));
-	return true;
 }
 
 function specialLink(link) {
@@ -434,10 +403,8 @@ function specialLink(link) {
  * when you hover over the link
  * @param {boolean} link.newWin Should open in a new Window
  * @param {number} link.noPopup Should nest new popups from link (0 or 1)
- * @param {Object} [link.clickAction] What to do when the link is clicked, instead of following it, see linkClickActions
- * @param {string} link.clickAction.name
- * @param {Array} link.clickAction.args
- * @return {string|null} null if no url is given
+ * @param {Function} [link.clickAction] What to do when the link is clicked, instead of following it
+ * @return {HTMLAnchorElement|null} null if no url is given
  */
 function generalLink(link) {
 	if (typeof link.url === 'undefined') {
@@ -448,10 +415,11 @@ function generalLink(link) {
 
 	elem.href = link.url;
 	elem.title = link.title || '';
-	// runLinkClickAction() reads these when the link is clicked. This doesn't put any JavaScript into the HTML.
 	if (link.clickAction) {
-		elem.dataset.popupsAction = link.clickAction.name;
-		elem.dataset.popupsArgs = JSON.stringify(link.clickAction.args || []);
+		elem.addEventListener('click', (event) => {
+			event.preventDefault();
+			link.clickAction();
+		});
 	}
 
 	if ( link.noPopup ) {
@@ -472,18 +440,7 @@ function generalLink(link) {
 	}
 	elem.innerText = pg.unescapeQuotesHTML(link.text);
 
-	return elem.outerHTML;
-}
-
-function appendParamsToLink(linkstr, params) {
-	const template = document.createElement('template');
-	template.innerHTML = linkstr;
-	const link = template.content.querySelector('a[href]');
-	if (!link) {
-		return null;
-	}
-	link.setAttribute('href', link.getAttribute('href') + '&' + params);
-	return template.innerHTML;
+	return elem;
 }
 
 function changeLinkTargetLink(link) {
@@ -556,15 +513,23 @@ function changeLinkTargetLink(link) {
 	cmd += link.watch === undefined || link.watch === null ? '' : '&autowatch=' + encodeURIComponent(link.watch);
 	cmd += '&autosummary=' + encodeURIComponent(link.summary);
 	cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
-	return appendParamsToLink(editLink, cmd);
+	editLink.setAttribute('href', editLink.getAttribute('href') + '&' + cmd);
+	return editLink;
 }
 
+/**
+ * Says where a redirect goes, with links to fix the redirect or a link to the target.
+ *
+ * @param {Title} redirMatch
+ * @param {Title} article
+ * @return {jQuery}
+ */
 function redirLink(redirMatch, article) {
 	// NB redirMatch is in wikiText
-	let ret = '';
+	const $ret = $('<div>');
 
 	if (getValueOf('popupAppendRedirNavLinks') && getValueOf('popupNavLinks')) {
-		ret += '<hr />';
+		$ret.append('<hr>');
 
 		if (getValueOf('popupFixRedirs') && typeof autoEdit !== 'undefined' && autoEdit) {
 			log('redirLink: newTarget=' + redirMatch);
@@ -601,17 +566,17 @@ function redirLink(redirMatch, article) {
 				}),
 				'R'
 			);
-			ret += tprintf('Redirects to: (Fix %s or %s)', [fixTargetLink, fixTargetAndLabelLink]);
+			// Translations can change the order of the links, so put placeholders in the text.
+			$ret.append(htmlToFragment(
+				tprintf('Redirects to: (Fix %s or %s)', [nodePlaceholder(0), nodePlaceholder(1)]),
+				[fixTargetLink, fixTargetAndLabelLink]
+			));
 		} else {
-			ret += popupString('Redirects') + popupString(' to ');
+			$ret.append(popupString('Redirects') + popupString(' to '));
 		}
-
-		return ret;
 	} else {
-		return (
-			'<br> ' +
-			popupString('Redirects') +
-			popupString(' to ') +
+		$ret.append(
+			'<br> ' + popupString('Redirects') + popupString(' to '),
 			titledWikiLink({
 				article: new Title().fromWikiText(redirMatch),
 				action: 'view' /* FIXME: newWin */,
@@ -620,6 +585,8 @@ function redirLink(redirMatch, article) {
 			})
 		);
 	}
+
+	return $ret.contents();
 }
 
 function arinLink(link) {

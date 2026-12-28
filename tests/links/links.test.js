@@ -1,6 +1,6 @@
 'use strict';
 
-const { FakeXHR, loadPopups, parseHTML } = require( '../helper.js' );
+const { FakeXHR, loadPopups, parseHTML, wrapInDiv } = require( '../helper.js' );
 
 describe( 'links.js', () => {
 	let popups, pg, Title;
@@ -12,7 +12,7 @@ describe( 'links.js', () => {
 	} );
 
 	test( 'generalLink() creates a link', () => {
-		const link = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A &amp; B', title: 'Hint', newWin: true, className: 'example' } ) );
+		const link = popups.generalLink( { url: 'https://example.org/', text: 'A &amp; B', title: 'Hint', newWin: true, className: 'example' } );
 		expect( link.href ).toBe( 'https://example.org/' );
 		expect( link.textContent ).toBe( 'A & B' );
 		expect( link.title ).toBe( 'Hint' );
@@ -21,39 +21,34 @@ describe( 'links.js', () => {
 		expect( popups.generalLink( { text: 'no URL' } ) ).toBeNull();
 	} );
 
-	test( 'generalLink() leaves out the click action and title if there are none', () => {
-		const link = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: null } ) );
-		expect( link.hasAttribute( 'data-popups-action' ) ).toBe( false );
+	test( 'generalLink() leaves out the title if there is none', () => {
+		const link = popups.generalLink( { url: 'https://example.org/', text: 'A', title: null } );
 		expect( link.title ).toBe( '' );
-		const linkWithAction = parseHTML( popups.generalLink( { url: '', text: 'A', title: 'Hint', clickAction: { name: 'purgePopups', args: [ "it's" ] } } ) );
-		expect( linkWithAction.hasAttribute( 'onclick' ) ).toBe( false );
-		expect( linkWithAction.dataset.popupsAction ).toBe( 'purgePopups' );
-		expect( JSON.parse( linkWithAction.dataset.popupsArgs ) ).toEqual( [ "it's" ] );
 	} );
 
 	test( 'wikiLink() creates links for page actions', () => {
-		const edit = parseHTML( popups.wikiLink( { article: new Title( 'Foo & bar' ), action: 'edit', text: 'edit' } ) );
+		const edit = popups.wikiLink( { article: new Title( 'Foo & bar' ), action: 'edit', text: 'edit' } );
 		expect( edit.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Foo_%26_bar&action=edit' );
 		expect( edit.title ).toBe( 'Change the content of Foo & bar' );
-		const undo = parseHTML( popups.wikiLink( { article: new Title( 'Foo' ), action: 'edit&undo=', oldid: '123', diff: '456', text: 'undo' } ) );
+		const undo = popups.wikiLink( { article: new Title( 'Foo' ), action: 'edit&undo=', oldid: '123', diff: '456', text: 'undo' } );
 		expect( undo.href ).toContain( '&action=edit&undo=456&undoafter=123' );
 	} );
 
 	test( 'specialLink() creates links to special pages', () => {
-		const link = parseHTML( popups.specialLink( { article: new Title( 'Foo bar' ), specialpage: 'Whatlinkshere', text: 'links' } ) );
+		const link = popups.specialLink( { article: new Title( 'Foo bar' ), specialpage: 'Whatlinkshere', text: 'links' } );
 		expect( link.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Special:Whatlinkshere&target=Foo_bar' );
 		expect( popups.specialLink( { article: new Title( 'Foo' ) } ) ).toBeNull();
 	} );
 
 	test( 'changeLinkTargetLink() accepts titles that contain a percent sign', () => {
-		const link = parseHTML( popups.changeLinkTargetLink( { oldTarget: '50% foo', newTarget: '50% bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' } ) );
+		const link = popups.changeLinkTargetLink( { oldTarget: '50% foo', newTarget: '50% bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' } );
 		const command = new URL( link.href ).searchParams.get( 'autoedit' );
 		expect( popups.execCmds( 'See [[50% foo]].', popups.parseCmd( command ) ) ).toBe( 'See [[50% bar|50% foo]].' );
 	} );
 
 	test( 'changeLinkTargetLink() only adds the minor edit and watch parameters if they are set', () => {
 		const options = { oldTarget: 'Foo', newTarget: 'Bar', text: 'fix', hint: '', summary: '', clickButton: 'wpDiff', title: 'Page' };
-		const getParams = ( link ) => new URL( parseHTML( link ).href ).searchParams;
+		const getParams = ( link ) => new URL( link.href ).searchParams;
 		const withoutValues = getParams( popups.changeLinkTargetLink( options ) );
 		expect( withoutValues.has( 'autominor' ) ).toBe( false );
 		expect( withoutValues.has( 'autowatch' ) ).toBe( false );
@@ -73,7 +68,7 @@ describe( 'links.js', () => {
 		} );
 
 		test( 'shows two links that fix the redirect', () => {
-			const html = parseHTML( '<div>' + popups.redirLink( 'New page', new Title( 'Old page' ) ) + '</div>' );
+			const html = wrapInDiv( ...popups.redirLink( 'New page', new Title( 'Old page' ) ) );
 			expect( html.textContent ).toBe( 'Redirects to: (Fix target or target & label)' );
 			const [ fixTarget, fixTargetAndLabel ] = html.querySelectorAll( 'a' );
 			expect( fixTarget.title ).toBe( 'Fix this redirect, changing just the link target' );
@@ -82,9 +77,19 @@ describe( 'links.js', () => {
 
 		test( 'translations can change the order of the links', () => {
 			window.popupStrings = { 'Redirects to: (Fix %s or %s)': 'Weiterleitung: $2 oder $1 korrigieren' };
-			const html = parseHTML( '<div>' + popups.redirLink( 'New page', new Title( 'Old page' ) ) + '</div>' );
+			const html = wrapInDiv( ...popups.redirLink( 'New page', new Title( 'Old page' ) ) );
 			expect( html.textContent ).toBe( 'Weiterleitung: target & label oder target korrigieren' );
 		} );
+	} );
+
+	test( 'redirLink() links to the target, and translations can contain HTML entities', () => {
+		pg.option.popupAppendRedirNavLinks = false;
+		window.popupStrings = { ' to ': '&nbsp;&rarr; ' };
+		const element = wrapInDiv( ...popups.redirLink( new Title( 'New page' ), new Title( 'Old page' ) ) );
+		delete window.popupStrings;
+		pg.option.popupAppendRedirNavLinks = true;
+		expect( element.textContent ).toBe( ' Redirects\u00a0\u2192 New page' );
+		expect( element.querySelector( 'a' ).title ).toBe( 'Bypass redirect' );
 	} );
 
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {
@@ -102,89 +107,48 @@ describe( 'links.js', () => {
 	} );
 
 	describe( 'links that run a function in popups', () => {
-		let navpopup;
+		let element;
 
 		beforeEach( () => {
-			navpopup = new popups.Navpopup();
-			navpopup.createMainDiv();
+			element = parseHTML( '<div><div id="popupTopLinks7"></div></div>' );
+			document.body.appendChild( element );
 		} );
 
 		afterEach( () => {
-			navpopup.mainDiv.remove();
+			element.remove();
 		} );
 
-		/**
-		 * Puts the HTML in the popup and clicks its link.
-		 *
-		 * @param {string} html
-		 * @return {Event} The click event
-		 */
-		const click = ( html ) => {
-			navpopup.mainDiv.innerHTML = html;
-			const link = navpopup.mainDiv.querySelector( 'a' );
-			expect( link.getAttribute( 'href' ) ).toBe( '' );
-			expect( link.hasAttribute( 'onclick' ) ).toBe( false );
-			const event = new window.MouseEvent( 'click', { bubbles: true, cancelable: true } );
-			link.dispatchEvent( event );
-			return event;
-		};
-
 		test.each( [
-			[ 'lastContrib', 'getLastContrib' ],
-			[ 'sinceMe', 'getDiffSinceMyEdit' ]
-		] )( 'the %s link calls %s with the title', ( id, name ) => {
+			[ 'lastContrib', 'getLastContrib', [ "Foo's %27 \\ bar", true ] ],
+			[ 'sinceMe', 'getDiffSinceMyEdit', [ "Foo's %27 \\ bar", true ] ],
+			[ 'watch', 'modifyWatchlist', [ "Foo's %27 \\ bar", 'watch' ] ],
+			[ 'unwatch', 'modifyWatchlist', [ "Foo's %27 \\ bar", 'unwatch' ] ],
+			[ 'togglePreviews', 'togglePreviews', [] ],
+			[ 'disablePopups', 'disablePopups', [] ],
+			[ 'purgePopups', 'purgePopups', [] ]
+		] )( 'the %s link calls %s after it was put in the popup', ( id, name, args ) => {
+			popups.setPopupHTML( popups.renderNavlinkString( `<menu><<${ id }>></menu>`, new Title( args[ 0 ] || 'Foo' ), {} ), 'popupTopLinks', 7 );
+			const link = element.querySelector( `li > .popup_${ id } > a` );
+			expect( link.hasAttribute( 'onclick' ) ).toBe( false );
+			expect( link.protocol ).toBe( 'https:' );
+			// An empty href is the URL of the current page, which could have a popup.
+			expect( popups.isPopupLink( link ) ).toBe( false );
 			const original = pg.fn[ name ];
+			// Replace it after the link was made, like user scripts might do.
 			pg.fn[ name ] = jest.fn();
 			try {
-				const title = "Foo's %27 \\ bar";
-				const event = click( popups.magicHistoryLink( { id, article: new popups.Title( title ), text: 'x', newWin: true } ) );
-				expect( pg.fn[ name ] ).toHaveBeenCalledWith( title, true );
+				const event = new window.MouseEvent( 'click', { bubbles: true, cancelable: true } );
+				link.dispatchEvent( event );
+				expect( pg.fn[ name ].mock.calls ).toEqual( [ args ] );
 				expect( event.defaultPrevented ).toBe( true );
 			} finally {
 				pg.fn[ name ] = original;
 			}
 		} );
 
-		test( 'the popups menu links call their function', () => {
-			const original = pg.fn.togglePreviews;
-			pg.fn.togglePreviews = jest.fn();
-			try {
-				click( popups.popupMenuLink( { id: 'togglePreviews', text: 'toggle previews' } ) );
-				expect( pg.fn.togglePreviews ).toHaveBeenCalledWith();
-			} finally {
-				pg.fn.togglePreviews = original;
-			}
-		} );
-
-		// An empty href is the URL of the current page, which could have a popup.
-		test.each( [ 'lastContrib', 'sinceMe', 'togglePreviews', 'disablePopups', 'purgePopups' ] )( "the %s link doesn't get its own popup", ( id ) => {
-			navpopup.mainDiv.innerHTML = popups.navlinkStringToHTML( `<<${ id }>>`, new popups.Title( 'Foo' ), {} );
-			const link = navpopup.mainDiv.querySelector( 'a' );
-			expect( link.getAttribute( 'href' ) ).toBe( '' );
-			expect( popups.isPopupLink( link ) ).toBe( false );
-		} );
-
-		test( 'the watch link calls modifyWatchlist() and keeps its URL', () => {
-			const original = pg.fn.modifyWatchlist;
-			pg.fn.modifyWatchlist = jest.fn();
-			try {
-				const tag = { id: 'watch', action: 'watch', article: new popups.Title( "Foo's page" ), text: 'watch' };
-				navpopup.mainDiv.innerHTML = popups.magicWatchLink.call( tag, tag );
-				const link = navpopup.mainDiv.querySelector( 'a' );
-				expect( link.hasAttribute( 'onclick' ) ).toBe( false );
-				expect( link.href ).toContain( 'action=watch' );
-				link.click();
-				expect( pg.fn.modifyWatchlist ).toHaveBeenCalledWith( "Foo's page", 'watch' );
-			} finally {
-				pg.fn.modifyWatchlist = original;
-			}
-		} );
-
-		test( 'ignores actions that are not on the list', () => {
-			navpopup.mainDiv.innerHTML = '<a href="#" data-popups-action="setupPopups" data-popups-args="[]">x</a>';
-			const event = new window.MouseEvent( 'click', { bubbles: true, cancelable: true } );
-			navpopup.mainDiv.firstElementChild.dispatchEvent( event );
-			expect( event.defaultPrevented ).toBe( false );
+		test( 'the watch link keeps its URL, for example for opening it in a new tab', () => {
+			const link = popups.renderNavlinkString( '<<watch>>', new Title( 'Foo' ), {} ).querySelector( 'a' );
+			expect( link.href ).toContain( 'title=Foo&action=watch' );
 		} );
 	} );
 
@@ -220,7 +184,7 @@ describe( 'links.js', () => {
 
 		// The project is the database name, because XTools doesn't recognize a mobile domain such as en.m.wikipedia.org.
 		test( 'editCounterLink() links to the XTools edit counter', () => {
-			const link = parseHTML( popups.editCounterLink( { article: new Title( 'User:Example user' ), text: 'count' } ) );
+			const link = popups.editCounterLink( { article: new Title( 'User:Example user' ), text: 'count' } );
 			expect( link.href ).toBe( 'https://xtools.wmcloud.org/ec?user=Example%20user&project=enwiki&uselang=en' );
 		} );
 
@@ -229,12 +193,12 @@ describe( 'links.js', () => {
 			delete pg.option.popupEditCounterUrl;
 			window.popupEditCounterTool = 'custom';
 			window.popupEditCounterUrl = 'https://example.org/?user=$1&wiki=$2';
-			const link = parseHTML( popups.editCounterLink( { article: new Title( 'User:Example user' ), text: 'count' } ) );
+			const link = popups.editCounterLink( { article: new Title( 'User:Example user' ), text: 'count' } );
 			expect( link.href ).toBe( 'https://example.org/?user=Example%20user&wiki=enwiki_p' );
 		} );
 
 		test( 'editorListLink() links to the XTools page history overview', () => {
-			const link = parseHTML( popups.editorListLink( { article: new Title( 'Talk:Foo bar' ), text: 'editors' } ) );
+			const link = popups.editorListLink( { article: new Title( 'Talk:Foo bar' ), text: 'editors' } );
 			expect( link.href ).toBe( 'https://xtools.wmcloud.org/articleinfo/enwiki/Foo_bar?uselang=en' );
 		} );
 	} );

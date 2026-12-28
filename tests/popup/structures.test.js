@@ -1,6 +1,6 @@
 'use strict';
 
-const { loadPopups, parseHTML } = require( '../helper.js' );
+const { loadPopups, parseHTML, wrapInDiv } = require( '../helper.js' );
 
 describe( 'structures.js', () => {
 	let popups, pg;
@@ -12,7 +12,7 @@ describe( 'structures.js', () => {
 
 	function topLinks( structure, title ) {
 		const x = { article: new popups.Title( title ), hint: '', params: {}, navpop: { idNumber: 1 } };
-		return parseHTML( '<div>' + pg.structures[ structure ].popupTopLinks( x ) + '</div>' );
+		return wrapInDiv( pg.structures[ structure ].popupTopLinks( x ) );
 	}
 
 	test( 'copyStructure() makes an independent copy', () => {
@@ -92,15 +92,24 @@ describe( 'structures.js', () => {
 		const x = { article: new popups.Title( 'Template:Foo' ), params: { oldid: '123' }, navpop: { idNumber: 1 } };
 		// The revert link needs this.
 		pg.current.link = parseHTML( '<a href="/w/index.php?title=Template:Foo&oldid=123">link</a>' );
-		const link = parseHTML( '<div>' + pg.structures.shortmenus.popupTopLinks( x ) + '</div>' ).querySelector( '.popup_templateDoc a' );
+		const link = wrapInDiv( pg.structures.shortmenus.popupTopLinks( x ) ).querySelector( '.popup_templateDoc a' );
 		mw.config.set( 'wgDBname', originalWiki );
 		expect( link.hasAttribute( 'nopopup' ) ).toBe( false );
 		expect( link.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Template:Foo/doc' );
 	} );
 
+	test( 'fancy2 has a line break before the links instead of after them', () => {
+		const fancy = topLinks( 'fancy', 'Example' );
+		const fancy2 = topLinks( 'fancy2', 'Example' );
+		expect( fancy.lastChild.nodeName ).toBe( 'BR' );
+		expect( fancy2.firstChild.nodeName ).toBe( 'BR' );
+		expect( fancy2.lastChild.nodeName ).not.toBe( 'BR' );
+		expect( fancy2.textContent ).toBe( fancy.textContent );
+	} );
+
 	test( 'the fancy structures show the title in a larger font', () => {
 		for ( const structure of [ 'fancy', 'fancy2' ] ) {
-			const title = parseHTML( pg.structures[ structure ].popupTitle( { article: new popups.Title( 'Example' ), params: {} } ) );
+			const title = pg.structures[ structure ].popupTitle( { article: new popups.Title( 'Example' ), params: {} } ).firstElementChild;
 			expect( title.tagName ).toBe( 'SPAN' );
 			expect( title.style.fontSize ).toBe( 'medium' );
 			expect( title.querySelector( '.popup_mainlink a' ).textContent ).toBe( 'Example' );
