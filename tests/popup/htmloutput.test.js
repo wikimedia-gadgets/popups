@@ -61,24 +61,23 @@ describe( 'htmloutput.js', () => {
 		expect( element.innerHTML ).toBe( '<b>new</b><hr>' );
 	} );
 
-	test( 'setPopupHTML() keeps trying until the element exists', () => {
+	test.each( [
+		[ 'shortmenus', 1 ],
+		[ 'lite', 0 ]
+	] )( 'setPopupHTML() only logs a missing element if it is part of the structure (%s)', ( structure, errorCount ) => {
+		const originalStructure = popups.getValueOf( 'popupStructure' );
+		const originalErrlog = window.errlog;
+		popups.pg.option.popupStructure = structure;
+		window.errlog = jest.fn();
 		jest.useFakeTimers();
-		expect( popups.setPopupHTML( 'text', 'popupPreview', 9 ) ).toBeNull();
-		const element = parseHTML( '<div id="popupPreview9"></div>' );
-		document.body.appendChild( element );
-		jest.advanceTimersByTime( 600 );
-		expect( element.innerHTML ).toBe( 'text' );
+		const result = popups.setPopupHTML( 'text', 'popupData', 9 );
+		const timerCount = jest.getTimerCount();
+		const errors = window.errlog.mock.calls;
 		jest.useRealTimers();
-	} );
-
-	test( 'setPopupHTML() still adds to the content if the element did not exist at first', () => {
-		jest.useFakeTimers();
-		popups.setPopupHTML( 'new', 'popupPreview', 11, null, true );
-		const element = parseHTML( '<div id="popupPreview11">old </div>' );
-		document.body.appendChild( element );
-		jest.advanceTimersByTime( 600 );
-		jest.useRealTimers();
-		element.remove();
-		expect( element.innerHTML ).toBe( 'old new' );
+		window.errlog = originalErrlog;
+		popups.pg.option.popupStructure = originalStructure;
+		expect( result ).toBeNull();
+		expect( timerCount ).toBe( 0 );
+		expect( errors ).toHaveLength( errorCount );
 	} );
 } );
