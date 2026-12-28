@@ -48,6 +48,47 @@ describe( 'actions.js', () => {
 		expect( FakeXHR.requests[ 0 ].url ).toContain( 'titles=Example_page' );
 	} );
 
+	test( 'does not show popups for links to titles that MediaWiki does not allow', () => {
+		const link = parseHTML( '<a href="/wiki/X%3Cimg_src%3Dx_onerror%3Dalert(1)%3E">Example</a>' );
+		popups.showPopupForLink( link );
+		expect( link.navpopup ).toBeUndefined();
+	} );
+
+	/**
+	 * Calls insertPreview() for a page with the given wikitext.
+	 *
+	 * @param {string} wikitext
+	 * @return {HTMLElement} The element that shows the preview
+	 */
+	const insertPreviewOfRedirect = ( wikitext ) => {
+		FakeXHR.requests = [];
+		const elements = [ 'popupPreview', 'popupPrePreviewSep', 'popupPreviewMore', 'popupData', 'popupWarnRedir' ].map( ( id ) => {
+			const element = parseHTML( `<div id="${ id }31"></div>` );
+			document.body.appendChild( element );
+			return element;
+		} );
+		const article = new popups.Title( 'Example' );
+		const navpop = { idNumber: 31, redir: 0, visible: true, pending: 0, article, originalArticle: article, addHook() {} };
+		popups.insertPreview( { owner: navpop, data: wikitext } );
+		for ( const element of elements ) {
+			element.remove();
+		}
+		return elements[ 0 ];
+	};
+
+	test( 'follows redirects', () => {
+		insertPreviewOfRedirect( '#REDIRECT [[Target page]]' );
+		expect( FakeXHR.requests ).toHaveLength( 1 );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( 'titles=Target_page' );
+	} );
+
+	test( 'shows the page itself if the redirect target is not a valid title', () => {
+		const preview = insertPreviewOfRedirect( '#REDIRECT [[X%3Cimg src=x%3E]]' );
+		expect( FakeXHR.requests ).toHaveLength( 0 );
+		expect( preview.textContent ).toContain( 'REDIRECT' );
+		expect( preview.querySelector( 'img' ) ).toBeNull();
+	} );
+
 	test( 'anchorize() skips to the linked section', () => {
 		const wikitext = 'Intro\n== First ==\nOne\n== Second [[link|one]] ==\nTwo';
 		expect( popups.anchorize( wikitext, 'First' ) ).toBe( '== First ==\nOne\n== Second [[link|one]] ==\nTwo' );

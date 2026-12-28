@@ -39,6 +39,30 @@ describe( 'titles.js', () => {
 	} );
 
 	test.each( [
+		'/wiki/X%3Cimg_src%3Dx%3E',
+		'/wiki/X%22%3E',
+		'/wiki/A%5BB%5D',
+		'/wiki/A%7CB',
+		'/wiki/A%7BB%7D',
+		'/wiki/A%0AB',
+		'/w/index.php?title=X%3Cb%3E&action=edit',
+		'/wiki/Special:Contributions/X%3Cb%3E'
+	] )( 'rejects titles with characters that MediaWiki does not allow: %s', ( path ) => {
+		expect( Title.fromURL( 'https://en.wikipedia.org' + path ).value ).toBeNull();
+	} );
+
+	test( 'allows characters that MediaWiki allows in titles', () => {
+		expect( Title.fromURL( "https://en.wikipedia.org/wiki/Ender's_Game_(1+1=2)_%26_~;!" ).toString() ).toBe( "Ender's Game (1+1=2) & ~;!" );
+		// The section can contain anything.
+		expect( Title.fromURL( 'https://en.wikipedia.org/wiki/Foo#A.3CB.3E' ).toString() ).toBe( 'Foo#A<B>' );
+	} );
+
+	test( 'rejects redirect targets in wikitext with characters that MediaWiki does not allow', () => {
+		expect( new Title().fromWikiText( 'X%3Cimg src=x%3E' ).value ).toBeNull();
+		expect( new Title().fromWikiText( 'Foo_bar' ).toString() ).toBe( 'Foo bar' );
+	} );
+
+	test.each( [
 		[ 'Foo bar#Some_section', 'Foo bar#Some section', 'Foo_bar#Some_section' ],
 		[ 'Foo#Why%3F', 'Foo#Why?', 'Foo#Why%3F' ],
 		[ 'Why%3F', 'Why?', 'Why%3F' ],

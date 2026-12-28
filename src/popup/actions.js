@@ -454,9 +454,7 @@ function loadPreview(article, oldid, navpop) {
 	loadAPIPreview('revision', article, navpop);
 }
 
-function loadPreviewFromRedir(redirMatch, navpop) {
-	// redirMatch is a regex match
-	const target = new Title().fromWikiText(redirMatch[2]);
+function loadPreviewFromRedir(target, navpop) {
 	// overwrite (or add) anchor from original target
 	// mediawiki does overwrite; eg [[User:Lupin/foo3#Done]]
 	if (navpop.article.anchor) {
@@ -478,8 +476,12 @@ function insertPreview(download) {
 
 	const redirMatch = pg.re.redirect.exec(download.data);
 	if (download.owner.redir === 0 && redirMatch) {
-		loadPreviewFromRedir(redirMatch, download.owner);
-		return;
+		const target = new Title().fromWikiText(redirMatch[2]);
+		// If the target isn't a valid title, MediaWiki doesn't treat the page as a redirect either, so show the page itself.
+		if (target.value !== null) {
+			loadPreviewFromRedir(target, download.owner);
+			return;
+		}
 	}
 
 	if (download.owner.visible || !getValueOf('popupLazyPreviews')) {
@@ -518,8 +520,9 @@ function insertPreviewNow(download) {
 	} else {
 		imagePage = getValidImageFromWikiText(wikiText);
 	}
-	if (imagePage) {
-		loadImage(Title.fromWikiText(imagePage), navpop);
+	const image = imagePage && Title.fromWikiText(imagePage);
+	if (image && image.value !== null) {
+		loadImage(image, navpop);
 	}
 
 	if (getValueOf('popupPreviews')) {
