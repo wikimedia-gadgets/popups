@@ -161,6 +161,7 @@ function autoEdit() {
  * @return {jQuery.Promise} Resolves when the text has been changed
  */
 function autoEditText(cmdString) {
+	// Loaded here on purpose, only when there is an autoedit. As a gadget dependency it would load on every page view.
 	return mw.loader.using('jquery.textSelection').then(() => {
 		const $editbox = $(document.editform.wpTextbox1);
 		const cmdList = parseCmd(cmdString);
