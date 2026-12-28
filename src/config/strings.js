@@ -56,7 +56,6 @@ pg.string = {
 	disablePopupsHint: 'Disable popups on this page. Reload page to re-enable.',
 	historyfeedHint: 'RSS feed of recent changes to this page',
 	purgePopupsHint: 'Reset popups, clearing all cached popup data.',
-	PopupsHint: 'Reset popups, clearing all cached popup data.',
 	spacebar: 'space',
 	view: 'view',
 	'view article': 'view article',
@@ -192,6 +191,8 @@ pg.string = {
 	watchThingy: 'watch', // called watchThingy because {}.watch is a function
 	watchHint: 'Add %s to my watchlist',
 	unwatchHint: 'Remove %s from my watchlist',
+	'Popups: an odd thing happened. Please retry.': 'Popups: an odd thing happened. Please retry.',
+	'Popups: something fishy happened. Please try again.': 'Popups: something fishy happened. Please try again.',
 	'Only found one editor: %s made %s edits': 'Only found one editor: %s made %s edits',
 	'%s seems to be the last editor to the page %s':
 		'%s seems to be the last editor to the page %s',
@@ -208,17 +209,18 @@ pg.string = {
 	'A revision does not exist or was deleted': 'A revision does not exist or was deleted',
 	'Old revision': 'Old revision',
 	'New revision': 'New revision',
-	'Something went wrong :-(': 'Something went wrong :-(',
-	'Empty revision, maybe non-existent': 'Empty revision, maybe non-existent',
-	'Unknown date': 'Unknown date',
 	/////////////////////////////////////
 	// other special previews
 	/////////////////////////////////////
+	'Revision preview failed': 'Revision preview failed :(',
+	'API imagepage preview failed': 'API imagepage preview failed :(',
+	'Image links preview generation failed': 'Image links preview generation failed :(',
+	'Category preview failed': 'Category preview failed :(',
+	'Userinfo preview failed': 'Userinfo preview failed :(',
 	'Empty category': 'Empty category',
 	'Category members (%s shown)': 'Category members (%s shown)',
 	'No image links found': 'No image links found',
 	'File links': 'File links',
-	'No image found': 'No image found',
 	'Image from Commons': 'Image from Commons',
 	'Description page': 'Description page',
 	'Alt text:': 'Alt text:',
@@ -260,12 +262,10 @@ pg.string = {
 	'page log': 'page log',
 	pageLogHint: 'Show the page log for %s',
 	deleteLogHint: 'Show the deletion log for %s',
-	'Invalid %s %s': 'The option %s is invalid: %s',
 	'No backlinks found': 'No backlinks found',
 	' and more': ' and more',
 	undo: 'undo',
 	undoHint: 'undo this edit',
-	'Download preview data': 'Download preview data',
 	'Invalid or IP user': 'Invalid or IP user',
 	'Not a registered username': 'Not a registered username',
 	'IP user': 'IP user',
@@ -295,7 +295,6 @@ pg.string = {
 	// Popups setup
 	/////////////////////////////////////
 	'Open full-size image': 'Open full-size image',
-	zxy: 'zxy',
 	// Wikis can override this in their translations, so it can't be renamed.
 	// eslint-disable-next-line camelcase
 	autoedit_version: 'np20140416',
