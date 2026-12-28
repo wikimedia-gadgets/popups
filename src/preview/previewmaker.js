@@ -189,18 +189,9 @@ Previewmaker.prototype.killTables = function () {
  * @private
  */
 Previewmaker.prototype.killImages = function () {
-	const forbiddenNamespaceAliases = [];
-	Object.entries(mw.config.get('wgNamespaceIds')).forEach(([_localizedNamespaceLc, _namespaceId]) => {
-		if (_namespaceId !== pg.nsImageId && _namespaceId !== pg.nsCategoryId) {
-			return;
-		}
-		// The keys of wgNamespaceIds have underscores instead of spaces.
-		forbiddenNamespaceAliases.push(_localizedNamespaceLc.split('_').join('[ _]')); // TODO: escape regexp fragments!
-	});
-
 	// images and categories are a nono
 	this.kill(
-		RegExp('[[][[]\\s*(' + forbiddenNamespaceAliases.join('|') + ')\\s*:', 'i'),
+		RegExp('[[][[]\\s*(' + nsRe(pg.nsImageId) + '|' + nsRe(pg.nsCategoryId) + ')\\s*:', 'i'),
 		/\]\]\s*/,
 		'[',
 		']'
