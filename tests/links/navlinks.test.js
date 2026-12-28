@@ -39,12 +39,40 @@ describe( 'navlinks.js', () => {
 
 	test( 'creates the right link for each tag', () => {
 		const getHref = ( id, title ) => parseHTML( popups.navlinkStringToHTML( `<<${ id }>>`, new Title( title ), {} ) ).querySelector( 'a' ).getAttribute( 'href' );
-		const base = 'https://en.wikipedia.org/w/index.php?title=';
-		expect( getHref( 'talk', 'Foo' ) ).toBe( base + 'Talk:Foo' );
-		expect( getHref( 'article', 'Talk:Foo' ) ).toBe( base + 'Foo' );
+		const base = '/w/index.php?title=';
+		expect( getHref( 'talk', 'Foo' ) ).toBe( '/wiki/Talk:Foo' );
+		expect( getHref( 'article', 'Talk:Foo' ) ).toBe( '/wiki/Foo' );
 		expect( getHref( 'history', 'Foo' ) ).toBe( base + 'Foo&action=history' );
 		expect( getHref( 'contribs', 'User talk:Example' ) ).toBe( base + 'Special:Contributions&target=Example' );
 		expect( getHref( 'lastEdit', 'Foo' ) ).toBe( base + 'Foo&diff=cur&oldid=prev' );
+		expect( getHref( 'new', 'Talk:Foo' ) ).toBe( base + 'Talk:Foo&action=edit&section=new' );
+		expect( getHref( 'blocklog', 'User:Example' ) ).toBe( base + 'Special:Log&type=block&page=User%3AExample' );
+		expect( getHref( 'unblock', 'User:Example' ) ).toBe( base + 'Special:Ipblocklist&action=unblock&ip=Example' );
+		expect( getHref( 'search', 'Foo bar' ) ).toBe( base + 'Special:Search&fulltext=Search&search=Foo%20bar' );
+		expect( getHref( 'userSpace', 'User:Example' ) ).toContain( 'prefix=' );
+	} );
+
+	test( 'the main link of an old revision has both the revision and the section', () => {
+		const link = parseHTML( popups.navlinkStringToHTML( '<<mainlink>>', new Title( 'Foo#Bar' ), { oldid: '123' } ) ).querySelector( 'a' );
+		expect( link.getAttribute( 'href' ) ).toBe( '/w/index.php?title=Foo&oldid=123#Bar' );
+	} );
+
+	test( 'the delete link encodes the name of the file', () => {
+		const link = parseHTML( popups.navlinkStringToHTML( '<<delete>>', new Title( 'File:A & B.png' ), {} ) ).querySelector( 'a' );
+		expect( new URL( link.href ).searchParams.get( 'image' ) ).toBe( 'A & B.png' );
+	} );
+
+	test.each( [
+		[ 'contribs', 'User:Example user', 'User:Example user' ],
+		[ 'contribs', 'User:2001:DB8:0:0:0:0:0:1', 'User:2001:DB8:0:0:0:0:0:1' ],
+		[ 'contribs', 'User:A+B & Ü', 'User:A+B & Ü' ],
+		[ 'whatLinksHere', 'Talk:Foo/bar & 50%', 'Talk:Foo/bar & 50%' ],
+		[ 'talk', 'A+B & C?', 'Talk:A+B & C?' ],
+		[ 'history', 'A+B & C?', 'A+B & C?' ]
+	] )( 'popups can read the title from its own %s link for %s', ( id, title, expected ) => {
+		const link = parseHTML( popups.navlinkStringToHTML( `<<${ id }>>`, new Title( title ), {} ) ).querySelector( 'a' );
+		expect( popups.isPopupLink( link ) ).toBe( true );
+		expect( Title.fromAnchor( link ).toString() ).toBe( expected );
 	} );
 
 	test.each( [
@@ -63,7 +91,7 @@ describe( 'navlinks.js', () => {
 			const link = parseHTML( popups.navlinkStringToHTML( '<<thank|send thanks>>', new Title( 'Foo' ), params ) ).querySelector( 'a' );
 			return link && link.getAttribute( 'href' );
 		};
-		const base = 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/';
+		const base = '/wiki/Special:Thanks/';
 		expect( getThankLink( 'diff=456&oldid=123' ) ).toBe( base + '456' );
 		expect( getThankLink( 'diff=prev&oldid=123' ) ).toBe( base + '123' );
 		expect( getThankLink( 'diff=456' ) ).toBe( base + '456' );

@@ -46,7 +46,7 @@ describe( 'structures.js', () => {
 
 	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Use_with_Template:_pages
 	describe.each( [ 'menus', 'shortmenus' ] )( 'links between a template and its subpages in %s', ( structure ) => {
-		const getLinks = ( title ) => [ ...topLinks( structure, title ).querySelectorAll( '[class^=popup_template] a' ) ].map( ( link ) => [ link.textContent, link.href.split( '?title=' )[ 1 ] ] );
+		const getLinks = ( title ) => [ ...topLinks( structure, title ).querySelectorAll( '[class^=popup_template] a' ) ].map( ( link ) => [ link.textContent, link.href.split( '/wiki/' )[ 1 ] ] );
 		const sandbox = [ 'sandbox', 'Template:Cite_Q/sandbox' ];
 		const testcases = [ 'testcases', 'Template:Cite_Q/testcases' ];
 		const doc = [ 'documentation', 'Template:Cite_Q/doc' ];
@@ -95,7 +95,7 @@ describe( 'structures.js', () => {
 		const link = parseHTML( '<div>' + pg.structures.shortmenus.popupTopLinks( x ) + '</div>' ).querySelector( '.popup_templateDoc a' );
 		mw.config.set( 'wgDBname', originalWiki );
 		expect( link.hasAttribute( 'nopopup' ) ).toBe( false );
-		expect( link.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Template:Foo/doc' );
+		expect( link.href ).toBe( 'https://en.wikipedia.org/wiki/Template:Foo/doc' );
 	} );
 
 	test( 'the fancy structures show the title in a larger font', () => {

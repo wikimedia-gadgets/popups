@@ -88,7 +88,7 @@ describe( 'diffpreview.js', () => {
 			// Only the compare request, and not the one for the review link
 			expect( pg.api.client.get ).toHaveBeenCalledTimes( 1 );
 			const thankLinks = [ ...navpopup.mainDiv.querySelectorAll( '.popup_thank a' ) ].map( ( a ) => a.href );
-			expect( thankLinks ).toEqual( hasThankLink ? [ 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/456' ] : [] );
+			expect( thankLinks ).toEqual( hasThankLink ? [ 'https://en.wikipedia.org/wiki/Special:Thanks/456' ] : [] );
 		} );
 
 		test( 'shows a patrol link for the first revision', async () => {
@@ -147,7 +147,7 @@ describe( 'diffpreview.js', () => {
 		await new Promise( ( resolve ) => {
 			setTimeout( resolve, 20 );
 		} );
-		expect( getThankLinks() ).toEqual( [ 'https://en.wikipedia.org/w/index.php?title=Special:Thanks/456' ] );
+		expect( getThankLinks() ).toEqual( [ 'https://en.wikipedia.org/wiki/Special:Thanks/456' ] );
 	} );
 
 	test( 'only shows a patrol link to users who can patrol', async () => {

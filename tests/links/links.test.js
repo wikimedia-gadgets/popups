@@ -35,8 +35,35 @@ describe( 'links.js', () => {
 		const edit = parseHTML( popups.wikiLink( { article: new Title( 'Foo & bar' ), action: 'edit', text: 'edit' } ) );
 		expect( edit.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Foo_%26_bar&action=edit' );
 		expect( edit.title ).toBe( 'Change the content of Foo & bar' );
-		const undo = parseHTML( popups.wikiLink( { article: new Title( 'Foo' ), action: 'edit&undo=', oldid: '123', diff: '456', text: 'undo' } ) );
+		const undo = parseHTML( popups.wikiLink( { article: new Title( 'Foo' ), action: 'undo', oldid: '123', diff: '456', text: 'undo' } ) );
 		expect( undo.href ).toContain( '&action=edit&undo=456&undoafter=123' );
+		const newSection = parseHTML( popups.wikiLink( { article: new Title( 'Talk:Foo' ), action: 'newSection', oldid: '123', text: 'new' } ) );
+		expect( newSection.href ).toBe( 'https://en.wikipedia.org/w/index.php?title=Talk:Foo&action=edit&section=new' );
+		expect( newSection.title ).toBe( 'Start a new section on Talk:Foo' );
+	} );
+
+	test( 'wikiLink() encodes the edit summary of a revert', () => {
+		pg.option.popupQueriedRevertSummary = 'Revert to $1 & more #1 + 100%';
+		pg.current.link = parseHTML( '<a href="/w/index.php?title=Foo&oldid=123">Foo</a>' );
+		const params = new URL( parseHTML( popups.wikiLink( { article: new Title( 'Foo' ), action: 'revert', oldid: '123', text: 'rv' } ) ).href ).searchParams;
+		expect( params.get( 'action' ) ).toBe( 'edit' );
+		expect( params.get( 'autoclick' ) ).toBe( 'wpSave' );
+		expect( params.get( 'autosummary' ) ).toBe( 'Revert to $1 & more #1 + 100%' );
+		expect( params.get( 'autorv' ) ).toBe( '123' );
+		expect( params.get( 'oldid' ) ).toBe( '123' );
+		pg.current.link = null;
+		delete pg.option.popupQueriedRevertSummary;
+	} );
+
+	test( 'getPageUrl() encodes the title and parameters, and puts the section at the end', () => {
+		expect( popups.getPageUrl( new Title( 'Foo & bar?' ) ) ).toBe( '/wiki/Foo_%26_bar%3F' );
+		expect( popups.getPageUrl( new Title( 'Foo#A b' ), { oldid: 123, action: null, diff: undefined } ) ).toBe( '/w/index.php?title=Foo&oldid=123#A_b' );
+	} );
+
+	test( 'getExternalUrl() encodes the parameters', () => {
+		const url = new URL( popups.getExternalUrl( 'https://example.org/search', { q: '"A & B" #1', lang: null } ) );
+		expect( url.searchParams.get( 'q' ) ).toBe( '"A & B" #1' );
+		expect( url.searchParams.has( 'lang' ) ).toBe( false );
 	} );
 
 	test( 'specialLink() creates links to special pages', () => {
@@ -221,7 +248,7 @@ describe( 'links.js', () => {
 		// The project is the database name, because XTools doesn't recognize a mobile domain such as en.m.wikipedia.org.
 		test( 'editCounterLink() links to the XTools edit counter', () => {
 			const link = parseHTML( popups.editCounterLink( { article: new Title( 'User:Example user' ), text: 'count' } ) );
-			expect( link.href ).toBe( 'https://xtools.wmcloud.org/ec?user=Example%20user&project=enwiki&uselang=en' );
+			expect( link.href ).toBe( 'https://xtools.wmcloud.org/ec?user=Example+user&project=enwiki&uselang=en' );
 		} );
 
 		test( 'editCounterLink() uses popupEditCounterUrl if popupEditCounterTool is custom', () => {
