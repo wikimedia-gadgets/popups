@@ -19,7 +19,7 @@ function loadAPIPreview(queryType, article, navpop) {
 			const username = new Title(article).userName();
 			usernameart = encodeURIComponent(username);
 			if (pg.re.ipUser.test(username)) {
-				url += 'list=blocks&bkprop=range|restrictions&bkip=' + usernameart;
+				url += 'list=blocks&bkprop=range|restrictions|reason&bkip=' + usernameart;
 			} else {
 				url +=
 					'list=users|usercontribs&usprop=blockinfo|groups|editcount|registration|gender&ususers=' +
@@ -712,7 +712,10 @@ function APIuserInfoPreviewHTML(article, download) {
 			if (user.blockcomponents) {
 				blockStatus += popupString(' (multiple blocks)');
 			}
-			ret.push('<b>' + blockStatus + '</b>');
+			const blockReasons = user.blockcomponents ?
+				user.blockcomponents.map((block) => block.blockreason) :
+				[user.blockreason];
+			ret.push('<b>' + blockStatus + '</b>' + blockReasonHTML(blockReasons));
 		}
 		if (globaluserinfo && ('locked' in globaluserinfo || 'hidden' in globaluserinfo)) {
 			let lockedSulAccountIsAttachedToThis = true;
@@ -794,7 +797,7 @@ function APIuserInfoPreviewHTML(article, download) {
 			rbstr = !Array.isArray(queryobj.blocks[l].restrictions) ?
 				'Has ' + rbstr.toLowerCase() + 's' :
 				rbstr + 'ED';
-			ret.push('<b>' + popupString(rbstr) + '</b>');
+			ret.push('<b>' + popupString(rbstr) + '</b>' + blockReasonHTML([queryobj.blocks[l].reason]));
 		}
 	}
 
@@ -810,6 +813,27 @@ function APIuserInfoPreviewHTML(article, download) {
 
 	ret = '<hr />' + ret.join(', ');
 	return ret;
+}
+
+/**
+ * Makes the text that goes after "BLOCKED" in a user's popup, such as " (Vandalism)". The reasons are wikitext, so links in them become HTML links.
+ *
+ * @param {Array<string|undefined>} reasons The reason of each block
+ * @return {string} HTML, or an empty string if there are no reasons or the popupShowBlockReason option is off
+ */
+function blockReasonHTML(reasons) {
+	if (!getValueOf('popupShowBlockReason')) {
+		return '';
+	}
+	reasons = reasons.filter(Boolean);
+	if (!reasons.length) {
+		return '';
+	}
+	return (
+		' (' +
+		reasons.map((reason) => new Previewmaker(reason).esWiki2HtmlPart(reason)).join('; ') +
+		')'
+	);
 }
 
 function APIcontribsPreviewHTML(article, download, navpop) {
