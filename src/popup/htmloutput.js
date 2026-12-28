@@ -72,7 +72,8 @@ function fillEmptySpans(args) {
 	};
 
 	const structure = pg.structures[getValueOf('popupStructure')];
-	const spans = flatten(pg.misc.layout);
+	const nestedLayout = pg.misc.layout;
+	const spans = nestedLayout.flat(Infinity);
 	const numspans = spans.length;
 	const redirs = pg.misc.redirSpans;
 
@@ -116,24 +117,6 @@ function fillEmptySpans(args) {
 				break;
 		}
 	}
-}
-
-/**
- * flatten an array
- */
-function flatten(list, start) {
-	const ret = [];
-	if (typeof start === 'undefined') {
-		start = 0;
-	}
-	for (let i = start; i < list.length; ++i) {
-		if (typeof list[i] === typeof []) {
-			return ret.concat(flatten(list[i])).concat(flatten(list, i + 1));
-		} else {
-			ret.push(list[i]);
-		}
-	}
-	return ret;
 }
 
 /**

@@ -21,10 +21,6 @@ describe( 'htmloutput.js', () => {
 		expect( first.onclick ).not.toBeNull();
 	} );
 
-	test( 'flatten() flattens nested arrays', () => {
-		expect( popups.flatten( [ 'a', [ 'b', [ 'c' ] ], 'd' ] ) ).toEqual( [ 'a', 'b', 'c', 'd' ] );
-	} );
-
 	test( 'popupHTML() uses the default popup structure if the chosen one does not exist', () => {
 		const originalStructure = popups.getValueOf( 'popupStructure' );
 		popups.pg.option.popupStructure = 'missing';
@@ -47,7 +43,7 @@ describe( 'htmloutput.js', () => {
 		const layout = popups.pg.structures[ structure ].popupLayout();
 		const element = parseHTML( '<div>' + popups.makeEmptySpans( layout, { idNumber: 13 } ) + '</div>' );
 		const ids = [ ...element.querySelectorAll( '[id]' ) ].map( ( child ) => child.id );
-		expect( ids ).toEqual( popups.flatten( layout ).map( ( item ) => ( item.name || item ) + '13' ) );
+		expect( ids ).toEqual( layout.flat( Infinity ).map( ( item ) => ( item.name || item ) + '13' ) );
 	} );
 
 	test( 'setPopupHTML() replaces or adds to the content of an element', () => {

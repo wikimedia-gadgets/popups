@@ -137,13 +137,8 @@ Previewmaker.prototype.makeRegexp = function (pattern, prefix, suffix) {
 	if (isString(pattern)) {
 		regexString = prefix + literalizeRegex(pattern) + suffix;
 	} else if (isRegExp(pattern)) {
-		let source = pattern.toString().slice(1);
-		const parts = source.split('/');
-		flags = parts[parts.length - 1];
-		parts[parts.length - 1] = '';
-		source = parts.join('/');
-		source = source.slice(0, source.length - 1);
-		regexString = prefix + source + suffix;
+		flags = pattern.flags;
+		regexString = prefix + pattern.source + suffix;
 	} else {
 		log('makeRegexp failed');
 	}
