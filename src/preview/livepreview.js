@@ -211,7 +211,9 @@ Insta.convert = function (wiki) {
 
 			shiftLine();
 
-			const ipos = getMismatchIndex(prev, listMatch[1]);
+			// ; and : both create a <dl>, so treat them as the same kind of list.
+			const prefix = listMatch[1].replace(/;/g, ':');
+			const ipos = getMismatchIndex(prev, prefix);
 
 			// close uncontinued lists
 			for (let prevPos = prev.length - 1; prevPos >= ipos; prevPos--) {
@@ -221,23 +223,20 @@ Insta.convert = function (wiki) {
 					emit('</ul>');
 				} else if (prevChar === '#') {
 					emit('</ol>');
-				} else if (['', '*', '#'].indexOf(listMatch[1].charAt(prevPos))) {
-					// close a dl only if the new item is not a dl item (:, ; or empty)
-					// TODO: possible bug: indexOf() returns an index, or -1 if nothing is found, so this is false for '' and true for everything else. The <dl> tags end up unbalanced. The same goes for the indexOf() below.
+				} else {
 					emit('</dl>');
 				}
 			}
 
 			// open new lists
-			for (let matchPos = ipos; matchPos < listMatch[1].length; matchPos++) {
-				const newChar = listMatch[1].charAt(matchPos);
+			for (let matchPos = ipos; matchPos < prefix.length; matchPos++) {
+				const newChar = prefix.charAt(matchPos);
 
 				if (newChar === '*') {
 					emit('<ul>');
 				} else if (newChar === '#') {
 					emit('<ol>');
-				} else if (['', '*', '#'].indexOf(prev.charAt(matchPos))) {
-					// open a new dl only if the prev item is not a dl item (:, ; or empty)
+				} else {
 					emit('<dl>');
 				}
 			}
@@ -267,7 +266,7 @@ Insta.convert = function (wiki) {
 					emit('<dd>' + parseInlineNowiki(listMatch[2]));
 			}
 
-			prev = listMatch[1];
+			prev = prefix;
 		}
 
 		// close remaining lists
@@ -555,13 +554,13 @@ Insta.convert = function (wiki) {
 				// [[/Relative links]]
 				.replace(/\[\[(\/[^|]*?)\]\]/g, ($0, $1) => printf(
 						"<a href='?'>?</a>",
-						Insta.conf.baseUrl + htmlEscapeAttr($1),
+						htmlEscapeAttr(Insta.conf.baseUrl + $1),
 						htmlEscapeText($1)
 					))
 				// [[/Replaced|Relative links]]
 				.replace(/\[\[(\/.*?)\|(.+?)\]\]/g, ($0, $1, $2) => printf(
 						"<a href='?'>?</a>",
-						Insta.conf.baseUrl + htmlEscapeAttr($1),
+						htmlEscapeAttr(Insta.conf.baseUrl + $1),
 						htmlEscapeText($2)
 					))
 				// [[Common links]]

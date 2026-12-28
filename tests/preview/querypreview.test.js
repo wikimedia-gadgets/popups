@@ -33,7 +33,7 @@ describe( 'querypreview.js', () => {
 		const element = parseHTML( '<div id="popupUserData2"></div>' );
 		document.body.appendChild( element );
 		popups.loadAPIPreview( 'userinfo', new popups.Title( 'User:192.0.2.1' ), { idNumber: 2, visible: true, pending: 0 } );
-		expect( FakeXHR.requests[ 0 ].url ).toContain( 'list=blocks' );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( 'list=blocks&bkprop=range|restrictions|reason' );
 		FakeXHR.requests[ 0 ].respond( { query: { blocks: [ { rangestart: '192.0.2.1', rangeend: '192.0.2.1', restrictions: [] } ] } } );
 		await new Promise( ( resolve ) => {
 			setTimeout( resolve, 20 );
@@ -55,6 +55,18 @@ describe( 'querypreview.js', () => {
 		expect( rows[ 1 ].children[ 2 ].querySelector( 'a' ).href ).toContain( 'Special:Contributions&target=192.0.2.1' );
 		expect( rows[ 1 ].children[ 3 ].textContent ).toBe( '<b>' );
 		expect( rows[ 2 ].children[ 2 ].textContent ).toBe( popups.popupString( 'revdel' ) );
+	} );
+
+	// https://phabricator.wikimedia.org/T145887
+	test( 'strikes out hidden edit summaries that administrators can see', () => {
+		const html = popups.APIcontribsPreviewHTML( new popups.Title( 'User:Example' ), download( { query: { usercontribs: [
+			{ revid: 2, title: 'Foo', timestamp: '2024-01-02T12:30:00Z', comment: 'secret', commenthidden: true },
+			{ revid: 1, title: 'Foo', timestamp: '2024-01-02T11:00:00Z', comment: 'public' }
+		] } } ) );
+		const rows = parse( html ).querySelectorAll( '[class^=popup_history_row]' );
+		expect( rows[ 0 ].children[ 3 ].querySelector( 's.history-deleted' ).textContent ).toBe( 'secret' );
+		expect( rows[ 1 ].children[ 3 ].querySelector( 's' ) ).toBeNull();
+		expect( rows[ 1 ].children[ 3 ].textContent ).toBe( 'public' );
 	} );
 
 	test.each( [
@@ -101,6 +113,52 @@ describe( 'querypreview.js', () => {
 		expect( element.querySelector( '#popupData4' ).textContent ).toMatch( /9\sbytes/ );
 	} );
 
+	// https://phabricator.wikimedia.org/T138900 and https://phabricator.wikimedia.org/T138905
+	test.each( [
+		[ 'a page that does not exist', { missing: true }, 'This page does not exist (deletion log)', 'https://en.wikipedia.org/w/index.php?title=Special:Log&type=delete&page=Foo_bar' ],
+		[ 'a known page, such as a MediaWiki message', { missing: true, known: true }, '', null ]
+	] )( 'says when the popup is for %s', ( name, page, expectedText, expectedLink ) => {
+		const element = parseHTML( '<div><div id="popupPreview5"></div></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 5 };
+		const pageDownload = download( { query: { pages: [ { ns: 0, title: 'Foo bar', ...page } ] } } );
+		pageDownload.owner = navpopup;
+		popups.APIrevisionPreviewHTML( new popups.Title( 'Foo bar' ), pageDownload, navpopup );
+		element.remove();
+		expect( pageDownload.owner ).toBeNull();
+		const preview = element.firstElementChild;
+		expect( preview.textContent ).toBe( expectedText );
+		const link = preview.querySelector( 'a' );
+		expect( link && link.href ).toBe( expectedLink );
+	} );
+
+	test.each( [
+		[ 'a file that does not exist', { missing: true, imagerepository: '' }, 'This page does not exist (deletion log)' ],
+		[ 'a file on Commons', { missing: true, known: true, imagerepository: 'shared' }, '' ]
+	] )( 'says when the popup is for %s', ( name, page, expected ) => {
+		const file = new popups.Title( 'File:Example.png' );
+		const navpopup = { idNumber: 6, parentAnchor: parseHTML( '<a>File:Example.png</a>' ) };
+		const html = popups.APIimagepagePreviewHTML( file, download( { query: { pages: [ { ns: 6, title: 'File:Example.png', ...page } ] } } ), navpopup );
+		expect( parse( html ).textContent ).toContain( expected );
+		expect( html.includes( 'This page does not exist' ) ).toBe( expected !== '' );
+	} );
+
+	test( 'shows the description page of a file on Commons with the local URL of the file as the base of relative links', () => {
+		const element = parseHTML( '<div id="popupSecondPreview7"></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 7, article: new popups.Title( "File:A' onmouseenter='alert(1)//.jpg" ) };
+		popups.pg.current.link = { navpopup };
+		popups.pg.fn.APIsharedImagePagePreviewHTML( {
+			requestid: 7,
+			query: { pages: [ { revisions: [ { slots: { main: { contentmodel: 'wikitext', content: 'See [[/foo]].' } } } ] } ] }
+		} );
+		element.remove();
+		popups.pg.current.link = null;
+		const link = element.querySelector( 'a' );
+		expect( link.getAttributeNames() ).toEqual( [ 'href' ] );
+		expect( link.getAttribute( 'href' ) ).toBe( popups.pg.wiki.articlebase + "/File:A'_onmouseenter='alert(1)//.jpg/foo" );
+	} );
+
 	test( 'shows information about users', () => {
 		mw.messages.set( 'group-sysop-member', 'administrator' );
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: {
@@ -130,6 +188,36 @@ describe( 'querypreview.js', () => {
 	] )( 'shows the block status of a user with %s', ( name, blockInfo, expected ) => {
 		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...blockInfo } ] } } ) );
 		expect( parse( html ).textContent ).toBe( expected );
+	} );
+
+	// https://phabricator.wikimedia.org/T373116
+	test.each( [
+		[ 'one block', { blockedby: 'Admin', blockpartial: false, blockreason: '[[WP:SPAM|Spamming]] links' }, 'BLOCKED (Spamming links)' ],
+		[ 'multiple blocks', { blockedby: '', blockpartial: false, blockcomponents: [ { blockpartial: true, blockreason: 'Edit warring' }, { blockpartial: false, blockreason: 'Vandalism' } ] }, 'BLOCKED (multiple blocks) (Edit warring; Vandalism)' ],
+		[ 'a block without a reason', { blockedby: 'Admin', blockpartial: false, blockreason: '' }, 'BLOCKED' ]
+	] )( 'shows the block reason of a user with %s', ( name, blockInfo, expected ) => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', ...blockInfo } ] } } ) );
+		expect( parse( html ).textContent ).toBe( expected );
+	} );
+
+	test( 'links and escapes the block reason', () => {
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', blockpartial: false, blockreason: '<script> [[Vandalism]]' } ] } } ) );
+		const element = parse( html );
+		expect( element.querySelector( 'script' ) ).toBeNull();
+		expect( element.querySelector( 'a' ).textContent ).toBe( 'Vandalism' );
+		expect( element.textContent ).toBe( 'BLOCKED (<script> Vandalism)' );
+	} );
+
+	test( 'shows the block reason of an IP address', () => {
+		const html = popups.APIuserInfoPreviewHTML( new popups.Title( 'User:192.0.2.1' ), download( { query: { blocks: [ { rangestart: '192.0.2.1', rangeend: '192.0.2.1', restrictions: [], reason: 'Open proxy' } ] } } ) );
+		expect( parse( html ).textContent ).toBe( 'IP user, BLOCKED (Open proxy)' );
+	} );
+
+	test( 'can hide the block reason', () => {
+		popups.pg.option.popupShowBlockReason = false;
+		const html = popups.APIuserInfoPreviewHTML( article, download( { query: { users: [ { name: 'Example', blockpartial: false, blockreason: 'Vandalism' } ] } } ) );
+		popups.pg.option.popupShowBlockReason = true;
+		expect( parse( html ).textContent ).toBe( 'BLOCKED' );
 	} );
 
 	test( 'lists the members of a category in alphabetical order', () => {
