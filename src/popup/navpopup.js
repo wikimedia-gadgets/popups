@@ -100,14 +100,7 @@ Mousetracker.prototype.runHooks = function () {
  * numbers of functions for removal, with values that evaluate to true
  */
 Mousetracker.prototype.removeHooks = function (removeObj) {
-	const newHooks = [];
-	const len = this.hooks.length;
-	for (let i = 0; i < len; ++i) {
-		if (!removeObj[i]) {
-			newHooks.push(this.hooks[i]);
-		}
-	}
-	this.hooks = newHooks;
+	this.hooks = this.hooks.filter((hook, i) => !removeObj[i]);
 };
 
 /**
