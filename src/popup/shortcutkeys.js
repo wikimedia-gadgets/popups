@@ -8,7 +8,7 @@ function popupHandleEscape(evt) {
 }
 
 function popupHandleKeypress(evt) {
-	const keyCode = window.event ? window.event.keyCode : evt.keyCode ? evt.keyCode : evt.which;
+	const keyCode = evt.keyCode ? evt.keyCode : evt.which;
 	if (!keyCode || !pg.current.link || !pg.current.link.navpopup) {
 		return;
 	}
