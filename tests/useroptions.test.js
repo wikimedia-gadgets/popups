@@ -583,8 +583,9 @@ describe( 'user options', () => {
 
 		describe( 'popupEditCounterTool', () => {
 			test.each( [ 'supercount', 'soxred', 'unknown' ] )( "uses XTools for '%s'", ( value ) => {
+				mw.config.set( 'wgDBname', 'enwiki' );
 				setOption( 'popupEditCounterTool', value );
-				expect( editCounterUrl() ).toBe( 'https://xtools.wmflabs.org/ec?user=Foo%20bar&project=en.wikipedia&uselang=en' );
+				expect( editCounterUrl() ).toBe( 'https://xtools.wmcloud.org/ec?user=Foo%20bar&project=enwiki&uselang=en' );
 			} );
 
 			test( "'custom' uses popupEditCounterUrl", () => {
@@ -1267,16 +1268,19 @@ describe( 'user options', () => {
 		} );
 
 		describe( 'popupLinksNewWindow', () => {
-			const getOnclick = ( id ) => parseHTML( popups.navlinkStringToHTML( '<<' + id + '>>', new Title( 'Foo' ), {} ) ).querySelector( 'a' ).getAttribute( 'onclick' );
+			const getClickAction = ( id ) => {
+				const { popupsAction, popupsArgs } = parseHTML( popups.navlinkStringToHTML( '<<' + id + '>>', new Title( 'Foo' ), {} ) ).querySelector( 'a' ).dataset;
+				return [ popupsAction, ...JSON.parse( popupsArgs ) ];
+			};
 
 			test( 'opens the links in a new window by default', () => {
-				expect( getOnclick( 'lastContrib' ) ).toBe( "pg.fn.getLastContrib('Foo',true);return false;" );
-				expect( getOnclick( 'sinceMe' ) ).toBe( "pg.fn.getDiffSinceMyEdit('Foo',true);return false;" );
+				expect( getClickAction( 'lastContrib' ) ).toEqual( [ 'getLastContrib', 'Foo', true ] );
+				expect( getClickAction( 'sinceMe' ) ).toEqual( [ 'getDiffSinceMyEdit', 'Foo', true ] );
 			} );
 
 			test( 'can open the links in the same window', () => {
 				setOption( 'popupLinksNewWindow', { lastContrib: false } );
-				expect( getOnclick( 'lastContrib' ) ).toBe( "pg.fn.getLastContrib('Foo',false);return false;" );
+				expect( getClickAction( 'lastContrib' ) ).toEqual( [ 'getLastContrib', 'Foo', false ] );
 			} );
 
 			test( 'can open other links in a new window', () => {
