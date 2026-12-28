@@ -24,6 +24,11 @@ describe( 'diff.js', () => {
 		expect( newRows ).toEqual( [ { text: 'a', row: 0, paired: true }, 'x', { text: 'c', row: 2, paired: true } ] );
 	} );
 
+	test.each( [ 'constructor', 'isPrototypeOf', 'toString', '__proto__' ] )( 'diffString() treats %s like any other word', ( word ) => {
+		expect( popups.diffString( word + ' old', word + ' new' ) ).toBe( word + " <del class='popupDiff'>old</del><ins class='popupDiff'>new</ins>" );
+		expect( popups.diffString( 'x', word ) ).toBe( "<del class='popupDiff'>x</del><ins class='popupDiff'>" + word + '</ins>' );
+	} );
+
 	test( 'shortenDiffString() only keeps the text near changes', () => {
 		const text = 'a'.repeat( 50 ) + '<ins>new</ins>' + 'b'.repeat( 50 ) + '<del>old</del>' + 'c'.repeat( 50 );
 		expect( popups.shortenDiffString( text, 3 ) ).toEqual( [ 'aaa<ins>new</ins>bbb', 'bbb<del>old</del>ccc' ] );
