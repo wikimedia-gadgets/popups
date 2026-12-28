@@ -83,8 +83,8 @@ function nsRe(namespaceId) {
 		}
 		_localizedNamespaceLc = upcaseFirst(_localizedNamespaceLc);
 		imageNamespaceVariants.push(
-			// TODO: possible bug: The keys of wgNamespaceIds have underscores instead of spaces, so names with a space don't match. This function is only used for the Special, User, File and Category namespaces, so it affects wikis where one of those names has a space, such as "Tập tin" (File) and "Thể loại" (Category) on viwiki.
-			mw.util.escapeRegExp(_localizedNamespaceLc).split(' ').join('[ _]')
+			// The keys of wgNamespaceIds have underscores instead of spaces.
+			mw.util.escapeRegExp(_localizedNamespaceLc).split('_').join('[ _]')
 		);
 		imageNamespaceVariants.push(mw.util.escapeRegExp(encodeURI(_localizedNamespaceLc)));
 	});

@@ -34,6 +34,12 @@ describe( 'livepreview.js', () => {
 		expect( convert( '* a\n* b\n*# c' ) ).toBe( '<ul><li> a<li> b<ol><li> c</ol></ul>' );
 	} );
 
+	test( 'converts definition lists and indented lines', () => {
+		expect( convert( '; a\n: b' ) ).toBe( '<dl><dt> a<dd> b</dl>' );
+		expect( convert( ': a\n:: b\n: c\n* d' ) ).toBe( '<dl><dd> a<dl><dd> b</dl><dd> c</dl><ul><li> d</ul>' );
+		expect( convert( '*: a\n#: b' ) ).toBe( '<ul><dl><dd> a</dl></ul><ol><dl><dd> b</dl></ol>' );
+	} );
+
 	test( 'does not convert wikitext inside of nowiki tags', () => {
 		expect( convert( "<nowiki>'''[[Foo]]''' <b></nowiki>" ) ).toBe( "<p>'''[[Foo]]''' &lt;b&gt;" );
 	} );
@@ -65,5 +71,16 @@ describe( 'livepreview.js', () => {
 			mw.config.set( 'wgFormattedNamespaces', originalNamespaces );
 			popups.setupLivePreview();
 		}
+	} );
+
+	test( 'escapes quotes in the page URL of relative links', () => {
+		const html = popups.wiki2html( '[[/foo]] and [[/bar|Bar]]', "https://en.wikipedia.org/wiki/User:Example/a'onmouseenter='alert(1)//" );
+		const links = parseHTML( '<div>' + html + '</div>' ).querySelectorAll( 'a' );
+		expect( links ).toHaveLength( 2 );
+		for ( const link of links ) {
+			expect( link.getAttributeNames() ).toEqual( [ 'href' ] );
+		}
+		expect( links[ 0 ].getAttribute( 'href' ) ).toBe( "https://en.wikipedia.org/wiki/User:Example/a'onmouseenter='alert(1)///foo" );
+		expect( links[ 1 ].textContent ).toBe( 'Bar' );
 	} );
 } );
