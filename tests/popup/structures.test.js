@@ -111,4 +111,11 @@ describe( 'structures.js', () => {
 		expect( pg.structures.lite.popupLayout() ).toEqual( [ 'popupTitle', 'popupPreview' ] );
 		expect( parseHTML( pg.structures.lite.popupTitle( { article: new popups.Title( 'Example' ) } ) ).textContent ).toBe( 'Example' );
 	} );
+
+	test( 'the lite structure escapes the title', () => {
+		const article = new popups.Title( 'X<img src=x onerror=alert(1)>' );
+		const title = parseHTML( pg.structures.lite.popupTitle( { article } ) );
+		expect( title.querySelector( 'img' ) ).toBeNull();
+		expect( title.textContent ).toBe( 'X<img src=x onerror=alert(1)>' );
+	} );
 } );

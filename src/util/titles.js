@@ -142,15 +142,6 @@ Title.prototype.anchorString = function () {
 	}
 	return split.join('');
 };
-Title.prototype.urlAnchor = function () {
-	// TODO: possible bug: This is a string instead of a regular expression, so it never matches and the anchor is never converted. If the anchor still has percent-encoding in it, such as "100%25_cotton", its percent signs get encoded a second time ("100%2525_cotton"), and the link doesn't jump to the section.
-	const split = this.anchor.split('/((?:[%][0-9A-F]{2})+)/');
-	const len = split.length;
-	for (let j = 1; j < len; j += 2) {
-		split[j] = split[j].split('%').join('.');
-	}
-	return split.join('');
-};
 Title.prototype.anchorFromUtf = function (str) {
 	this.anchor = encodeURIComponent(str.split(' ').join('_'))
 		.split('%3A')
@@ -282,9 +273,8 @@ Title.fromWikiText = function (txt) {
 	return new Title().fromWikiText(txt);
 };
 Title.prototype.fromWikiText = function (txt) {
-	// FIXME - testing needed
-	txt = myDecodeURI(txt);
-	this.setUtf(txt);
+	// Wikitext can contain percent-encoding, such as [[Foo#Why%3F]]. Decode all of it, because urlString() encodes the title again.
+	this.setUtf(this.decodeNasties(txt.toString()).split('_').join(' '));
 	return this;
 };
 Title.prototype.hintValue = function () {
@@ -450,7 +440,7 @@ Title.prototype.urlString = function (x) {
 	}
 	let url = this.toString(true);
 	if (!x.omitAnchor && this.anchor) {
-		url += '#' + this.urlAnchor();
+		url += '#' + this.anchor;
 	}
 	if (!x.keepSpaces) {
 		url = url.split(' ').join('_');
@@ -615,6 +605,13 @@ function isPopupLink(anchor) {
 	if (anchor.onmousedown || anchor.getAttribute('nopopup')) {
 		return false;
 	}
+	// Links that act as buttons, such as DiscussionTools' "subscribe" links, don't lead to a page to preview.
+	if (anchor.getAttribute('role') === 'button') {
+		return false;
+	}
+	if (isDiscussionToolsCommentLink(anchor)) {
+		return false;
+	}
 	const href = anchor.href;
 	if (href === document.location.href + '#') {
 		return false;
@@ -632,6 +629,21 @@ function isPopupLink(anchor) {
 			pg.re.specialdiff.test(href)) &&
 		!href.includes('&limit=')
 	);
+}
+
+/**
+ * Checks if a link goes to a comment or a thread on a talk page, such as a DiscussionTools timestamp link or a "latest comment" link. Their anchors are not sections, so the preview would show the top of the talk page.
+ *
+ * DiscussionTools makes these anchors from "c-" or "h-", a username or heading, and a timestamp such as 20240130130500.
+ *
+ * @param {HTMLAnchorElement} anchor
+ * @return {boolean}
+ */
+function isDiscussionToolsCommentLink(anchor) {
+	if (anchor.classList.contains('ext-discussiontools-init-timestamplink')) {
+		return true;
+	}
+	return /^#[ch]-.*\d{14}/.test(anchor.hash);
 }
 
 function markNopopupSpanLinks() {
