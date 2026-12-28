@@ -77,4 +77,28 @@ describe( 'navlinks.js', () => {
 		expect( [ ...menu.children ].map( ( item ) => item.className ) ).toEqual( [ 'popup_menu_item', 'popup_menu_row' ] );
 		expect( menu.children[ 1 ].querySelectorAll( 'a' ) ).toHaveLength( 2 );
 	} );
+
+	test.each( [
+		[ '<img src=x onerror=alert(1)>', '<img src=x onerror=alert(1)>' ],
+		[ '"><b>x</b>', '"><b>x</b>' ],
+		[ "O'Brien", "O'Brien" ],
+		[ 'A &amp; B &#39;', 'A &amp; B &#39;' ],
+		[ '&lt;b&gt;', '&lt;b&gt;' ],
+		[ 'Café 日本', 'Café 日本' ],
+		[ 'A_B', 'A B' ],
+		[ 'Foo#Caf.C3.A9_x', 'Foo#Café_x' ],
+		[ "User:Example/a<b>&amp;'", "a<b>&amp;'" ]
+	] )( 'the mainlink shows the title %s as text', ( title, expected ) => {
+		const container = parseHTML( '<div>' + popups.navlinkStringToHTML( '<<mainlink>>', new Title( title ), {} ) + '</div>' );
+		const links = container.querySelectorAll( 'a' );
+		expect( links ).toHaveLength( 1 );
+		expect( links[ 0 ].children ).toHaveLength( 0 );
+		expect( links[ 0 ].textContent ).toBe( expected );
+	} );
+
+	test( 'the mainlink URL-encodes quotes and brackets in the title', () => {
+		const link = parseHTML( popups.navlinkStringToHTML( '<<mainlink>>', new Title( '"><img src=x>&amp;' ), {} ) ).querySelector( 'a' );
+		expect( link.getAttribute( 'href' ) ).toBe( 'https://en.wikipedia.org/w/index.php?title=%22%3E%3Cimg_src=x%3E%26amp;' );
+		expect( link.getAttributeNames() ).toEqual( [ 'href', 'title', 'nopopup' ] );
+	} );
 } );
