@@ -131,59 +131,41 @@ function diffString(oldText, newText) {
 	return html;
 }
 
-// see http://developer.mozilla.org/en/docs/Core_JavaScript_1.5_Reference:Global_Objects:Object
-// FIXME: use obj.hasOwnProperty instead of this kludge!
-const jsReservedProperties = RegExp(
-	'^(constructor|prototype|__((define|lookup)[GS]etter)__' +
-		'|eval|hasOwnProperty|propertyIsEnumerable' +
-		'|to(Source|String|LocaleString)|(un)?watch|valueOf)$'
-);
-
-function diffBugAlert(word) {
-	if (!diffBugAlert.list[word]) {
-		diffBugAlert.list[word] = 1;
-		alert('Bad word: ' + word + '\n\nPlease report this bug.');
-	}
-}
-
-diffBugAlert.list = {};
-
-function makeDiffHashtable(src) {
-	const ret = {};
-	for (let i = 0; i < src.length; i++) {
-		if (jsReservedProperties.test(src[i])) {
-			src[i] += '<!-- -->';
+/**
+ * Finds the positions of each row.
+ *
+ * @param {string[]} rows
+ * @return {Map<string, number[]>}
+ */
+function getRowPositions(rows) {
+	const positions = new Map();
+	rows.forEach((row, i) => {
+		if (!positions.has(row)) {
+			positions.set(row, []);
 		}
-		if (!ret[src[i]]) {
-			ret[src[i]] = [];
-		}
-		try {
-			ret[src[i]].push(i);
-		} catch (err) {
-			diffBugAlert(src[i]);
-		}
-	}
-	return ret;
+		positions.get(row).push(i);
+	});
+	return positions;
 }
 
 function diff(oldRows, newRows) {
-	// pass 1: make hashtable newRowPositions with new rows as keys
-	const newRowPositions = makeDiffHashtable(newRows);
+	// pass 1: find the positions of each new row
+	const newRowPositions = getRowPositions(newRows);
 
-	// pass 2: make hashtable oldRowPositions with old rows as keys
-	const oldRowPositions = makeDiffHashtable(oldRows);
+	// pass 2: find the positions of each old row
+	const oldRowPositions = getRowPositions(oldRows);
 
 	// pass 3: pair unique new rows and matching unique old rows
-	let i;
-	for (i in newRowPositions) {
-		if (newRowPositions[i].length === 1 && oldRowPositions[i] && oldRowPositions[i].length === 1) {
-			newRows[newRowPositions[i][0]] = { text: newRows[newRowPositions[i][0]], row: oldRowPositions[i][0], paired: true };
-			oldRows[oldRowPositions[i][0]] = { text: oldRows[oldRowPositions[i][0]], row: newRowPositions[i][0], paired: true };
+	newRowPositions.forEach((newPositions, text) => {
+		const oldPositions = oldRowPositions.get(text);
+		if (newPositions.length === 1 && oldPositions && oldPositions.length === 1) {
+			newRows[newPositions[0]] = { text: text, row: oldPositions[0], paired: true };
+			oldRows[oldPositions[0]] = { text: text, row: newPositions[0], paired: true };
 		}
-	}
+	});
 
 	// pass 4: pair matching rows immediately following paired rows (not necessarily unique)
-	for (i = 0; i < newRows.length - 1; i++) {
+	for (let i = 0; i < newRows.length - 1; i++) {
 		if (
 			newRows[i].paired &&
 			!newRows[i + 1].paired &&
@@ -197,7 +179,7 @@ function diff(oldRows, newRows) {
 	}
 
 	// pass 5: pair matching rows immediately preceding paired rows (not necessarily unique)
-	for (i = newRows.length - 1; i > 0; i--) {
+	for (let i = newRows.length - 1; i > 0; i--) {
 		if (
 			newRows[i].paired &&
 			!newRows[i - 1].paired &&
