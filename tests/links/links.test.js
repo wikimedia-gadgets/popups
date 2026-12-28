@@ -238,4 +238,15 @@ describe( 'links.js', () => {
 			expect( link.href ).toBe( 'https://xtools.wmcloud.org/articleinfo/enwiki/Foo_bar?uselang=en' );
 		} );
 	} );
+
+	test.each( [
+		[ 'processLastContribInfo', { edits: [] }, 'Could not load the page history. Please try again.', 'warn' ],
+		[ 'processLastContribInfo', { edits: [ { editor: '<b>A</b>' } ] }, 'Only found one editor: <b>A</b> made 1 edits', 'info' ],
+		[ 'processDiffSinceMyEdit', { edits: [ {} ], userName: 'B', myLastEdit: { index: 0 } }, 'B seems to be the last editor to the page Foo bar', 'info' ]
+	] )( '%s() shows a notification for %j', ( name, info, message, type ) => {
+		mw.notify = jest.fn();
+		popups[ name ]( info, { page: 'Foo_bar' } );
+		expect( mw.notify ).toHaveBeenCalledTimes( 1 );
+		expect( mw.notify ).toHaveBeenCalledWith( message, expect.objectContaining( { type, autoHide: false } ) );
+	} );
 } );
