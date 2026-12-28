@@ -38,6 +38,15 @@ function popupFilterWikibaseItem(data, download) {
 		'';
 }
 
+/**
+ * A star if the page is on the user's watchlist.
+ */
+function popupFilterWatched(data, download) {
+	return download.watched ?
+		'<span class="popup_watched" title="' + pg.escapeQuotesHTML(popupString('watchedHint')) + '">&#9733;</span>' :
+		'';
+}
+
 function formatAge(age) {
 	// coerce into a number
 	const ageMs = 0 + age;

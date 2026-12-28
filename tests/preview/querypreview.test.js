@@ -88,6 +88,23 @@ describe( 'querypreview.js', () => {
 		expect( navpopup.pending ).toBe( 0 );
 	} );
 
+	// https://phabricator.wikimedia.org/T169115
+	test.each( [
+		[ 'on', true ],
+		[ 'not on', false ]
+	] )( 'shows a star if the page is %s the watchlist', ( name, watched ) => {
+		FakeXHR.requests = [];
+		const element = parseHTML( '<div><div id="popupPreview7"></div><div id="popupData7"></div></div>' );
+		document.body.appendChild( element );
+		const navpopup = { idNumber: 7, visible: true, pending: 0, redir: 0, article, originalArticle: article, addDownload: jest.fn() };
+		popups.pg.cache.pages = [];
+		popups.loadAPIPreview( 'revision', article, navpopup );
+		expect( FakeXHR.requests[ 0 ].url ).toContain( '&inprop=watched' );
+		FakeXHR.requests[ 0 ].respond( { query: { pages: [ { pageprops: {}, watched, revisions: [ { timestamp: '2024-01-02T00:00:00Z', slots: { main: { contentmodel: 'wikitext', content: 'Some text' } } } ] } ] } } );
+		element.remove();
+		expect( element.querySelector( '#popupData7 .popup_watched' ) !== null ).toBe( watched );
+	} );
+
 	// https://phabricator.wikimedia.org/T138900 and https://phabricator.wikimedia.org/T138905
 	test.each( [
 		[ 'a page that does not exist', { missing: true }, 'This page does not exist (deletion log)', 'https://en.wikipedia.org/w/index.php?title=Special:Log&type=delete&page=Foo_bar' ],

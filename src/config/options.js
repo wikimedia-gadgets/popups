@@ -162,6 +162,7 @@ function setOptions() {
 		popupFilterCountCategories,
 		popupFilterLastModified,
 		popupFilterWikibaseItem,
+		popupFilterWatched,
 	];
 	newOption('popupFilters', funcs);
 	// Make settable
