@@ -1,6 +1,3 @@
-/**
- * this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
- */
 function setPopupHTML(content, elementId, popupId, onSuccess, append) {
 	if (typeof popupId === 'undefined') {
 		popupId = pg.idNumber;
@@ -22,11 +19,11 @@ function setPopupHTML(content, elementId, popupId, onSuccess, append) {
 		}
 		setTimeout(checkPopupPosition, 100);
 		return true;
-	} else {
-		// call this function again in a little while...
-		setTimeout(() => {
-			setPopupHTML(content, elementId, popupId, onSuccess, append);
-		}, 600);
+	}
+	// Some structures, such as "lite", leave out elements on purpose.
+	const layout = pg.structures[getValueOf('popupStructure')].popupLayout();
+	if (layout.flat(Infinity).includes(elementId)) {
+		errlog('setPopupHTML: there is no element ' + elementId + popupId);
 	}
 	return null;
 }
