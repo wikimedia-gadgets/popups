@@ -25,7 +25,7 @@ describe( 'links.js', () => {
 		const link = parseHTML( popups.generalLink( { url: 'https://example.org/', text: 'A', title: null } ) );
 		expect( link.hasAttribute( 'data-popups-action' ) ).toBe( false );
 		expect( link.title ).toBe( '' );
-		const linkWithAction = parseHTML( popups.generalLink( { url: '#', text: 'A', title: 'Hint', clickAction: { name: 'purgePopups', args: [ "it's" ] } } ) );
+		const linkWithAction = parseHTML( popups.generalLink( { url: '', text: 'A', title: 'Hint', clickAction: { name: 'purgePopups', args: [ "it's" ] } } ) );
 		expect( linkWithAction.hasAttribute( 'onclick' ) ).toBe( false );
 		expect( linkWithAction.dataset.popupsAction ).toBe( 'purgePopups' );
 		expect( JSON.parse( linkWithAction.dataset.popupsArgs ) ).toEqual( [ "it's" ] );
@@ -122,7 +122,7 @@ describe( 'links.js', () => {
 		const click = ( html ) => {
 			navpopup.mainDiv.innerHTML = html;
 			const link = navpopup.mainDiv.querySelector( 'a' );
-			expect( link.getAttribute( 'href' ) ).toBe( '#' );
+			expect( link.getAttribute( 'href' ) ).toBe( '' );
 			expect( link.hasAttribute( 'onclick' ) ).toBe( false );
 			const event = new window.MouseEvent( 'click', { bubbles: true, cancelable: true } );
 			link.dispatchEvent( event );
@@ -154,6 +154,14 @@ describe( 'links.js', () => {
 			} finally {
 				pg.fn.togglePreviews = original;
 			}
+		} );
+
+		// An empty href is the URL of the current page, which could have a popup.
+		test.each( [ 'lastContrib', 'sinceMe', 'togglePreviews', 'disablePopups', 'purgePopups' ] )( "the %s link doesn't get its own popup", ( id ) => {
+			navpopup.mainDiv.innerHTML = popups.navlinkStringToHTML( `<<${ id }>>`, new popups.Title( 'Foo' ), {} );
+			const link = navpopup.mainDiv.querySelector( 'a' );
+			expect( link.getAttribute( 'href' ) ).toBe( '' );
+			expect( popups.isPopupLink( link ) ).toBe( false );
 		} );
 
 		test( 'the watch link calls modifyWatchlist() and keeps its URL', () => {

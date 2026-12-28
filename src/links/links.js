@@ -309,7 +309,7 @@ function magicHistoryLink(link) {
 			break;
 	}
 	return generalLink({
-		url: '#',
+		url: '',
 		newWin: false,
 		title: title,
 		text: link.text,
@@ -320,7 +320,7 @@ function magicHistoryLink(link) {
 
 function popupMenuLink(link) {
 	return generalLink({
-		url: '#',
+		url: '',
 		newWin: false,
 		title: popupString(link.id + 'Hint'),
 		text: link.text,
