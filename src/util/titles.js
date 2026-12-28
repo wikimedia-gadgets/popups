@@ -142,15 +142,6 @@ Title.prototype.anchorString = function () {
 	}
 	return split.join('');
 };
-Title.prototype.urlAnchor = function () {
-	// TODO: possible bug: This is a string instead of a regular expression, so it never matches and the anchor is never converted. If the anchor still has percent-encoding in it, such as "100%25_cotton", its percent signs get encoded a second time ("100%2525_cotton"), and the link doesn't jump to the section.
-	const split = this.anchor.split('/((?:[%][0-9A-F]{2})+)/');
-	const len = split.length;
-	for (let j = 1; j < len; j += 2) {
-		split[j] = split[j].split('%').join('.');
-	}
-	return split.join('');
-};
 Title.prototype.anchorFromUtf = function (str) {
 	this.anchor = encodeURIComponent(str.split(' ').join('_'))
 		.split('%3A')
@@ -180,15 +171,7 @@ Title.prototype.parseURL = function (url) {
 		return this;
 	}
 
-	// NOTE : playing with decodeURI, encodeURI, escape, unescape,
-	// we seem to be able to replicate the IE borked encoding
-
-	// IE doesn't do this new-fangled utf-8 thing.
-	// and it's worse than that.
-	// IE seems to treat the query string differently to the rest of the url
-	// the query is treated as bona-fide utf8, but the first bit of the url is pissed around with
-
-	// we fix up & for all browsers, just in case.
+	// Encode & in the path, so that it is not read as a query parameter separator.
 	const splitted = url.split('?');
 	splitted[0] = splitted[0].split('&').join('%26');
 
@@ -249,13 +232,7 @@ Title.prototype.parseURL = function (url) {
 			m[2] = m[2].split('+').join('_');
 		}
 		const extracted = m[2] + (m[3] ? '#' + m[3] : '');
-		if (pg.flag.isSafari && /%25[0-9A-Fa-f]{2}/.test(extracted)) {
-			// Fix Safari issue
-			// Safari sometimes encodes % as %25 in UTF-8 encoded strings like %E5%A3 -> %25E5%25A3.
-			this.setUtf(decodeURIComponent(unescape(extracted)));
-		} else {
-			this.setUtf(this.decodeNasties(extracted));
-		}
+		this.setUtf(this.decodeNasties(extracted));
 	}
 	return this;
 };
@@ -293,9 +270,8 @@ Title.fromWikiText = function (txt) {
 	return new Title().fromWikiText(txt);
 };
 Title.prototype.fromWikiText = function (txt) {
-	// FIXME - testing needed
-	txt = myDecodeURI(txt);
-	this.setUtf(txt);
+	// Wikitext can contain percent-encoding, such as [[Foo#Why%3F]]. Decode all of it, because urlString() encodes the title again.
+	this.setUtf(this.decodeNasties(txt.toString()).split('_').join(' '));
 	this.rejectIllegalTitle();
 	return this;
 };
@@ -473,7 +449,7 @@ Title.prototype.urlString = function (x) {
 	}
 	let url = this.toString(true);
 	if (!x.omitAnchor && this.anchor) {
-		url += '#' + this.urlAnchor();
+		url += '#' + this.anchor;
 	}
 	if (!x.keepSpaces) {
 		url = url.split(' ').join('_');
@@ -638,6 +614,13 @@ function isPopupLink(anchor) {
 	if (anchor.onmousedown || anchor.getAttribute('nopopup')) {
 		return false;
 	}
+	// Links that act as buttons, such as DiscussionTools' "subscribe" links, don't lead to a page to preview.
+	if (anchor.getAttribute('role') === 'button') {
+		return false;
+	}
+	if (isDiscussionToolsCommentLink(anchor)) {
+		return false;
+	}
 	const href = anchor.href;
 	if (href === document.location.href + '#') {
 		return false;
@@ -655,6 +638,21 @@ function isPopupLink(anchor) {
 			pg.re.specialdiff.test(href)) &&
 		!href.includes('&limit=')
 	);
+}
+
+/**
+ * Checks if a link goes to a comment or a thread on a talk page, such as a DiscussionTools timestamp link or a "latest comment" link. Their anchors are not sections, so the preview would show the top of the talk page.
+ *
+ * DiscussionTools makes these anchors from "c-" or "h-", a username or heading, and a timestamp such as 20240130130500.
+ *
+ * @param {HTMLAnchorElement} anchor
+ * @return {boolean}
+ */
+function isDiscussionToolsCommentLink(anchor) {
+	if (anchor.classList.contains('ext-discussiontools-init-timestamplink')) {
+		return true;
+	}
+	return /^#[ch]-.*\d{14}/.test(anchor.hash);
 }
 
 function markNopopupSpanLinks() {

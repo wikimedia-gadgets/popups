@@ -23,12 +23,48 @@ describe( 'dab.js', () => {
 		expect( links.map( getText ) ).toEqual( [ 'Mercury (element)', 'Mercury (planet)', 'wiktionary:Mercury', 'remove this link' ] );
 	} );
 
+	test( 'only leaves out files, categories and special pages, not articles with similar titles', () => {
+		const wikitext = '* [[Category theory]]\n* [[Imagery]]\n[[File:Example.png|thumb]]\n[[Image:Example.png]]\n[[Category:Example]]\n[[:Category:Example]]\n[[Special:Search]]';
+		const links = popups.listLinks( wikitext, new popups.Title( 'Example' ), 'Example' );
+		expect( links.map( getText ) ).toEqual( [ 'Category theory', 'Imagery', 'wiktionary:Example', 'remove this link' ] );
+	} );
+
+	test( 'leaves out files and categories that use the namespace names of other wikis', () => {
+		const originalIds = mw.config.get( 'wgNamespaceIds' );
+		// MediaWiki uses underscores instead of spaces here.
+		// eslint-disable-next-line camelcase
+		mw.config.set( 'wgNamespaceIds', { ...originalIds, datei: 6, thể_loại: 14 } );
+		const wikitext = '* [[Example (film)]]\n[[Datei:Example.png]]\n[[Thể loại:Example]]';
+		const links = popups.listLinks( wikitext, new popups.Title( 'Example' ), 'Example' );
+		mw.config.set( 'wgNamespaceIds', originalIds );
+		expect( links.map( getText ) ).toEqual( [ 'Example (film)', 'wiktionary:Example', 'remove this link' ] );
+	} );
+
 	test( 'creates a link that replaces the link to the disambiguation page', () => {
 		const link = parseHTML( popups.retargetDab( 'Mercury (planet)', 'Mercury', 'Mercury', 'Example' ) );
 		const url = new URL( link.href );
 		expect( url.searchParams.get( 'title' ) ).toBe( 'Example' );
 		const commands = popups.parseCmd( url.searchParams.get( 'autoedit' ) );
 		expect( popups.execCmds( '[[Mercury]] and [[mercury|it]]', commands ) ).toBe( '[[Mercury (planet)|Mercury]] and [[Mercury (planet)|it]]' );
+	} );
+
+	test.each( [
+		'x~;s~.+~Replaced~;s~y',
+		'a\\~b',
+		'Cost $1 and $& (dollars)'
+	] )( 'puts the link target %j into the page as it is', ( target ) => {
+		const link = parseHTML( popups.retargetDab( target, 'Mercury', 'Mercury', 'Example' ) );
+		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );
+		expect( commands ).toHaveLength( 3 );
+		expect( popups.execCmds( 'Text [[Mercury]] and [[mercury|it]].', commands ) ).toBe( `Text [[${ target }|Mercury]] and [[${ target }|it]].` );
+	} );
+
+	test( 'handles disambiguation pages whose titles contain the separator', () => {
+		const oldTarget = 'A~;s~.+~Replaced~;s~B';
+		const link = parseHTML( popups.retargetDab( 'Target', oldTarget, oldTarget, 'Example' ) );
+		const commands = popups.parseCmd( new URL( link.href ).searchParams.get( 'autoedit' ) );
+		expect( commands ).toHaveLength( 3 );
+		expect( popups.execCmds( `Text [[${ oldTarget }]].`, commands ) ).toBe( `Text [[Target|${ oldTarget }]].` );
 	} );
 
 	test( 'creates a link that removes red links', () => {
