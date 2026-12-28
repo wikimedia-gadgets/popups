@@ -56,8 +56,6 @@ Drag.prototype.init = function (o, oRoot) {
 	};
 	o.dragging = false;
 	o.popupsDraggable = true;
-	o.hmode = true;
-	o.vmode = true;
 
 	o.root = oRoot || o;
 
@@ -107,14 +105,14 @@ Drag.prototype.drag = function (e) {
 
 	const ey = e.clientY;
 	const ex = e.clientX;
-	const y = parseInt(o.vmode ? o.root.style.top : o.root.style.bottom, 10);
-	const x = parseInt(o.hmode ? o.root.style.left : o.root.style.right, 10);
+	const y = parseInt(o.root.style.top, 10);
+	const x = parseInt(o.root.style.left, 10);
 
-	const nx = x + (ex - o.lastMouseX) * (o.hmode ? 1 : -1);
-	const ny = y + (ey - o.lastMouseY) * (o.vmode ? 1 : -1);
+	const nx = x + (ex - o.lastMouseX);
+	const ny = y + (ey - o.lastMouseY);
 
-	this.obj.root.style[o.hmode ? 'left' : 'right'] = nx + 'px';
-	this.obj.root.style[o.vmode ? 'top' : 'bottom'] = ny + 'px';
+	this.obj.root.style.left = nx + 'px';
+	this.obj.root.style.top = ny + 'px';
 	this.obj.lastMouseX = ex;
 	this.obj.lastMouseY = ey;
 };
@@ -130,8 +128,8 @@ Drag.prototype.end = function () {
 	this.obj.dragging = false;
 	if (this.endHook) {
 		this.endHook(
-			parseInt(this.obj.root.style[this.obj.hmode ? 'left' : 'right'], 10),
-			parseInt(this.obj.root.style[this.obj.vmode ? 'top' : 'bottom'], 10)
+			parseInt(this.obj.root.style.left, 10),
+			parseInt(this.obj.root.style.top, 10)
 		);
 	}
 };
