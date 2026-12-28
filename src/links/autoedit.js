@@ -141,6 +141,11 @@ function autoEdit() {
 		}
 		// Only do what a link that popups made in this browser session asks for. Otherwise any website could link to an edit page that already has changes and an edit summary in it.
 		if (mw.util.getParamValue('actoken') !== autoClickToken()) {
+			// The link may just be old, if its page was open for longer than the session lasted.
+			mw.notify(
+				popupString('Change could not be made. Please reload the page that initiated this action and try again.'),
+				{ title: popupString('Navigation popups'), type: 'warn', autoHide: false }
+			);
 			return false;
 		}
 		if (mw.util.getParamValue('autowatchlist')) {

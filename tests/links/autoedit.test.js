@@ -34,18 +34,20 @@ describe( 'autoedit.js', () => {
 			autominor: 'true'
 		} );
 		history.replaceState( null, '', `/w/index.php?title=Example&action=edit&${ params }` );
+		mw.notify = jest.fn();
 		popups.autoEdit();
 		expect( form.wpTextbox1.value ).toBe( 'bar and bar' );
 		expect( form.wpSummary.value ).toBe( 'Example summary' );
 		expect( form.wpMinoredit.checked ).toBe( true );
 		expect( form.wpWatchthis.checked ).toBe( false );
+		expect( mw.notify ).not.toHaveBeenCalled();
 
 		history.replaceState( null, '', originalUrl );
 		form.remove();
 		delete document.editform;
 	} );
 
-	test( 'ignores the parameters in the URL if the token is missing or wrong', () => {
+	test( 'ignores the parameters in the URL and shows a message if the token is missing or wrong', () => {
 		const originalUrl = location.href;
 		for ( const token of [ null, 'wrong' ] ) {
 			const form = createEditForm( 'foo and foo' );
@@ -58,10 +60,12 @@ describe( 'autoedit.js', () => {
 				params.set( 'actoken', token );
 			}
 			history.replaceState( null, '', `/w/index.php?title=Example&action=edit&${ params }` );
+			mw.notify = jest.fn();
 			popups.autoEdit.alreadyRan = false;
 			popups.autoEdit();
 			expect( form.wpTextbox1.value ).toBe( 'foo and foo' );
 			expect( form.wpSummary.value ).toBe( '' );
+			expect( mw.notify ).toHaveBeenCalledWith( expect.stringContaining( 'Change could not be made' ), expect.objectContaining( { title: 'Navigation popups', type: 'warn' } ) );
 			form.remove();
 			delete document.editform;
 		}

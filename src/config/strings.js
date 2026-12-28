@@ -291,6 +291,9 @@ pg.string = {
 		'The %s button has been automatically clicked. Please wait for the next page to load.',
 	'Could not find button %s. Please check the settings in your javascript file.':
 		'Could not find button %s. Please check the settings in your javascript file.',
+	'Navigation popups': 'Navigation popups',
+	'Change could not be made. Please reload the page that initiated this action and try again.':
+		'Change could not be made. Please reload the page that initiated this action and try again.',
 	/////////////////////////////////////
 	// Popups setup
 	/////////////////////////////////////
