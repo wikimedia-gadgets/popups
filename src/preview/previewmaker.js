@@ -92,7 +92,7 @@ Previewmaker.prototype.killStuff = function (
 	const subOpeningRegex = subopening ? this.makeRegexp(subopening, '^') : null;
 	const subClosingRegex = subclosing ? this.makeRegexp(subclosing, '^') : closingRegex;
 	if (!openingRegex || !closingRegex) {
-		alert('Navigation Popups error: openingRegex or closingRegex is null! something is wrong.');
+		errlog('Navigation Popups error: openingRegex or closingRegex is null! something is wrong.');
 		return;
 	}
 	if (!openingRegex.test(text)) {

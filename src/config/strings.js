@@ -103,7 +103,7 @@ pg.string = {
 	lastEdit: 'lastEdit',
 	'mark patrolled': 'mark patrolled',
 	markpatrolledHint: 'Mark this edit as patrolled',
-	'Could not marked this edit as patrolled': 'Could not marked this edit as patrolled',
+	'Could not marked this edit as patrolled': 'Could not mark this edit as patrolled',
 	patrol: 'patrol',
 	patrolHint: 'Mark the newer revision of this diff as patrolled',
 	patrolled: 'patrolled',
@@ -191,8 +191,8 @@ pg.string = {
 	watchThingy: 'watch', // called watchThingy because {}.watch is a function
 	watchHint: 'Add %s to my watchlist',
 	unwatchHint: 'Remove %s from my watchlist',
-	'Popups: an odd thing happened. Please retry.': 'Popups: an odd thing happened. Please retry.',
-	'Popups: something fishy happened. Please try again.': 'Popups: something fishy happened. Please try again.',
+	'Popups: an odd thing happened. Please retry.': 'Could not load the page history. Please try again.',
+	'Popups: something fishy happened. Please try again.': 'Could not load the page history. Please try again.',
 	'Only found one editor: %s made %s edits': 'Only found one editor: %s made %s edits',
 	'%s seems to be the last editor to the page %s':
 		'%s seems to be the last editor to the page %s',

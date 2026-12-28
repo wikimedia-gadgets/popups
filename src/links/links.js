@@ -166,15 +166,16 @@ pg.fn.getLastContrib = function getLastContrib(wikipage, newWin) {
 
 function processLastContribInfo(info, stuff) {
 	if (!info.edits || !info.edits.length) {
-		alert(popupString('Popups: an odd thing happened. Please retry.'));
+		notifyUser(popupString('Popups: an odd thing happened. Please retry.'));
 		return;
 	}
 	if (!info.firstNewEditor) {
-		alert(
+		notifyUser(
 			tprintf('Only found one editor: %s made %s edits', [
 				info.edits[0].editor,
 				info.edits.length,
-			])
+			]),
+			'info'
 		);
 		return;
 	}
@@ -194,23 +195,25 @@ pg.fn.getDiffSinceMyEdit = function getDiffSinceMyEdit(wikipage, newWin) {
 
 function processDiffSinceMyEdit(info, stuff) {
 	if (!info.edits || !info.edits.length) {
-		alert(popupString('Popups: something fishy happened. Please try again.'));
+		notifyUser(popupString('Popups: something fishy happened. Please try again.'));
 		return;
 	}
 	const friendlyName = stuff.page.split('_').join(' ');
 	if (!info.myLastEdit) {
-		alert(
+		notifyUser(
 			tprintf("Couldn't find an edit by %s\nin the last %s edits to\n%s", [
 				info.userName,
 				getValueOf('popupHistoryLimit'),
 				friendlyName,
-			])
+			]),
+			'info'
 		);
 		return;
 	}
 	if (info.myLastEdit.index === 0) {
-		alert(
-			tprintf('%s seems to be the last editor to the page %s', [info.userName, friendlyName])
+		notifyUser(
+			tprintf('%s seems to be the last editor to the page %s', [info.userName, friendlyName]),
+			'info'
 		);
 		return;
 	}

@@ -175,7 +175,7 @@ function addReviewLink(navpop, target) {
 							anchor.style.display = 'none';
 							// TODO: Update current page and other already constructed popups
 						}, () => {
-							alert(popupString('Could not marked this edit as patrolled'));
+							notifyUser(popupString('Could not marked this edit as patrolled'), 'error');
 						});
 				};
 				setPopupHTML(anchor, target, navpop.idNumber, null, true);
@@ -226,7 +226,7 @@ function addPatrolLink(navpop, target) {
 					anchor.onclick = null;
 					return;
 				}
-				alert(popupString('Could not patrol this edit') + ' (' + code + ')');
+				notifyUser(popupString('Could not patrol this edit') + ' (' + code + ')', 'error');
 			});
 	};
 	setPopupHTML(anchor, target, navpop.idNumber, null, true);

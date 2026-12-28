@@ -2,7 +2,7 @@ function loadAPIPreview(queryType, article, navpop) {
 	const art = new Title(article).urlString();
 	let url = pg.wiki.apiwikibase + '?format=json&formatversion=2&action=query&';
 	let htmlGenerator = function () {
-		alert('invalid html generator');
+		errlog('invalid html generator');
 	};
 	let usernameart = '';
 	switch (queryType) {

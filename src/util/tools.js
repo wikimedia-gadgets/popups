@@ -89,6 +89,21 @@ function simplePrintf(text, subs) {
 	return ret.join('');
 }
 
+/**
+ * Shows a message that stays until the user closes it. A new message replaces the previous one.
+ *
+ * @param {string} text Plain text, not HTML
+ * @param {string} [type] 'info', 'warn' or 'error'
+ */
+function notifyUser(text, type) {
+	mw.notify(text, {
+		title: popupString('Navigation popups'),
+		type: type || 'warn',
+		tag: 'navigation-popups',
+		autoHide: false,
+	});
+}
+
 function isString(x) {
 	return typeof x === 'string' || x instanceof String;
 }

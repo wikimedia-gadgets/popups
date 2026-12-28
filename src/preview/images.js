@@ -3,7 +3,7 @@
  */
 function loadImage(image, navpop) {
 	if (typeof image.stripNamespace !== 'function') {
-		alert('loadImages bad');
+		errlog('loadImages bad');
 	}
 	// API call to retrieve image info.
 
