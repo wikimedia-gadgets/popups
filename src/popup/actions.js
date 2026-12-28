@@ -343,7 +343,7 @@ function simplePopupContent(anchor, article) {
 
 	if (getValueOf('popupRedlinkRemoval') && anchor.className === 'new') {
 		setPopupHTML(
-			htmlToFragment('<br>' + nodePlaceholder(0), [removeRedlinkLink(article)]),
+			$('<div>').append('<br>', removeRedlinkLink(article)).contents(),
 			'popupRedlink',
 			anchor.navpopup.idNumber
 		);

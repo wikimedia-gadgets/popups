@@ -519,15 +519,14 @@ function changeLinkTargetLink(link) {
  *
  * @param {Title} redirMatch
  * @param {Title} article
- * @return {DocumentFragment}
+ * @return {jQuery}
  */
 function redirLink(redirMatch, article) {
 	// NB redirMatch is in wikiText
-	let ret = '';
-	let links = [];
+	const $ret = $('<div>');
 
 	if (getValueOf('popupAppendRedirNavLinks') && getValueOf('popupNavLinks')) {
-		ret += '<hr />';
+		$ret.append('<hr>');
 
 		if (getValueOf('popupFixRedirs') && typeof autoEdit !== 'undefined' && autoEdit) {
 			log('redirLink: newTarget=' + redirMatch);
@@ -564,25 +563,27 @@ function redirLink(redirMatch, article) {
 				}),
 				'R'
 			);
-			links = [fixTargetLink, fixTargetAndLabelLink];
-			// Translations can change the order of the links.
-			ret += tprintf('Redirects to: (Fix %s or %s)', links.map((link, index) => nodePlaceholder(index)));
+			// Translations can change the order of the links, so put placeholders in the text.
+			$ret.append(htmlToFragment(
+				tprintf('Redirects to: (Fix %s or %s)', [nodePlaceholder(0), nodePlaceholder(1)]),
+				[fixTargetLink, fixTargetAndLabelLink]
+			));
 		} else {
-			ret += popupString('Redirects') + popupString(' to ');
+			$ret.append(popupString('Redirects') + popupString(' to '));
 		}
 	} else {
-		ret += '<br> ' + popupString('Redirects') + popupString(' to ') + nodePlaceholder(0);
-		links = [
+		$ret.append(
+			'<br> ' + popupString('Redirects') + popupString(' to '),
 			titledWikiLink({
 				article: new Title().fromWikiText(redirMatch),
 				action: 'view' /* FIXME: newWin */,
 				text: safeDecodeURI(redirMatch),
 				title: popupString('Bypass redirect'),
-			}),
-		];
+			})
+		);
 	}
 
-	return htmlToFragment(ret, links);
+	return $ret.contents();
 }
 
 function arinLink(link) {

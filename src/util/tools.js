@@ -178,6 +178,8 @@ pg.unescapeQuotesHTML = function (html) {
 /**
  * Turns HTML into DOM nodes. Use nodePlaceholder() to put nodes that already exist into it, such as a link with a click handler.
  *
+ * This is for text that decides where the nodes go, such as a translation, or a navlink string with tags that start before a link and end after it. If the nodes just go after each other, use jQuery's append() instead.
+ *
  * @param {string} html
  * @param {Node[]} [nodes] The nodes that replace the placeholders
  * @return {DocumentFragment}

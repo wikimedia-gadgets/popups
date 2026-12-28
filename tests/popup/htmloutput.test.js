@@ -21,6 +21,19 @@ describe( 'htmloutput.js', () => {
 		expect( first.onclick ).not.toBeNull();
 	} );
 
+	test( 'setPopupHTML() accepts jQuery objects, and keeps their click handlers', () => {
+		const element = parseHTML( '<div id="popupPreview42">old</div>' );
+		document.body.appendChild( element );
+		const link = parseHTML( '<a>link</a>' );
+		const onClick = jest.fn();
+		link.addEventListener( 'click', onClick );
+		popups.setPopupHTML( $( '<div>' ).append( '<br>', link ).contents(), 'popupPreview', 42 );
+		element.remove();
+		expect( element.innerHTML ).toBe( '<br><a>link</a>' );
+		element.lastChild.click();
+		expect( onClick ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	test( 'flatten() flattens nested arrays', () => {
 		expect( popups.flatten( [ 'a', [ 'b', [ 'c' ] ], 'd' ] ) ).toEqual( [ 'a', 'b', 'c', 'd' ] );
 	} );

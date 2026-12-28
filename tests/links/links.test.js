@@ -68,7 +68,7 @@ describe( 'links.js', () => {
 		} );
 
 		test( 'shows two links that fix the redirect', () => {
-			const html = wrapInDiv( popups.redirLink( 'New page', new Title( 'Old page' ) ) );
+			const html = wrapInDiv( ...popups.redirLink( 'New page', new Title( 'Old page' ) ) );
 			expect( html.textContent ).toBe( 'Redirects to: (Fix target or target & label)' );
 			const [ fixTarget, fixTargetAndLabel ] = html.querySelectorAll( 'a' );
 			expect( fixTarget.title ).toBe( 'Fix this redirect, changing just the link target' );
@@ -77,9 +77,19 @@ describe( 'links.js', () => {
 
 		test( 'translations can change the order of the links', () => {
 			window.popupStrings = { 'Redirects to: (Fix %s or %s)': 'Weiterleitung: $2 oder $1 korrigieren' };
-			const html = wrapInDiv( popups.redirLink( 'New page', new Title( 'Old page' ) ) );
+			const html = wrapInDiv( ...popups.redirLink( 'New page', new Title( 'Old page' ) ) );
 			expect( html.textContent ).toBe( 'Weiterleitung: target & label oder target korrigieren' );
 		} );
+	} );
+
+	test( 'redirLink() links to the target, and translations can contain HTML entities', () => {
+		pg.option.popupAppendRedirNavLinks = false;
+		window.popupStrings = { ' to ': '&nbsp;&rarr; ' };
+		const element = wrapInDiv( ...popups.redirLink( new Title( 'New page' ), new Title( 'Old page' ) ) );
+		delete window.popupStrings;
+		pg.option.popupAppendRedirNavLinks = true;
+		expect( element.textContent ).toBe( ' Redirects\u00a0\u2192 New page' );
+		expect( element.querySelector( 'a' ).title ).toBe( 'Bypass redirect' );
 	} );
 
 	test( "getHistoryInfo() finds the user's last edit and the last edit by someone else", () => {

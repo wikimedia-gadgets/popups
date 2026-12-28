@@ -77,16 +77,23 @@ function listLinks(wikitext, oldTarget, titleToEdit) {
 	return ret;
 }
 
+/**
+ * Makes the links that replace a link to a disambiguation page.
+ *
+ * @param {string} data The wikitext of the disambiguation page
+ * @param {Navpopup} navpop
+ * @return {jQuery}
+ */
 function makeFixDab(data, navpop) {
 	// grab title from parent popup if there is one; default exists in changeLinkTargetLink
 	const titleToEdit = navpop.parentPopup && navpop.parentPopup.article.toString();
 	const list = listLinks(data, navpop.originalArticle, titleToEdit);
-	const html =
-		'<hr />' +
-		popupString('Click to disambiguate this link to:') +
-		'<br>' +
-		list.map((link, index) => nodePlaceholder(index)).join(', ');
-	return htmlToFragment(html, list);
+	return $('<div>').append(
+		'<hr>',
+		popupString('Click to disambiguate this link to:'),
+		'<br>',
+		list.flatMap((link, index) => index === 0 ? [link] : [', ', link])
+	).contents();
 }
 
 function makeFixDabs(wikiText, navpop) {

@@ -25,7 +25,7 @@ describe( 'dab.js', () => {
 
 	test( 'makeFixDab() shows the links', () => {
 		const navpop = { originalArticle: new popups.Title( 'Mercury' ) };
-		const element = wrapInDiv( popups.makeFixDab( '[[Mercury (planet)]] [[Mercury (element)]]', navpop ) );
+		const element = wrapInDiv( ...popups.makeFixDab( '[[Mercury (planet)]] [[Mercury (element)]]', navpop ) );
 		expect( getText( element ) ).toBe( 'Click to disambiguate this link to:Mercury (element), Mercury (planet), wiktionary:Mercury, remove this link' );
 		expect( element.querySelectorAll( 'a.popup_change_title_link' ) ).toHaveLength( 4 );
 	} );
