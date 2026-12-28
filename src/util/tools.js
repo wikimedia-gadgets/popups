@@ -1,25 +1,3 @@
-// IE madness with encoding
-// ========================
-//
-// suppose throughout that the page is in utf8, like wikipedia
-//
-// if a is an anchor DOM element and a.href should consist of
-//
-// http://host.name.here/wiki/foo?bar=baz
-//
-// then IE gives foo as "latin1-encoded" utf8; we have foo = decode_utf8(decodeURI(foo_ie))
-// but IE gives bar=baz correctly as plain utf8
-//
-// ---------------------------------
-//
-// IE's xmlhttp doesn't understand utf8 urls. Have to use encodeURI here.
-//
-// ---------------------------------
-//
-// summat else
-
-// Source: http://aktuell.de.selfhtml.org/artikel/javascript/utf8b64/utf8.htm
-
 function getJsObj(json) {
 	try {
 		const jsonRet = JSON.parse(json);

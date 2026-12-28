@@ -19,7 +19,7 @@ function loadAPIPreview(queryType, article, navpop) {
 			const username = new Title(article).userName();
 			usernameart = encodeURIComponent(username);
 			if (pg.re.ipUser.test(username)) {
-				url += 'list=blocks&bkprop=range|restrictions&bkip=' + usernameart;
+				url += 'list=blocks&bkprop=range|restrictions|reason&bkip=' + usernameart;
 			} else {
 				url +=
 					'list=users|usercontribs&usprop=blockinfo|groups|editcount|registration|gender&ususers=' +
@@ -137,10 +137,6 @@ function getTimeZone() {
  * Should we use an offset or can we use proper timezones
  */
 function useTimeOffset() {
-	if (typeof Intl.DateTimeFormat.prototype.formatToParts === 'undefined') {
-		// IE 11
-		return true;
-	}
 	const timeCorrection = mw.user.options.get('timecorrection');
 	if (timeCorrection && !timeCorrection.includes('ZoneInfo|')) {
 		// System| Default system time, default for users who didn't configure timezone
@@ -376,7 +372,7 @@ function isoTimeString(hours, minutes, seconds) {
 }
 
 function formattedDateTime(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		return formattedDate(date) + ' ' + formattedTime(date);
 	}
@@ -391,7 +387,7 @@ function formattedDateTime(date) {
 }
 
 function formattedDate(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());
@@ -409,7 +405,7 @@ function formattedDate(date) {
 }
 
 function formattedTime(date) {
-	// fallback for IE11 and unknown timezones
+	// fallback for users who have a time offset instead of a time zone
 	if (useTimeOffset()) {
 		// we adjust the UTC time, so we print the adjusted UTC, but not really UTC values
 		const localDate = adjustDate(date, getTimeOffset());
@@ -526,7 +522,7 @@ function APIrevisionPreviewHTML(article, download, navpop) {
 									jsObj.query.wikibase.repo.url.articlepath;
 		}
 	} catch (someError) {
-		return 'Revision preview failed :(';
+		return popupString('Revision preview failed');
 	}
 }
 
@@ -574,7 +570,7 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 			pg.current.link.navpopup
 		) {
 			/* Not entirely safe, but the best we can do */
-			const previewmaker = new Previewmaker(
+			const previewmaker = prepPreviewmaker(
 				content,
 				pg.current.link.navpopup.article,
 				pg.current.link.navpopup
@@ -651,7 +647,7 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 		);
 		return ret;
 	} catch (someError) {
-		return 'API imagepage preview failed :(';
+		return popupString('API imagepage preview failed');
 	}
 }
 
@@ -672,7 +668,7 @@ function APIimagelinksPreviewHTML(article, download) {
 			return popupString('No image links found');
 		}
 	} catch (someError) {
-		return 'Image links preview generation failed :(';
+		return popupString('Image links preview generation failed');
 	}
 }
 
@@ -693,7 +689,7 @@ function APIcategoryPreviewHTML(article, download) {
 		}
 		return ret;
 	} catch (someError) {
-		return 'Category preview failed :(';
+		return popupString('Category preview failed');
 	}
 }
 
@@ -703,7 +699,7 @@ function APIuserInfoPreviewHTML(article, download) {
 	try {
 		queryobj = getJsObj(download.data).query;
 	} catch (someError) {
-		return 'Userinfo preview failed :(';
+		return popupString('Userinfo preview failed');
 	}
 
 	const user = anyChild(queryobj.users);
@@ -721,7 +717,10 @@ function APIuserInfoPreviewHTML(article, download) {
 			if (user.blockcomponents) {
 				blockStatus += popupString(' (multiple blocks)');
 			}
-			ret.push('<b>' + blockStatus + '</b>');
+			const blockReasons = user.blockcomponents ?
+				user.blockcomponents.map((block) => block.blockreason) :
+				[user.blockreason];
+			ret.push('<b>' + blockStatus + '</b>' + blockReasonHTML(blockReasons));
 		}
 		if (globaluserinfo && ('locked' in globaluserinfo || 'hidden' in globaluserinfo)) {
 			let lockedSulAccountIsAttachedToThis = true;
@@ -803,7 +802,7 @@ function APIuserInfoPreviewHTML(article, download) {
 			rbstr = !Array.isArray(queryobj.blocks[l].restrictions) ?
 				'Has ' + rbstr.toLowerCase() + 's' :
 				rbstr + 'ED';
-			ret.push('<b>' + popupString(rbstr) + '</b>');
+			ret.push('<b>' + popupString(rbstr) + '</b>' + blockReasonHTML([queryobj.blocks[l].reason]));
 		}
 	}
 
@@ -819,6 +818,27 @@ function APIuserInfoPreviewHTML(article, download) {
 
 	ret = '<hr />' + ret.join(', ');
 	return ret;
+}
+
+/**
+ * Makes the text that goes after "BLOCKED" in a user's popup, such as " (Vandalism)". The reasons are wikitext, so links in them become HTML links.
+ *
+ * @param {Array<string|undefined>} reasons The reason of each block
+ * @return {string} HTML, or an empty string if there are no reasons or the popupShowBlockReason option is off
+ */
+function blockReasonHTML(reasons) {
+	if (!getValueOf('popupShowBlockReason')) {
+		return '';
+	}
+	reasons = reasons.filter(Boolean);
+	if (!reasons.length) {
+		return '';
+	}
+	return (
+		' (' +
+		reasons.map((reason) => new Previewmaker(reason).esWiki2HtmlPart(reason)).join('; ') +
+		')'
+	);
 }
 
 function APIcontribsPreviewHTML(article, download, navpop) {
