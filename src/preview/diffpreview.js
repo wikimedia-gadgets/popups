@@ -164,7 +164,7 @@ function addReviewLink(navpop, target) {
 					const params = {
 						action: 'review',
 						revid: navpop.diffData.newRev.revid,
-						comment: tprintf('defaultpopupReviewedSummary', [
+						comment: simplePrintf(getValueOf('popupReviewedSummary'), [
 							navpop.diffData.oldRev.revid,
 							navpop.diffData.newRev.revid,
 						]),
