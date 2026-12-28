@@ -158,12 +158,14 @@ function addReviewLink(navpop, target) {
 			//  * old version is patrolled and the new version is more recent than the last reviewed version
 			if (stableRevId === navpop.diffData.oldRev.revid) {
 				const anchor = document.createElement('a');
+				// TODO: possible bug: This link reviews the edit (FlaggedRevs), but it says "mark patrolled", like the link for patrolling. The popupPatrol link says "patrol".
 				anchor.innerHTML = popupString('mark patrolled');
 				anchor.title = popupString('markpatrolledHint');
 				anchor.onclick = function () {
 					const params = {
 						action: 'review',
 						revid: navpop.diffData.newRev.revid,
+						// TODO: possible bug: This uses the default text directly, so the popupReviewedSummary option has no effect.
 						comment: tprintf('defaultpopupReviewedSummary', [
 							navpop.diffData.oldRev.revid,
 							navpop.diffData.newRev.revid,
@@ -357,6 +359,7 @@ function stripOuterCommonLines(oldLines, newLines, context) {
 		--newEnd;
 	}
 
+	// TODO: possible bug: The "- 1" keeps one more line before the change than after it, so popupDiffContextLines = 0 still shows the line before the change.
 	return {
 		oldLines: oldLines.slice(Math.max(0, start - 1 - context), Math.min(oldLines.length + 1, oldEnd + context + 1)),
 		newLines: newLines.slice(Math.max(0, start - 1 - context), Math.min(newLines.length + 1, newEnd + context + 1)),
@@ -390,6 +393,7 @@ function insertDiff(navpop) {
 	}
 
 	const lineDiff = diff(oldlines, newlines);
+	// TODO: possible bug: This doesn't pass popupDiffContextLines, so rmBoringLines() always keeps up to 2 lines around each change. Larger values of popupDiffContextLines have no effect.
 	const shownLines = rmBoringLines(lineDiff.oldRows, lineDiff.newRows);
 
 	let html = '<hr />';

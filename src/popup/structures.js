@@ -236,6 +236,7 @@ pg.structures.menus.popupLayout = function () {
 	];
 };
 
+// TODO: possible bug: This ignores popupNavLinks and popupLastEditLink, so setting them to false does nothing in the default structure (shortmenus).
 pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 	// FIXME maybe this stuff should be cached
 	const parts = [];
