@@ -98,7 +98,7 @@ function linkList(list) {
 				article: new Title(list[i]),
 				text: list[i].split(' ').join('&nbsp;'),
 				action: 'view',
-			})
+			}).outerHTML
 		);
 	}
 	return buf.join(', ');
@@ -467,13 +467,9 @@ function showAPIPreview(queryType, html, id, navpop, download) {
  * @return {string} HTML
  */
 function missingPageHTML(article) {
-	return (
-		'<hr />' +
-		popupString('This page does not exist') +
-		' (' +
-		navlinkStringToHTML('<<deletelog|deletion log>>', article, {}) +
-		')'
-	);
+	const div = document.createElement('div');
+	div.append(renderNavlinkString('<<deletelog|deletion log>>', article, {}));
+	return '<hr />' + popupString('This page does not exist') + ' (' + div.innerHTML + ')';
 }
 
 /**

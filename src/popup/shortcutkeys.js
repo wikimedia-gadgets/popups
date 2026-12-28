@@ -68,24 +68,17 @@ function rmPopupShortcuts() {
 }
 
 /**
- * Gives the first link in the HTML a shortcut key, and adds the key to its tooltip.
+ * Gives a link a shortcut key, and adds the key to its tooltip.
  *
- * @param {string} html HTML that contains a link, for example from generalLink()
+ * @param {HTMLAnchorElement} link
  * @param {string} key
- * @return {string}
+ * @return {HTMLAnchorElement} The same link
  */
-function addPopupShortcut(html, key) {
+function addPopupShortcut(link, key) {
 	if (!getValueOf('popupShortcutKeys')) {
-		return html;
-	}
-	// Change the link in the DOM, not in the HTML string. Older browsers don't escape < and > in attribute values, so the first ">" might not be the end of the tag.
-	const template = document.createElement('template');
-	template.innerHTML = html;
-	const link = template.content.querySelector('a');
-	if (!link) {
-		return html;
+		return link;
 	}
 	link.setAttribute('popupkey', key);
 	link.title += ' [' + (key === ' ' ? popupString('spacebar') : key) + ']';
-	return template.innerHTML;
+	return link;
 }

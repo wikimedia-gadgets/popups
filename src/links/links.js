@@ -6,7 +6,7 @@
 // wikiLink    --> titledWikiLink --> generalLink
 // editCounterLink --> generalLink
 
-// TODO Make these functions return Element objects, not just raw HTML strings.
+// These functions return <a> elements, not HTML.
 
 function titledDiffLink(link) {
 	return titledWikiLink({
@@ -264,11 +264,10 @@ pg.fn.togglePreviews = function togglePreviews() {
 };
 
 function magicWatchLink(link) {
-	// Yuck!! Would require a thorough redesign to add this as a click event though ...
-	link.onclick = simplePrintf("pg.fn.modifyWatchlist('%s','%s');return false;", [
-		link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-		this.id,
-	]);
+	const title = link.article.toString(true);
+	const action = this.id;
+	// Look up the function when the link is clicked, so that user scripts can replace it. The same goes for the functions below.
+	link.onclick = () => pg.fn.modifyWatchlist(title, action);
 	return wikiLink(link);
 }
 
@@ -300,55 +299,37 @@ pg.fn.modifyWatchlist = function modifyWatchlist(title, action) {
 };
 
 function magicHistoryLink(link) {
-	// FIXME use onclick change href trick to sort this out instead of window.open
-
-	let jsUrl = '',
-		title = '',
-		onClick = '';
+	const page = link.article.toString(true);
+	let title, onclick;
 	switch (link.id) {
 		case 'lastContrib':
-			onClick = simplePrintf("pg.fn.getLastContrib('%s',%s)", [
-				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin,
-			]);
+			onclick = () => pg.fn.getLastContrib(page, link.newWin);
 			title = popupString('lastContribHint');
 			break;
 		case 'sinceMe':
-			onClick = simplePrintf("pg.fn.getDiffSinceMyEdit('%s',%s)", [
-				link.article.toString(true).split('\\').join('\\\\').split("'").join("\\'"),
-				link.newWin,
-			]);
+			onclick = () => pg.fn.getDiffSinceMyEdit(page, link.newWin);
 			title = popupString('sinceMeHint');
 			break;
 	}
-	// This link runs a function in Popups.
-	// eslint-disable-next-line no-script-url
-	jsUrl = 'javascript:' + onClick; // jshint ignore:line
-	onClick += ';return false;';
 
 	return generalLink({
-		url: jsUrl,
-		newWin: false, // can't have new windows with JS links, I think
-		title: title,
-		text: link.text,
-		noPopup: link.noPopup,
-		onclick: onClick,
-	});
-}
-
-function popupMenuLink(link) {
-	// This link runs a function in Popups.
-	// eslint-disable-next-line no-script-url
-	const jsUrl = simplePrintf('javascript:pg.fn.%s()', [link.id]); // jshint ignore:line
-	const title = popupString(simplePrintf('%sHint', [link.id]));
-	const onClick = simplePrintf('pg.fn.%s();return false;', [link.id]);
-	return generalLink({
-		url: jsUrl,
+		url: '',
 		newWin: false,
 		title: title,
 		text: link.text,
 		noPopup: link.noPopup,
-		onclick: onClick,
+		onclick: onclick,
+	});
+}
+
+function popupMenuLink(link) {
+	return generalLink({
+		url: '',
+		newWin: false,
+		title: popupString(link.id + 'Hint'),
+		text: link.text,
+		noPopup: link.noPopup,
+		onclick: () => pg.fn[link.id](),
 	});
 }
 
@@ -422,8 +403,8 @@ function specialLink(link) {
  * when you hover over the link
  * @param {boolean} link.newWin Should open in a new Window
  * @param {number} link.noPopup Should nest new popups from link (0 or 1)
- * @param {string} link.onclick
- * @return {string|null} null if no url is given
+ * @param {Function} [link.onclick] What to do when the link is clicked, instead of following it
+ * @return {HTMLAnchorElement|null} null if no url is given
  */
 function generalLink(link) {
 	if (typeof link.url === 'undefined') {
@@ -434,10 +415,11 @@ function generalLink(link) {
 
 	elem.href = link.url;
 	elem.title = link.title || '';
-	// The onclick event adds raw JS in textual form to the HTML.
-	// TODO: We should look into removing this, and/or auditing what gets sent.
-	if ( link.onclick ) {
-		elem.setAttribute( 'onclick', link.onclick );
+	if (link.onclick) {
+		elem.addEventListener('click', (event) => {
+			event.preventDefault();
+			link.onclick();
+		});
 	}
 
 	if ( link.noPopup ) {
@@ -458,18 +440,7 @@ function generalLink(link) {
 	}
 	elem.innerText = pg.unescapeQuotesHTML(link.text);
 
-	return elem.outerHTML;
-}
-
-function appendParamsToLink(linkstr, params) {
-	const template = document.createElement('template');
-	template.innerHTML = linkstr;
-	const link = template.content.querySelector('a[href]');
-	if (!link) {
-		return null;
-	}
-	link.setAttribute('href', link.getAttribute('href') + '&' + params);
-	return template.innerHTML;
+	return elem;
 }
 
 function changeLinkTargetLink(link) {
@@ -539,12 +510,21 @@ function changeLinkTargetLink(link) {
 	cmd += link.watch === undefined || link.watch === null ? '' : '&autowatch=' + encodeURIComponent(link.watch);
 	cmd += '&autosummary=' + encodeURIComponent(link.summary);
 	cmd += '&autoimpl=' + encodeURIComponent(popupString('autoedit_version'));
-	return appendParamsToLink(editLink, cmd);
+	editLink.setAttribute('href', editLink.getAttribute('href') + '&' + cmd);
+	return editLink;
 }
 
+/**
+ * Says where a redirect goes, with links to fix the redirect or a link to the target.
+ *
+ * @param {Title} redirMatch
+ * @param {Title} article
+ * @return {DocumentFragment}
+ */
 function redirLink(redirMatch, article) {
 	// NB redirMatch is in wikiText
 	let ret = '';
+	let links = [];
 
 	if (getValueOf('popupAppendRedirNavLinks') && getValueOf('popupNavLinks')) {
 		ret += '<hr />';
@@ -584,25 +564,25 @@ function redirLink(redirMatch, article) {
 				}),
 				'R'
 			);
-			ret += tprintf('Redirects to: (Fix %s or %s)', [fixTargetLink, fixTargetAndLabelLink]);
+			links = [fixTargetLink, fixTargetAndLabelLink];
+			// Translations can change the order of the links.
+			ret += tprintf('Redirects to: (Fix %s or %s)', links.map((link, index) => nodePlaceholder(index)));
 		} else {
 			ret += popupString('Redirects') + popupString(' to ');
 		}
-
-		return ret;
 	} else {
-		return (
-			'<br> ' +
-			popupString('Redirects') +
-			popupString(' to ') +
+		ret += '<br> ' + popupString('Redirects') + popupString(' to ') + nodePlaceholder(0);
+		links = [
 			titledWikiLink({
 				article: new Title().fromWikiText(redirMatch),
 				action: 'view' /* FIXME: newWin */,
 				text: safeDecodeURI(redirMatch),
 				title: popupString('Bypass redirect'),
-			})
-		);
+			}),
+		];
 	}
+
+	return htmlToFragment(ret, links);
 }
 
 function arinLink(link) {

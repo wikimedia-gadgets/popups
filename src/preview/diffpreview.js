@@ -124,9 +124,9 @@ function updateThankLink(navpop, article) {
 	if (!thank || thank.querySelector('a')) {
 		return;
 	}
-	thank.outerHTML = navlinkStringToHTML('<<thank|send thanks>>', article, {
+	thank.replaceWith(renderNavlinkString('<<thank|send thanks>>', article, {
 		diff: String(navpop.diffData.newRev.revid),
-	});
+	}));
 }
 
 /**
@@ -429,5 +429,5 @@ function diffDatesTableRow(revision, label) {
 		text: label,
 		title: label,
 	});
-	return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [revlink, txt]);
+	return simplePrintf('<tr><td>%s</td><td>%s</td></tr>', [revlink.outerHTML, txt]);
 }

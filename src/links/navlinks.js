@@ -58,10 +58,10 @@ function defaultNavlinkSpec() {
 	return str;
 }
 
-function navLinksHTML(article, hint, params) {
+function renderNavLinks(article, hint, params) {
 	const str = '<span class="popupNavLinks">' + defaultNavlinkSpec() + '</span>';
 	// BAM
-	return navlinkStringToHTML(str, article, params);
+	return renderNavlinkString(str, article, params);
 }
 
 function expandConditionalNavlinkString(navlinkString, article, params, recursionCount) {
@@ -209,9 +209,17 @@ function navlinkDepth(magic, navlinkString) {
 //                                    and visible text 'fubar'
 //              if(test){...} and if(test){...}else{...} work too (nested ok)
 
-function navlinkStringToHTML(navlinkString, article, params) {
+/**
+ * @param {string} navlinkString
+ * @param {Title} article
+ * @param {Object} params
+ * @return {DocumentFragment}
+ */
+function renderNavlinkString(navlinkString, article, params) {
 	const p = navlinkStringToArray(navlinkString, article, params);
+	// An HTML tag can start and end in different parts of the string, with links in between. So make the HTML of the whole string first, with placeholders for the links.
 	let html = '';
+	const links = [];
 	let menudepth = 0; // nested menus not currently allowed, but doesn't do any harm to code for it
 	let menurowdepth = 0;
 	for (let i = 0; i < p.length; ++i) {
@@ -220,44 +228,45 @@ function navlinkStringToHTML(navlinkString, article, params) {
 			menudepth += navlinkDepth('menu', p[i]);
 			menurowdepth += navlinkDepth('menurow', p[i]);
 		} else if (typeof p[i].type !== 'undefined' && p[i].type === 'navlinkTag') {
+			const placeholder = nodePlaceholder(links.length);
+			links.push(p[i].render());
 			if (menudepth > 0 && menurowdepth === 0) {
-				html += '<li class="popup_menu_item">' + p[i].html() + '</li>';
+				html += '<li class="popup_menu_item">' + placeholder + '</li>';
 			} else {
-				html += p[i].html();
+				html += placeholder;
 			}
 		}
 	}
-	return html;
+	return htmlToFragment(html, links);
 }
 
 function NavlinkTag() {
 	this.type = 'navlinkTag';
 }
 
-NavlinkTag.prototype.html = function () {
+/**
+ * @return {HTMLSpanElement} Contains the link. It's empty if there is no link, for example because the tag is about a user and the page isn't a user page.
+ */
+NavlinkTag.prototype.render = function () {
 	this.getNewWin();
 	this.getPrintFunction();
-	let html = '';
-	let opening, closing;
-	const tagType = 'span';
-	if (!tagType) {
-		opening = '';
-		closing = '';
-	} else {
-		opening = '<' + tagType + ' class="popup_' + this.id + '">';
-		closing = '</' + tagType + '>';
-	}
+	const span = document.createElement('span');
+	// The class is popup_ and the ID of the tag, for example popup_history.
+	// eslint-disable-next-line mediawiki/class-doc
+	span.className = 'popup_' + this.id;
 	if (typeof this.print !== 'function') {
 		errlog('Oh dear - invalid print function for a navlinkTag, id=' + this.id);
-	} else {
-		html = this.print(this);
-		if (typeof html !== typeof '') {
-			html = '';
-		} else if (typeof this.shortcut !== 'undefined') {
-			html = addPopupShortcut(html, this.shortcut);
-		}
+		return span;
 	}
-	return opening + html + closing;
+	// This is a link, or null if there is no link, or a string if the type of the tag is unknown.
+	const content = this.print(this);
+	if (content instanceof Element && typeof this.shortcut !== 'undefined') {
+		addPopupShortcut(content, this.shortcut);
+	}
+	if (content) {
+		span.append(content);
+	}
+	return span;
 };
 
 NavlinkTag.prototype.getNewWin = function () {
@@ -406,7 +415,7 @@ NavlinkTag.prototype.getPrintFunction = function () {
 			this.sep = '/';
 			this.article.value = this.diff !== 'prev' ? this.diff : this.oldid;
 			// Special:Thanks only accepts revision IDs, not words like "cur" and "next". If the ID isn't known yet, leave the link out. updateThankLink() adds it later.
-			this.print = /^[1-9][0-9]*$/.test(this.article.value) ? specialLink : () => '';
+			this.print = /^[1-9][0-9]*$/.test(this.article.value) ? specialLink : () => null;
 			break;
 		case 'unwatch':
 		case 'watch':

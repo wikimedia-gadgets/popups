@@ -174,3 +174,29 @@ pg.unescapeQuotesHTML = function (html) {
 	txt.innerHTML = html;
 	return txt.value;
 };
+
+/**
+ * Turns HTML into DOM nodes. Use nodePlaceholder() to put nodes that already exist into it, such as a link with a click handler.
+ *
+ * @param {string} html
+ * @param {Node[]} [nodes] The nodes that replace the placeholders
+ * @return {DocumentFragment}
+ */
+function htmlToFragment(html, nodes) {
+	const template = document.createElement('template');
+	template.innerHTML = html;
+	for (const placeholder of Array.from(template.content.querySelectorAll('[data-popups-node]'))) {
+		placeholder.replaceWith(nodes[placeholder.dataset.popupsNode]);
+	}
+	return template.content;
+}
+
+/**
+ * HTML that htmlToFragment() replaces with a node.
+ *
+ * @param {number} index The index of the node in the list of nodes
+ * @return {string}
+ */
+function nodePlaceholder(index) {
+	return '<span data-popups-node="' + index + '"></span>';
+}

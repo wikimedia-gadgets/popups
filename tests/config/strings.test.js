@@ -1,6 +1,6 @@
 'use strict';
 
-const { loadPopups, parseHTML } = require( '../helper.js' );
+const { loadPopups, wrapInDiv } = require( '../helper.js' );
 const fs = require( 'fs' );
 const path = require( 'path' );
 
@@ -86,7 +86,7 @@ describe( 'strings.js', () => {
 		test( 'translates the links, tooltips and menu titles in a popup', () => {
 			window.popupStrings = { actions: 'Aktionen', 'talk page': 'Diskussion', editHint: 'Inhalt von %s bearbeiten' };
 			const x = { article: new popups.Title( 'Foo' ), params: {}, navpop: { idNumber: 1 } };
-			const links = parseHTML( '<div>' + popups.pg.structures.shortmenus.popupTopLinks( x ) + '</div>' );
+			const links = wrapInDiv( popups.pg.structures.shortmenus.popupTopLinks( x ) );
 			expect( links.querySelector( '.popup_drop > a' ).textContent ).toBe( 'Aktionen' );
 			expect( links.querySelector( '.popup_talk a' ).textContent ).toBe( 'Diskussion' );
 			expect( links.querySelector( '.popup_edit a' ).title ).toBe( 'Inhalt von Foo bearbeiten' );

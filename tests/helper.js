@@ -120,6 +120,18 @@ function parseHTML( html ) {
 }
 
 /**
+ * Puts nodes or text in a new <div>, for example the DocumentFragment that a function returned.
+ *
+ * @param {...(HTMLElement|string)} nodes
+ * @return {HTMLElement}
+ */
+function wrapInDiv( ...nodes ) {
+	const div = document.createElement( 'div' );
+	div.append( ...nodes );
+	return div;
+}
+
+/**
  * Creates an edit form like the one on MediaWiki's edit page.
  *
  * @param {string} text The text to put in the textbox
@@ -136,4 +148,4 @@ function createEditForm( text ) {
 	return form;
 }
 
-module.exports = { FakeXHR, createEditForm, loadPopups, parseHTML, runGadget };
+module.exports = { FakeXHR, createEditForm, loadPopups, parseHTML, runGadget, wrapInDiv };

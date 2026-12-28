@@ -1,5 +1,12 @@
 /**
  * this has to use a timer loop as we don't know if the DOM element exists when we want to set the text
+ *
+ * @param {string|Node} str HTML or a node. Use a node if it contains links with click handlers.
+ * @param {string} elementId
+ * @param {number} [popupId]
+ * @param {Function} [onSuccess]
+ * @param {boolean} [append] Keep what is already in the element
+ * @return {boolean|null}
  */
 function setPopupHTML(str, elementId, popupId, onSuccess, append) {
 	if (typeof popupId === 'undefined') {
