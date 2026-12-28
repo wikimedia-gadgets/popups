@@ -9,6 +9,18 @@ describe( 'htmloutput.js', () => {
 		popups = await loadPopups();
 	} );
 
+	test( 'setPopupHTML() appends HTML without replacing what is already there', () => {
+		const element = parseHTML( '<div id="popupPreview41"><a>first</a></div>' );
+		document.body.appendChild( element );
+		const first = element.firstElementChild;
+		first.onclick = jest.fn();
+		popups.setPopupHTML( '<b>second</b>', 'popupPreview', 41, null, true );
+		element.remove();
+		expect( element.innerHTML ).toBe( '<a>first</a><b>second</b>' );
+		expect( element.firstElementChild ).toBe( first );
+		expect( first.onclick ).not.toBeNull();
+	} );
+
 	test( 'flatten() flattens nested arrays', () => {
 		expect( popups.flatten( [ 'a', [ 'b', [ 'c' ] ], 'd' ] ) ).toEqual( [ 'a', 'b', 'c', 'd' ] );
 	} );

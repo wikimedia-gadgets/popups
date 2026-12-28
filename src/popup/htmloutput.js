@@ -12,7 +12,8 @@ function setPopupHTML(content, elementId, popupId, onSuccess, append) {
 			popupElement.innerHTML = '';
 		}
 		if (isString(content)) {
-			popupElement.innerHTML += content;
+			// Don't use innerHTML +=, which turns what is already there into HTML and parses it again, and removes its event handlers.
+			popupElement.insertAdjacentHTML('beforeend', content);
 		} else {
 			popupElement.appendChild(content);
 		}

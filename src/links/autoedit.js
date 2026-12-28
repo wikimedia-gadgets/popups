@@ -31,16 +31,19 @@ function parseCmd(text) {
 
 /**
  * FIXME: Only used once here, confusing with native (and more widely-used) unescape, should probably be replaced
- * Then again, unescape is semi-soft-deprecated, so we should look into replacing that too
  */
 function unEscape(text, separator) {
-	return text
-		.split('\\\\')
-		.join('\\')
-		.split('\\' + separator)
-		.join(separator)
-		.split('\\n')
-		.join('\n');
+	// Do this in one pass, so that an escaped backslash followed by "n" or the separator stays a backslash.
+	return text.replace(/\\([\s\S])/g, (match, char) => {
+		if (char === 'n') {
+			return '\n';
+		}
+		if (char === '\\' || char === separator) {
+			return char;
+		}
+		// Keep other escapes, such as "\[" in regular expressions.
+		return match;
+	});
 }
 
 function parseSubstitute(text) {
@@ -135,10 +138,16 @@ function autoEdit() {
 		if (mw.util.getParamValue('autoimpl') !== popupString('autoedit_version')) {
 			return false;
 		}
-		if (
-			mw.util.getParamValue('autowatchlist') &&
-			mw.util.getParamValue('actoken') === autoClickToken()
-		) {
+		// Only do what a link that popups made in this browser session asks for. Otherwise any website could link to an edit page that already has changes and an edit summary in it.
+		if (mw.util.getParamValue('actoken') !== autoClickToken()) {
+			// The link may just be old, if its page was open for longer than the session lasted.
+			mw.notify(
+				popupString('Change could not be made. Please reload the page that initiated this action and try again.'),
+				{ title: popupString('Navigation popups'), type: 'warn', autoHide: false }
+			);
+			return false;
+		}
+		if (mw.util.getParamValue('autowatchlist')) {
 			pg.fn.modifyWatchlist(mw.util.getParamValue('title'), mw.util.getParamValue('action'));
 		}
 		if (!document.editform) {
@@ -149,37 +158,50 @@ function autoEdit() {
 		}
 		autoEdit.alreadyRan = true;
 		const cmdString = mw.util.getParamValue('autoedit');
-		if (cmdString) {
-			try {
-				const editbox = document.editform.wpTextbox1;
-				const cmdList = parseCmd(cmdString);
-				const input = editbox.value;
-				const output = execCmds(input, cmdList);
-				editbox.value = output;
-			} catch (dang) {
-				return;
-			}
-			// wikEd user script compatibility
-			if (typeof wikEdUseWikEd !== 'undefined') {
-				if (wikEdUseWikEd === true) {
-					WikEdUpdateFrame();
-				}
-			}
-		}
-		setCheckbox('autominor', document.editform.wpMinoredit);
-		setCheckbox('autowatch', document.editform.wpWatchthis);
+		// If the commands fail, stop, so that the edit isn't saved.
+		Promise.resolve(cmdString && autoEditText(cmdString)).then(autoEditFinish, () => {});
+	});
+}
 
-		const rvid = mw.util.getParamValue('autorv');
-		if (rvid) {
-			const url =
-				pg.wiki.apiwikibase +
-				'?action=query&format=json&formatversion=2&prop=revisions&revids=' +
-				rvid;
-			startDownload(url, null, autoEditSetSummary);
-		} else {
-			autoEditSetSummary();
+/**
+ * Runs the autoedit commands on the text in the edit box. This uses jquery.textSelection, so that it also works if the text is in another editor, such as CodeMirror's syntax highlighting, instead of the textarea.
+ *
+ * @param {string} cmdString The autoedit commands, such as "s/foo/bar/g"
+ * @return {jQuery.Promise} Resolves when the text has been changed
+ */
+function autoEditText(cmdString) {
+	// Loaded here on purpose, only when there is an autoedit. As a gadget dependency it would load on every page view.
+	return mw.loader.using('jquery.textSelection').then(() => {
+		const $editbox = $(document.editform.wpTextbox1);
+		const cmdList = parseCmd(cmdString);
+		const output = execCmds($editbox.textSelection('getContents'), cmdList);
+		$editbox.textSelection('setContents', output);
+		// wikEd user script compatibility
+		if (typeof wikEdUseWikEd !== 'undefined') {
+			if (wikEdUseWikEd === true) {
+				WikEdUpdateFrame();
+			}
 		}
 	});
+}
+
+/**
+ * Sets the checkboxes and the edit summary after the text has been changed, and then clicks the button.
+ */
+function autoEditFinish() {
+	setCheckbox('autominor', document.editform.wpMinoredit);
+	setCheckbox('autowatch', document.editform.wpWatchthis);
+
+	const rvid = mw.util.getParamValue('autorv');
+	if (rvid) {
+		const url =
+			pg.wiki.apiwikibase +
+			'?action=query&format=json&formatversion=2&prop=revisions&revids=' +
+			rvid;
+		startDownload(url, null, autoEditSetSummary);
+	} else {
+		autoEditSetSummary();
+	}
 }
 
 function autoEditSetSummary(download) {
