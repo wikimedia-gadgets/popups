@@ -85,5 +85,7 @@ describe( 'pageinfo.js', () => {
 	test( 'formatBytes() switches to kilobytes for larger pages', () => {
 		expect( popups.formatBytes( 949 ) ).toBe( '949&nbsp;bytes' );
 		expect( popups.formatBytes( 12345 ) ).toBe( '12.3kB' );
+		expect( popups.formatBytes( 949949 ) ).toBe( '949.9kB' );
+		expect( popups.formatBytes( 1234567 ) ).toBe( '1.2MB' );
 	} );
 } );

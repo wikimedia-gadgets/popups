@@ -22,6 +22,8 @@ pg.string = {
 	'This page does not exist': 'This page does not exist',
 	'deletion log': 'deletion log',
 	kB: 'kB',
+	MB: 'MB',
+	'%s × %s pixels': '%s × %s pixels',
 	bytes: 'bytes',
 	day: 'day',
 	days: 'days',
