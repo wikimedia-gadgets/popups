@@ -250,6 +250,7 @@ pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 	const jsHistory = '<<lastContrib|last set of edits>><<sinceMe|changes since mine>>';
 	const linkshere = '<<whatLinksHere|shortcut=l|what links here>>';
 	const related = '<<relatedChanges|shortcut=r|related changes>>';
+	const pageLog = '<<pagelog|page log>>';
 	const pageviews = 'if(wikimedia){<<pageviews|page views>>}';
 	const search =
 		'<menurow><<search|shortcut=s>>if(wikimedia){|<<globalsearch|shortcut=g|global>>}' +
@@ -282,7 +283,7 @@ pg.structures.menus.popupTopLinks = function (popupInfo, shorter) {
 	if (!shorter) {
 		parts.push(jsHistory);
 	}
-	parts.push(move + linkshere + related + pageviews);
+	parts.push(move + linkshere + related + pageLog + pageviews);
 	if (!shorter) {
 		parts.push(nullPurge + search);
 	}
@@ -380,5 +381,5 @@ pg.structures.lite.popupLayout = function () {
 };
 pg.structures.lite.popupTitle = function (popupInfo) {
 	log(popupInfo.article + ': structures.lite.popupTitle');
-	return '<div><span class="popup_mainlink"><b>' + popupInfo.article.toString() + '</b></span></div>';
+	return '<div><span class="popup_mainlink"><b>' + entify(popupInfo.article.toString()) + '</b></span></div>';
 };

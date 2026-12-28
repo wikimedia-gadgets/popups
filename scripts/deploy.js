@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// Deploys the gadget to the wiki given in scripts/credentials.json. Use --dry-run to see what would be deployed without editing.
-// https://gadget-deploy.toolforge.org/ writes scripts/credentials.json itself and then runs `npm run deploy`, so this script must not prompt for input.
+// Deploys the gadget to the wiki given in API_URL env var. Use --dry-run to see what would be deployed without editing.
+// https://gadget-deploy.toolforge.org/ provides API_URL and ACCESS_TOKEN itself and then runs `npm run deploy`, so this script must not prompt for input.
 // Adapted from https://github.com/wikimedia-gadgets/shortdesc-helper/blob/master/scripts/deploy.js
 
 const fs = require( 'fs' );
@@ -11,7 +11,6 @@ const { execFileSync } = require( 'child_process' );
 const { buildPopups } = require( './build.js' );
 
 const ROOT = path.join( __dirname, '..' );
-const CREDENTIALS_FILE = path.join( __dirname, 'credentials.json' );
 const USER_AGENT = 'popups-deploy/1.0 (https://github.com/wikimedia-gadgets/popups)';
 
 // The stylesheet goes first, so that new JavaScript never runs with old styles.
@@ -29,16 +28,13 @@ const TARGETS = [
 ];
 
 function readCredentials() {
-	let credentials;
-	try {
-		credentials = JSON.parse( fs.readFileSync( CREDENTIALS_FILE, 'utf8' ) );
-	} catch ( err ) {
-		throw new Error( `Could not read scripts/credentials.json (see scripts/credentials.example.json): ${ err.message }` );
+	if ( !process.env.API_URL || !process.env.ACCESS_TOKEN ) {
+		throw new Error( 'env vars must contain API_URL (the URL of the wiki\'s api.php) and ACCESS_TOKEN (an OAuth 2 access token).' );
 	}
-	if ( !credentials.site || !credentials.accessToken ) {
-		throw new Error( 'scripts/credentials.json must contain "site" (the URL of the wiki\'s api.php) and "accessToken" (an OAuth 2 access token).' );
-	}
-	return credentials;
+	return {
+		site: process.env.API_URL,
+		accessToken: process.env.ACCESS_TOKEN
+	};
 }
 
 function git( ...args ) {
@@ -121,4 +117,4 @@ if ( require.main === module ) {
 	} );
 }
 
-module.exports = { main, CREDENTIALS_FILE };
+module.exports = { main };

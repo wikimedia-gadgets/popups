@@ -38,6 +38,18 @@ describe( 'titles.js', () => {
 		expect( Title.fromURL( 'https://en.wikipedia.org/wiki/Foo%FF' ).toString() ).toBe( 'Foo%FF' );
 	} );
 
+	test.each( [
+		[ 'Foo bar#Some_section', 'Foo bar#Some section', 'Foo_bar#Some_section' ],
+		[ 'Foo#Why%3F', 'Foo#Why?', 'Foo#Why%3F' ],
+		[ 'Why%3F', 'Why?', 'Why%3F' ],
+		[ 'Foo#100%25_cotton', 'Foo#100% cotton', 'Foo#100%25_cotton' ],
+		[ '100% Wolf', '100% Wolf', '100%25_Wolf' ]
+	] )( 'decodes percent-encoding in the wikilink %j', ( wikitext, expectedTitle, expectedUrl ) => {
+		const title = Title.fromWikiText( wikitext );
+		expect( title.toString() ).toBe( expectedTitle );
+		expect( title.urlString() ).toBe( expectedUrl );
+	} );
+
 	test( 'converts between articles and talk pages', () => {
 		expect( new Title( 'Foo' ).talkPage().toString() ).toBe( 'Talk:Foo' );
 		expect( new Title( 'User:Foo' ).talkPage().urlString() ).toBe( 'User_talk:Foo' );
@@ -91,6 +103,18 @@ describe( 'titles.js', () => {
 		expect( isPopupLink( '/wiki/Special:Contributions/Example' ) ).toBe( true );
 		expect( isPopupLink( '/wiki/Special:RecentChanges' ) ).toBe( false );
 		expect( isPopupLink( 'https://example.org/wiki/Foo' ) ).toBe( false );
+	} );
+
+	// https://phabricator.wikimedia.org/T395898
+	test( 'does not give popups to links to talk page comments and threads, or to button links', () => {
+		const isPopupLink = ( html ) => popups.isPopupLink( parseHTML( html ) );
+		expect( isPopupLink( '<a class="ext-discussiontools-init-timestamplink" href="/wiki/Talk:Foo">12:00, 1 January 2024</a>' ) ).toBe( false );
+		expect( isPopupLink( '<a href="/wiki/Talk:Foo#c-Example-20240130130500-Some_heading">Latest comment</a>' ) ).toBe( false );
+		expect( isPopupLink( '<a href="/wiki/Talk:Foo#h-Some_heading-20240130130500">Latest thread</a>' ) ).toBe( false );
+		expect( isPopupLink( '<a role="button" href="/wiki/Talk:Foo">subscribe</a>' ) ).toBe( false );
+		// Normal section links still get popups, even if the section's name starts with "c-".
+		expect( isPopupLink( '<a href="/wiki/Talk:Foo#Some_heading">section</a>' ) ).toBe( true );
+		expect( isPopupLink( '<a href="/wiki/Foo#c-section">section</a>' ) ).toBe( true );
 	} );
 
 	test( 'only gives popups to link elements', () => {
