@@ -30,6 +30,13 @@ describe( 'structures.js', () => {
 		expect( shortMenus.querySelector( '.popup_edit a' ).textContent ).toBe( 'edit' );
 	} );
 
+	// https://phabricator.wikimedia.org/T140708
+	test.each( [ 'menus', 'shortmenus' ] )( 'the actions menu in %s links to the page views', ( structure ) => {
+		const link = topLinks( structure, 'Foo bar' ).querySelector( '.popup_pageviews a' );
+		expect( link.textContent ).toBe( 'page views' );
+		expect( link.href ).toContain( 'https://pageviews.wmcloud.org/?project=en.wikipedia.org&pages=Foo_bar' );
+	} );
+
 	// https://phabricator.wikimedia.org/T138907
 	test.each( [ 'menus', 'shortmenus' ] )( 'the actions menu in %s links to the page log', ( structure ) => {
 		const link = topLinks( structure, 'Foo bar' ).querySelector( '.popup_pagelog a' );
