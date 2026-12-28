@@ -36,9 +36,10 @@ describe( 'tools.js', () => {
 		expect( popups.anyChild( undefined ) ).toBeNull();
 	} );
 
-	test( 'zeroFill() pads numbers', () => {
+	test( 'zeroFill() pads numbers to two digits, also when it is passed to map()', () => {
 		expect( popups.zeroFill( 5 ) ).toBe( '05' );
 		expect( popups.zeroFill( 12 ) ).toBe( '12' );
-		expect( popups.zeroFill( 5, 3 ) ).toBe( '005' );
+		expect( popups.zeroFill( 2024 ) ).toBe( '2024' );
+		expect( [ 2024, 1, 2 ].map( popups.zeroFill ) ).toEqual( [ '2024', '01', '02' ] );
 	} );
 } );

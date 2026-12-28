@@ -93,12 +93,8 @@ function isString(x) {
 	return typeof x === 'string' || x instanceof String;
 }
 
-function isRegExp(x) {
-	return x instanceof RegExp;
-}
-
-function zeroFill(value, min) {
-	return value.toString().padStart(min || 2, '0');
+function zeroFill(number) {
+	return String(number).padStart(2, '0');
 }
 
 pg.escapeQuotesHTML = function (text) {

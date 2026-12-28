@@ -136,7 +136,7 @@ Previewmaker.prototype.makeRegexp = function (pattern, prefix, suffix) {
 	let flags = '';
 	if (isString(pattern)) {
 		reStr = prefix + literalizeRegex(pattern) + suffix;
-	} else if (isRegExp(pattern)) {
+	} else if (pattern instanceof RegExp) {
 		let source = pattern.toString().slice(1);
 		const parts = source.split('/');
 		flags = parts[parts.length - 1];
