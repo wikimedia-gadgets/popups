@@ -48,6 +48,38 @@ describe( 'actions.js', () => {
 		expect( FakeXHR.requests[ 0 ].url ).toContain( 'titles=Example_page' );
 	} );
 
+	test.each( [
+		[ 'a preview', '/wiki/Failing_page', '<html>' ],
+		[ 'a preview', '/wiki/Failing_page_2', { error: { code: 'readonly', info: 'Some error' } } ],
+		[ 'a history', '/w/index.php?title=Failing_page&action=history', '<html>' ],
+		[ 'a history', '/w/index.php?title=Failing_page_2&action=history', { error: { code: 'readonly', info: 'Some error' } } ]
+	] )( 'downloads %s again when hovering over the link %s again after the response %j', ( name, href, response ) => {
+		jest.useFakeTimers();
+		FakeXHR.requests = [];
+		const link = parseHTML( `<a href="${ href }">Example</a>` );
+		const hover = () => {
+			popups.Navpopup.tracker.setPosition( 10, 10 );
+			popups.showPopupForLink( link );
+			jest.advanceTimersByTime( 1000 );
+			expect( link.navpopup.isVisible() ).toBe( true );
+		};
+		hover();
+		expect( FakeXHR.requests ).toHaveLength( 1 );
+		FakeXHR.requests[ 0 ].respond( response );
+		link.navpopup.hide();
+
+		hover();
+		expect( FakeXHR.requests ).toHaveLength( 2 );
+		FakeXHR.requests[ 1 ].respond( { query: { pages: [ { title: 'Failing page', missing: true } ] } } );
+		link.navpopup.hide();
+
+		// The second download succeeded, so there is nothing left to do.
+		hover();
+		expect( FakeXHR.requests ).toHaveLength( 2 );
+		link.navpopup.hide();
+		link.navpopup.mainDiv.remove();
+	} );
+
 	test( 'anchorize() skips to the linked section', () => {
 		const wikitext = 'Intro\n== First ==\nOne\n== Second [[link|one]] ==\nTwo';
 		expect( popups.anchorize( wikitext, 'First' ) ).toBe( '== First ==\nOne\n== Second [[link|one]] ==\nTwo' );
@@ -96,5 +128,18 @@ describe( 'actions.js', () => {
 		link.onmousedown();
 		link.navpopup.mainDiv.remove();
 		link.remove();
+	} );
+
+	test.each( [
+		[ null ],
+		[ { error: { code: 'badvalue', info: 'Some error' } } ]
+	] )( "insertPreview() doesn't show a preview if there is no wikitext, but %j", ( data ) => {
+		const element = parseHTML( '<div id="popupPreview23"></div>' );
+		document.body.appendChild( element );
+		const article = new popups.Title( 'Foo' );
+		const owner = { idNumber: 23, visible: true, redir: 0, article, originalArticle: article };
+		expect( () => popups.insertPreview( { data, owner } ) ).not.toThrow();
+		element.remove();
+		expect( element.innerHTML ).toBe( '' );
 	} );
 } );

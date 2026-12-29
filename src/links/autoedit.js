@@ -208,7 +208,7 @@ function autoEditSetSummary(download) {
 	let summary = mw.util.getParamValue('autosummary');
 	let summaryprompt = mw.util.getParamValue('autosummaryprompt');
 	let summarynotice = '';
-	if (download && download.data && mw.util.getParamValue('autorv')) {
+	if (download && mw.util.getParamValue('autorv')) {
 		const rvSummary = getRvSummary(summary, download.data);
 		if (rvSummary === false) {
 			summaryprompt = true;
@@ -281,9 +281,8 @@ function bannerMessage(message) {
 	}
 }
 
-function getRvSummary(template, json) {
+function getRvSummary(template, jsObject) {
 	try {
-		const jsObject = getJsObject(json);
 		const edit = anyChild(jsObject.query.pages).revisions[0];
 		const timestamp = edit.timestamp
 			.split(/[A-Z]/g)

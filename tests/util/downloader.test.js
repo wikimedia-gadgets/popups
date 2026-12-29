@@ -18,9 +18,24 @@ describe( 'downloader.js', () => {
 		const download = popups.startDownload( 'https://en.wikipedia.org/example', 1, callback );
 		expect( FakeXHR.requests[ 0 ].method ).toBe( 'GET' );
 		expect( FakeXHR.requests[ 0 ].url ).toBe( 'https://en.wikipedia.org/example' );
-		FakeXHR.requests[ 0 ].respond( 'some data' );
+		FakeXHR.requests[ 0 ].respond( { query: {} } );
 		expect( callback ).toHaveBeenCalledWith( download );
-		expect( download.data ).toBe( 'some data' );
+		expect( download.data ).toEqual( { query: {} } );
+	} );
+
+	test.each( [
+		[ '<html>', null, 'errlog', 'Invalid JSON from https://en.wikipedia.org/example' ],
+		[ { error: { code: 'badvalue', info: 'Some error' } }, expect.anything(), 'errlog', 'badvalue: Some error' ],
+		[ { warnings: { query: { warnings: 'Some warning' } } }, expect.anything(), 'log', 'query: Some warning' ]
+	] )( 'logs problems with the API response %j', ( response, data, logFunction, message ) => {
+		const original = window[ logFunction ];
+		window[ logFunction ] = jest.fn();
+		const callback = jest.fn();
+		popups.startDownload( 'https://en.wikipedia.org/example', 10, callback );
+		FakeXHR.requests[ 0 ].respond( response );
+		expect( window[ logFunction ] ).toHaveBeenCalledWith( message );
+		window[ logFunction ] = original;
+		expect( callback.mock.calls[ 0 ][ 0 ].data ).toEqual( data );
 	} );
 
 	test( 'keeps track of the downloads that are in progress', () => {
@@ -59,9 +74,9 @@ describe( 'downloader.js', () => {
 		const callback = jest.fn();
 		const download = popups.startDownload( 'https://en.wikipedia.org/example', 6, callback );
 		FakeXHR.requests[ 0 ].respond( '', 0 );
-		FakeXHR.requests[ 1 ].respond( 'some data' );
+		FakeXHR.requests[ 1 ].respond( { query: {} } );
 		expect( callback ).toHaveBeenCalledWith( download );
-		expect( download.data ).toBe( 'some data' );
+		expect( download.data ).toEqual( { query: {} } );
 	} );
 
 	test( "doesn't retry downloads that were aborted or that would fail again", () => {

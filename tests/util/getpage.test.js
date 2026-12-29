@@ -18,8 +18,24 @@ describe( 'getpage.js', () => {
 	test( 'downloads a page that is not in the cache', () => {
 		const onComplete = jest.fn();
 		popups.getPageWithCaching( url, onComplete, { idNumber: 1 } );
-		FakeXHR.requests[ 0 ].respond( 'page text' );
-		expect( onComplete.mock.calls[ 0 ][ 0 ].data ).toBe( 'page text' );
+		FakeXHR.requests[ 0 ].respond( { query: {} } );
+		expect( onComplete.mock.calls[ 0 ][ 0 ].data ).toEqual( { query: {} } );
+		expect( popups.findInPageCache( url ) ).toBe( 0 );
+	} );
+
+	test.each( [
+		[ '' ],
+		[ '<html>' ],
+		[ { error: { code: 'readonly', info: 'Some error' } } ]
+	] )( 'downloads a page again after the response %j', ( response ) => {
+		const onComplete = jest.fn();
+		popups.getPageWithCaching( url, onComplete, { idNumber: 1 } );
+		FakeXHR.requests[ 0 ].respond( response );
+		expect( onComplete ).toHaveBeenCalledTimes( 1 );
+		popups.getPageWithCaching( url, onComplete, { idNumber: 1 } );
+		expect( FakeXHR.requests ).toHaveLength( 2 );
+		FakeXHR.requests[ 1 ].respond( { query: {} } );
+		expect( onComplete.mock.calls[ 1 ][ 0 ].data ).toEqual( { query: {} } );
 		expect( popups.findInPageCache( url ) ).toBe( 0 );
 	} );
 
@@ -37,7 +53,7 @@ describe( 'getpage.js', () => {
 		const onComplete = jest.fn();
 		const download = popups.getPage( url, onComplete, { idNumber: 1 } );
 		download.abort();
-		FakeXHR.requests[ 0 ].respond( 'page text' );
+		FakeXHR.requests[ 0 ].respond( { query: {} } );
 		expect( onComplete ).not.toHaveBeenCalled();
 		expect( popups.findInPageCache( url ) ).toBe( -1 );
 	} );

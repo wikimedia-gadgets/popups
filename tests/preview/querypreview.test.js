@@ -12,7 +12,7 @@ describe( 'querypreview.js', () => {
 	} );
 
 	const parse = ( html ) => parseHTML( '<div>' + html + '</div>' );
-	const download = ( data ) => ( { data: JSON.stringify( data ) } );
+	const download = ( data ) => ( { data } );
 
 	test( 'downloads the data and shows it in the popup', () => {
 		FakeXHR.requests = [];

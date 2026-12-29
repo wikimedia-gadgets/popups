@@ -237,13 +237,13 @@ function doneDiff(download) {
 		return;
 	}
 	const navpop = download.owner;
-	completedNavpopTask(navpop);
+	completedNavpopTask(navpop, download);
 
 	let pages,
 		revisions = [];
 	try {
 		// Process the downloads
-		pages = getJsObject(download.data).query.pages;
+		pages = download.data.query.pages;
 		for (let i = 0; i < pages.length; i++) {
 			revisions = revisions.concat(pages[i].revisions);
 		}

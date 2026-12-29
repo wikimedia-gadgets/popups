@@ -71,6 +71,12 @@ function Downloader(url) {
 	 * @type {boolean}
 	 */
 	this.async = true;
+	/**
+	 * Whether the response was invalid JSON or an API error, so that the download should be tried again later.
+	 *
+	 * @type {boolean}
+	 */
+	this.failed = false;
 }
 
 /** Submits the http request. */
@@ -90,12 +96,16 @@ Downloader.prototype.abort = function () {
 	return this.http.abort();
 };
 
-/** Returns the downloaded data. */
+/**
+ * Returns the downloaded data.
+ *
+ * @return {Object|null} The parsed JSON, or null if the response isn't valid JSON
+ */
 Downloader.prototype.getData = function () {
 	if (!this.http) {
 		return null;
 	}
-	return this.http.responseText;
+	return this.http.response;
 };
 
 /** Prepares the download. */
@@ -104,6 +114,7 @@ Downloader.prototype.setTarget = function () {
 		return null;
 	}
 	this.http.open(this.method, this.url, this.async);
+	this.http.responseType = 'json';
 	this.http.setRequestHeader('Api-User-Agent', pg.api.userAgent);
 };
 
@@ -173,6 +184,25 @@ Downloader.prototype.getStatus = function () {
 // helper functions
 
 /**
+ * Logs the errors and warnings in an API response.
+ *
+ * @param {Downloader} download
+ */
+function logApiProblems(download) {
+	const data = download.data;
+	if (!data) {
+		errlog('Invalid JSON from ' + download.url);
+		return;
+	}
+	if (data.error) {
+		errlog(data.error.code + ': ' + data.error.info);
+	}
+	Object.entries(data.warnings || {}).forEach(([module, warning]) => {
+		log(module + ': ' + warning.warnings);
+	});
+}
+
+/**
  * Creates a new {@link Downloader} and prepares it for action.
  *
  * @param {string} url The url to download
@@ -196,6 +226,8 @@ function newDownload(url, id, callback, onfailure) {
 			try {
 				if (download.getStatus() === 200) {
 					download.data = download.getData();
+					download.failed = !download.data || !!download.data.error;
+					logApiProblems(download);
 					download.lastModified = download.getLastModifiedDate();
 					callback(download);
 				} else if (typeof onfailure === typeof 1) {
@@ -226,7 +258,7 @@ function newDownload(url, id, callback, onfailure) {
  * @param {number} id The ID.
  * @param {Function} callback The callback, which is invoked immediately as <code>callback(download)</code>,
  * where <code>download</code> is the new {@link Downloader}.
- * @param {string} data The (cached) data.
+ * @param {Object} data The (cached) data.
  * @param {Date} lastModified The (cached) last modified date.
  */
 function fakeDownload(url, id, callback, data, lastModified, owner) {

@@ -114,9 +114,16 @@ describe( 'diffpreview.js', () => {
 		[ 'there are no pages', { badrevids: {} } ]
 	] )( 'shows an error message if the download is unusable because %s', ( name, query ) => {
 		const navpopup = { idNumber: 1, pending: 1, diffData: { oldRev: { revid: 123 }, newRev: { revid: 456 } } };
-		popups.doneDiff( { data: JSON.stringify( { query } ), owner: navpopup } );
+		popups.doneDiff( { data: { query }, owner: navpopup } );
 		expect( document.getElementById( 'popupPreview1' ).textContent ).toBe( 'Could not get diff' );
 		expect( navpopup.pending ).toBe( 0 );
+	} );
+
+	test( 'keeps the diff pending if the download failed, so that it is retried', () => {
+		const navpopup = { idNumber: 1, pending: 1, diffData: { oldRev: { revid: 123 }, newRev: { revid: 456 } } };
+		popups.doneDiff( { data: null, failed: true, owner: navpopup } );
+		expect( document.getElementById( 'popupPreview1' ).textContent ).toBe( 'Could not get diff' );
+		expect( navpopup.pending ).toBe( 1 );
 	} );
 
 	// https://en.wikipedia.org/wiki/MediaWiki_talk:Gadget-popups.js#Thanks_to_latest_edit_does_not_work

@@ -1,24 +1,3 @@
-function getJsObject(json) {
-	try {
-		const parsedJson = JSON.parse(json);
-		if (parsedJson.warnings) {
-			for (let w = 0; w < parsedJson.warnings.length; w++) {
-				if (parsedJson.warnings[w]['*']) {
-					log(parsedJson.warnings[w]['*']);
-				} else {
-					log(parsedJson.warnings[w].warnings);
-				}
-			}
-		} else if (parsedJson.error) {
-			errlog(parsedJson.error.code + ': ' + parsedJson.error.info);
-		}
-		return parsedJson;
-	} catch (someError) {
-		errlog('Something went wrong with getJsObject, json=' + json);
-		return 1;
-	}
-}
-
 function anyChild(obj) {
 	const children = Object.values(obj || {});
 	return children.length ? children[0] : null;

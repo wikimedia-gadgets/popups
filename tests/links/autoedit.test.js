@@ -132,8 +132,24 @@ describe( 'autoedit.js', () => {
 
 	test( 'adds information about the revision to a revert summary', () => {
 		const response = { query: { pages: [ { revisions: [ { revid: 123, timestamp: '2024-01-02T03:04:05Z', user: 'Example' } ] } ] } };
-		expect( popups.getRvSummary( 'Revert to revision $1 dated $2 by $3', JSON.stringify( response ) ) ).toBe( 'Revert to revision 123 dated 2024-01-02 03:04:05 by Example' );
-		expect( popups.getRvSummary( 'Revert to revision $1', '{}' ) ).toBe( false );
+		expect( popups.getRvSummary( 'Revert to revision $1 dated $2 by $3', response ) ).toBe( 'Revert to revision 123 dated 2024-01-02 03:04:05 by Example' );
+		expect( popups.getRvSummary( 'Revert to revision $1', {} ) ).toBe( false );
+	} );
+
+	test( 'asks for an edit summary if the information about the revision is not valid JSON', () => {
+		const originalUrl = location.href;
+		const form = createEditForm( 'text' );
+		const params = new URLSearchParams( { autorv: '123', autosummary: 'Revert to revision $1 dated $2 by $3' } );
+		history.replaceState( null, '', `/w/index.php?title=Example&action=edit&${ params }` );
+		window.prompt = jest.fn( () => null );
+		popups.autoEditSetSummary( { data: null } );
+		expect( window.prompt ).toHaveBeenCalledWith( expect.stringContaining( 'Failed to get revision information' ), 'Revert to revision 123 dated (unknown) by (unknown)' );
+		// The prompt was cancelled, so nothing is filled in or saved.
+		expect( form.wpSummary.value ).toBe( '' );
+
+		history.replaceState( null, '', originalUrl );
+		form.remove();
+		delete document.editform;
 	} );
 
 	test( 'bannerMessage() shows a message above the page heading', () => {

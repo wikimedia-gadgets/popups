@@ -417,7 +417,7 @@ function formattedTime(date) {
  * Get the proper groupnames for the technicalgroups
  */
 function fetchUserGroupNames(userinfoResponse) {
-	const queryObject = getJsObject(userinfoResponse).query;
+	const queryObject = userinfoResponse.query;
 	const user = anyChild(queryObject.users);
 	const messages = [];
 	// There is no user for IP addresses, because that API request doesn't include list=users.
@@ -439,7 +439,7 @@ function fetchUserGroupNames(userinfoResponse) {
 function showAPIPreview(queryType, html, id, navpop, download) {
 	// DJ: done
 	let target = 'popupPreview';
-	completedNavpopTask(navpop);
+	completedNavpopTask(navpop, download);
 
 	switch (queryType) {
 		case 'imagelinks':
@@ -484,7 +484,7 @@ function isMissingPage(page) {
 
 function APIrevisionPreviewHTML(article, download, navpop) {
 	try {
-		const jsObject = getJsObject(download.data);
+		const jsObject = download.data;
 		const page = anyChild(jsObject.query.pages);
 		if (page.missing) {
 			// TODO we need to fix this proper later on
@@ -501,7 +501,7 @@ function APIrevisionPreviewHTML(article, download, navpop) {
 				page.revisions[0].slots.main.content :
 				null;
 		if (typeof content !== 'string') {
-			// The page isn't wikitext, or its text is hidden. Don't show a preview, because download.data is still the JSON of the API response.
+			// The page isn't wikitext, or its text is hidden. Don't show a preview, because download.data is still the API response.
 			download.owner = null;
 			return;
 		}
@@ -519,7 +519,7 @@ function APIrevisionPreviewHTML(article, download, navpop) {
 
 function APIbacklinksPreviewHTML(article, download) {
 	try {
-		const jsObject = getJsObject(download.data);
+		const jsObject = download.data;
 		const list = jsObject.query.backlinks;
 
 		let html = [];
@@ -574,7 +574,7 @@ pg.fn.APIsharedImagePagePreviewHTML = function APIsharedImagePagePreviewHTML(obj
 
 function APIimagepagePreviewHTML(article, download, navpop) {
 	try {
-		const jsObject = getJsObject(download.data);
+		const jsObject = download.data;
 		const page = anyChild(jsObject.query.pages);
 		const content =
 			page && page.revisions && page.revisions[0] &&
@@ -644,7 +644,7 @@ function APIimagepagePreviewHTML(article, download, navpop) {
 
 function APIimagelinksPreviewHTML(article, download) {
 	try {
-		const jsObject = getJsObject(download.data);
+		const jsObject = download.data;
 		const list = jsObject.query.imageusage;
 		if (list) {
 			const ret = [];
@@ -665,7 +665,7 @@ function APIimagelinksPreviewHTML(article, download) {
 
 function APIcategoryPreviewHTML(article, download) {
 	try {
-		const jsObject = getJsObject(download.data);
+		const jsObject = download.data;
 		const list = jsObject.query.categorymembers;
 		let ret = [];
 		for (let p = 0; p < list.length; p++) {
@@ -688,7 +688,7 @@ function APIuserInfoPreviewHTML(article, download) {
 	let ret = [];
 	let queryObject = {};
 	try {
-		queryObject = getJsObject(download.data).query;
+		queryObject = download.data.query;
 	} catch (someError) {
 		return popupString('Userinfo preview failed');
 	}
@@ -838,7 +838,7 @@ function APIcontribsPreviewHTML(article, download, navpop) {
 
 function APIhistoryPreviewHTML(article, download, navpop, reallyContribs) {
 	try {
-		const jsObject = getJsObject(download.data);
+		const jsObject = download.data;
 		let edits = [];
 		if (reallyContribs) {
 			edits = jsObject.query.usercontribs;
