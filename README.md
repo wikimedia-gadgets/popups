@@ -10,10 +10,11 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 
 ### Testing patches
 
-* On test.wikipedia.org
-	* Visit Special:Preferences and turn off the Popups gadget
-	* Add this to your common.js: `mw.loader.load('http://localhost:5510'); // popups dev`
-* `npm start` to start the localhost dev server.
+1. Add `mw.loader.load('http://localhost:5510'); // popups dev` to your common.js on the wiki where you want to test.
+2. Turn off Navigation popups in Special:Preferences, or configure automatic switching below.
+3. Run `npm start` and refresh a wiki page to load your local changes. Press Ctrl+C to stop.
+
+For automatic switching, use the credentials file or environment variables described under [Deploying](#deploying). The dev server needs permission to change your preferences. It disables Navigation popups on the configured wiki at startup. If the wiki uses a different gadget ID, set `GADGET_NAME` to that ID (default `Navigation_popups`). Ctrl+C or SIGTERM enables the gadget even if it was disabled before startup. If the process is killed abruptly, check Special:Preferences manually.
 
 ### Deploying
 
