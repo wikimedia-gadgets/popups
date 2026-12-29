@@ -17,8 +17,13 @@ https://en.wikipedia.org/wiki/Wikipedia:Tools/Navigation_popups
 
 ### Deploying
 
-* Be an interface administrator
-* Visit https://gadget-deploy.toolforge.org/
+Interface administrators can deploy through https://gadget-deploy.toolforge.org/ or from a local checkout.
+
+1. Run `npm ci` and copy `scripts/credentials.example.json` to `scripts/credentials.json` (ignored by Git).
+2. Set `site` to the target wiki's API URL. Use the username and password from [Special:BotPasswords](https://test.wikipedia.org/wiki/Special:BotPasswords) with permission to edit site JavaScript and CSS. You can also supply an OAuth 2 `accessToken` in place of `username` and `password`.
+3. Run `npm run deploy -- --dry-run` to check the files and summary offline. Check the target wiki before running `npm run deploy`, which saves the CSS and JavaScript without prompting.
+
+To use environment variables instead of the file, set `API_URL` to the wiki's API URL and provide either `MW_USERNAME` and `MW_PASSWORD` (BotPassword) or `ACCESS_TOKEN` (OAuth 2, used by Toolforge). The token takes precedence if both are set. The scripts never mix environment variables with credentials from the file.
 
 ### Running tests
 
