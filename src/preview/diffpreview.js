@@ -237,7 +237,7 @@ function doneDiff(download) {
 		return;
 	}
 	const navpop = download.owner;
-	completedNavpopTask(navpop);
+	completedNavpopTask(navpop, download);
 
 	let pages,
 		revisions = [];

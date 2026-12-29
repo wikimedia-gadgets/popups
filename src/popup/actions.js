@@ -434,8 +434,15 @@ function pendingNavpopTask(navpop) {
 	debugData(navpop);
 }
 
-function completedNavpopTask(navpop) {
-	if (navpop && navpop.pending) {
+/**
+ * Marks a task of a popup as completed. If its download failed, the task stays pending, so that hovering the link again retries it.
+ *
+ * @param {Navpopup} navpop
+ * @param {Downloader} [download]
+ */
+function completedNavpopTask(navpop, download) {
+	const failed = download && download.failed;
+	if (navpop && navpop.pending && !failed) {
 		--navpop.pending;
 	}
 	debugData(navpop);

@@ -71,6 +71,12 @@ function Downloader(url) {
 	 * @type {boolean}
 	 */
 	this.async = true;
+	/**
+	 * Whether the response was invalid JSON or an API error, so that the download should be tried again later.
+	 *
+	 * @type {boolean}
+	 */
+	this.failed = false;
 }
 
 /** Submits the http request. */
@@ -220,6 +226,7 @@ function newDownload(url, id, callback, onfailure) {
 			try {
 				if (download.getStatus() === 200) {
 					download.data = download.getData();
+					download.failed = !download.data || !!download.data.error;
 					logApiProblems(download);
 					download.lastModified = download.getLastModifiedDate();
 					callback(download);

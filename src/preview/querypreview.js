@@ -439,7 +439,7 @@ function fetchUserGroupNames(userinfoResponse) {
 function showAPIPreview(queryType, html, id, navpop, download) {
 	// DJ: done
 	let target = 'popupPreview';
-	completedNavpopTask(navpop);
+	completedNavpopTask(navpop, download);
 
 	switch (queryType) {
 		case 'imagelinks':
