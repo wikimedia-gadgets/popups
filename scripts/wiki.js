@@ -49,4 +49,12 @@ function login( credentials ) {
 	} );
 }
 
-module.exports = { readCredentials, login };
+async function setUserOption( wiki, name, value ) {
+	const result = await wiki.saveOption( name, value );
+	// MediaWiki can report success with a warning if it ignored a global preference.
+	if ( result.options !== 'success' || result.warnings?.options ) {
+		throw new Error( 'The wiki did not accept the gadget preference.' );
+	}
+}
+
+module.exports = { readCredentials, login, setUserOption };
